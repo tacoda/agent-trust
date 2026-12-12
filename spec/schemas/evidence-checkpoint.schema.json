@@ -1,0 +1,40 @@
+{
+  "$id": "urn:agent-trust:schema:v0.1:evidence-checkpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "at": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "gate": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
+    },
+    "hash": {
+      "oneOf": [
+        {
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "seq": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "type": {
+      "const": "agent-trust.evidence.checkpoint.v1"
+    }
+  },
+  "required": [
+    "type",
+    "gate",
+    "seq",
+    "hash",
+    "at"
+  ],
+  "title": "Evidence Checkpoint",
+  "type": "object"
+}

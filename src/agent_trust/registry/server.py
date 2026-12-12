@@ -10,12 +10,13 @@ from __future__ import annotations
 import json
 import os
 import socketserver
+import ssl
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 from urllib.parse import parse_qs, unquote, urlparse
 
 from agent_trust.core.errors import AgentTrustError
@@ -42,6 +43,11 @@ KIND_PATHS = {
 }
 
 
+class _RegistryServer(Protocol):
+    registry: Registry
+    clock: Callable[[], int]
+
+
 class UnixRegistryServer(socketserver.ThreadingUnixStreamServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -57,8 +63,31 @@ class UnixRegistryServer(socketserver.ThreadingUnixStreamServer):
         super().__init__(socket_path, _Handler)
 
 
+class TlsRegistryServer(ThreadingHTTPServer):
+    """A TLS network adapter around the registry library."""
+
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        registry: Registry,
+        clock: Callable[[], int],
+        ssl_context: ssl.SSLContext,
+    ) -> None:
+        self.registry = registry
+        self.clock = clock
+        self.ssl_context = ssl_context
+        super().__init__(server_address, _Handler)
+
+    def get_request(self) -> tuple[Any, Any]:
+        sock, addr = super().get_request()
+        return self.ssl_context.wrap_socket(sock, server_side=True), addr
+
+
 class _Handler(BaseHTTPRequestHandler):
-    server: UnixRegistryServer
+    server: _RegistryServer
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: Any) -> None:
@@ -238,6 +267,56 @@ def make_server(
     server = UnixRegistryServer(str(path), registry, clock)
     os.chmod(path, 0o600)
     return server
+
+
+def make_tls_server(
+    registry: Registry,
+    host: str,
+    port: int,
+    ssl_context: ssl.SSLContext,
+    *,
+    clock: Callable[[], int],
+) -> TlsRegistryServer:
+    return TlsRegistryServer((host, port), registry, clock, ssl_context)
+
+
+@contextmanager
+def serve_tls(
+    registry: Registry,
+    host: str,
+    port: int,
+    ssl_context: ssl.SSLContext,
+    *,
+    clock: Callable[[], int],
+) -> Iterator[TlsRegistryServer]:
+    """Run a TLS registry server in a background thread for tests and demos."""
+
+    server = make_tls_server(registry, host, port, ssl_context, clock=clock)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def serve_tls_forever(
+    registry: Registry,
+    host: str,
+    port: int,
+    ssl_context: ssl.SSLContext,
+    *,
+    clock: Callable[[], int],
+) -> None:
+    """Run a blocking TLS registry server."""
+
+    server = make_tls_server(registry, host, port, ssl_context, clock=clock)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
 
 
 @contextmanager

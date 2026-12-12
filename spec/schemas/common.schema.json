@@ -94,10 +94,6 @@
     "keyId": {
       "oneOf": [
         {
-          "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
-          "type": "string"
-        },
-        {
           "pattern": "^ml-dsa-65:[A-Za-z0-9_-]{43}$",
           "type": "string"
         },
@@ -142,10 +138,6 @@
     },
     "publicKey": {
       "oneOf": [
-        {
-          "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
-          "type": "string"
-        },
         {
           "pattern": "^ml-dsa-65:[A-Za-z0-9_-]{2603}$",
           "type": "string"

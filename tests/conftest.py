@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import pytest
 
 from agent_trust import crypto, models
-from agent_trust.authority import Authority, AuthorityConfig, LocalEd25519Signer
+from agent_trust.authority import Authority, AuthorityConfig, LocalSigner
 from agent_trust.evidence import EvidenceStore
 from agent_trust.gate import Gate, GateConfig
 from agent_trust.registry import Registry, Store
@@ -27,13 +27,13 @@ class Keys:
 @pytest.fixture(scope="session")
 def keys() -> Keys:
     return Keys(
-        issuer=crypto.keypair_from_seed(bytes(range(32)), "Ed25519"),
-        registry=crypto.keypair_from_seed(bytes(range(32, 64)), "Ed25519"),
-        instance=crypto.keypair_from_seed(bytes(range(1, 33)), "Ed25519"),
-        gate=crypto.keypair_from_seed(bytes(range(64, 96)), "Ed25519"),
-        connect=crypto.keypair_from_seed(bytes(range(160, 192)), "Ed25519"),
-        attest=crypto.keypair_from_seed(bytes(range(192, 224)), "Ed25519"),
-        attacker=crypto.keypair_from_seed(bytes(range(96, 128)), "Ed25519"),
+        issuer=crypto.keypair_from_seed(bytes(range(32)), "ML-DSA-65"),
+        registry=crypto.keypair_from_seed(bytes(range(32, 64)), "ML-DSA-65"),
+        instance=crypto.keypair_from_seed(bytes(range(1, 33)), "ML-DSA-65"),
+        gate=crypto.keypair_from_seed(bytes(range(64, 96)), "ML-DSA-65"),
+        connect=crypto.keypair_from_seed(bytes(range(160, 192)), "ML-DSA-65"),
+        attest=crypto.keypair_from_seed(bytes(range(192, 224)), "ML-DSA-65"),
+        attacker=crypto.keypair_from_seed(bytes(range(96, 128)), "ML-DSA-65"),
     )
 
 
@@ -105,7 +105,7 @@ def registry(keys: Keys, tmp_path) -> Registry:
 @pytest.fixture
 def authority(keys: Keys, registry: Registry) -> Authority:
     return Authority(
-        LocalEd25519Signer(keys.issuer),
+        LocalSigner(keys.issuer),
         registry,
         registry.trust_store,
         config=AuthorityConfig(issuer_id="authority:acme"),
@@ -238,5 +238,6 @@ def gate(keys: Keys, registry: Registry, evidence_store: EvidenceStore) -> Gate:
             require_attestation_evidence=False,
         ),
         attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+        hardware_quote_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
         evidence=evidence_store,
     )

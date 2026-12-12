@@ -1,7 +1,7 @@
 """Generate the normative conformance fixtures.
 
-The script is checked in so the fixtures are reproducible. Ed25519 signatures
-are deterministic, so the emitted envelopes are stable. Independent
+The script is checked in so the fixtures are reproducible. ML-DSA signatures
+are randomized, so the emitted envelopes are a fixed snapshot. Independent
 implementations verify the envelopes with their own crypto and canonical JSON;
 they do not need this script.
 
@@ -41,7 +41,7 @@ SEEDS = {
     "attacker": bytes(range(96, 128)),
     "other_instance": bytes(range(128, 160)),
 }
-KEYS = {name: crypto.keypair_from_seed(seed, "Ed25519") for name, seed in SEEDS.items()}
+KEYS = {name: crypto.keypair_from_seed(seed, "ML-DSA-65") for name, seed in SEEDS.items()}
 
 
 def sign(payload: dict, payload_type: str, key_name: str) -> dict:

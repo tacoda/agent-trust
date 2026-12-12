@@ -17,7 +17,8 @@ not replace the identity provider. It defines:
 - five layers: principal, account, definition, instance, and grant;
 - signed credentials and grants from an authority;
 - signed registry snapshots from a mutable directory;
-- proof of possession, attestation evidence, and object-state statements;
+- proof of possession, attestation evidence, vendor-signed hardware quotes, and
+  object-state statements;
 - an ordered, fail-closed gate that binds one action to all of the above;
 - publisher-bound definitions with a signed definition id and digest;
 - signed allow and deny receipts with an append-only evidence chain;
@@ -117,7 +118,7 @@ instance public key to:
 
 The object is canonical bytes, not a runtime handle. Any runtime can carry it;
 any verifier can check it. The key is ML-DSA-65 or ML-DSA-87; the key id is a
-hash of the public key. Ed25519 is accepted only for legacy verification. The
+hash of the public key. Only ML-DSA-65 and ML-DSA-87 are accepted. The
 credential is the identity input to the trust decision, not the decision
 itself.
 
@@ -229,6 +230,7 @@ Trust defines what they mean and how to verify them.
 | Registry snapshot | Current entity records and Merkle root | Registry | Yes | version, `max_age`, `max_ttl` |
 | Proof | Possession and binding to one action | Instance key | No | `iat`/`exp`, nonce |
 | Attestation | What is actually running | Launcher, platform, or hardware | No | `iat`/`exp`, definition digest |
+| Hardware quote | Vendor-rooted measurement and nonce | Vendor root | No | `iat`/`exp`, definition, instance, nonce |
 | Object state | Target is active/suspended/revoked | Connector | Yes | short TTL |
 | Definition publisher | Publisher approved this definition digest | Publisher | No | Signature over id and digest |
 | Receipt | Gate decision and evidence | Gate | No | `iat`/`exp` |
@@ -271,7 +273,8 @@ runs the checks below in order and fails closed.
 5. Snapshot integrity and inclusion proof.
 6. Principal, account, definition, instance, and grant bindings.
 7. Definition publisher signature, when required.
-8. Attestation strength and evidence.
+8. Attestation strength and evidence, plus a vendor-rooted hardware quote when
+   required.
 9. Delegation chain and attenuation.
 10. Effective scope.
 11. Object state, when policy requires it.
@@ -350,9 +353,8 @@ place the gate at tool boundaries. The runtime keeps its own execution model.
 The standard is security-critical. The following are requirements, not
 recommendations.
 
-1. **Algorithms.** New objects use ML-DSA-65 or ML-DSA-87. Ed25519 is
-   verification-only for legacy migration. RSA, hybrid, and keyset envelopes are
-   out of scope.
+1. **Algorithms.** New objects use ML-DSA-65 or ML-DSA-87. No other signature
+   algorithm is supported. RSA, hybrid, and keyset envelopes are out of scope.
 2. **Policy binding.** A trust store carries the algorithms it accepts. An
    algorithm cannot be swapped under a pinned key id.
 3. **Persistent replay state.** Gate nonces and last-seen snapshot versions and
@@ -366,7 +368,8 @@ recommendations.
    it.
 7. **Attestation evidence.** When required, evidence must bind the current
    definition digest, instance, and strength. A missing or mismatched evidence
-   is a denial.
+   is a denial. A hardware quote must verify against a pinned vendor root and
+   bind the definition, instance, and proof nonce.
 8. **Object state.** A suspended, revoked, unknown, stale, or unreachable target
    is a denial.
 9. **Key custody.** Production keys live in an HSM, KMS, keychain, or separate
@@ -385,7 +388,7 @@ risks. See [`../security-audit.md`](../security-audit.md).
 
 ## 9. Conformance
 
-The conformance suite is the byte-level contract. It contains 135 cases across:
+The conformance suite is the byte-level contract. It contains 138 cases across:
 
 - canonical JSON;
 - scope coverage, subset, and effective scope;
@@ -393,17 +396,16 @@ The conformance suite is the byte-level contract. It contains 135 cases across:
 - envelope signatures, including ML-DSA-65/87 valid, tampered, algorithm-swap,
   policy-rejection, and untrusted-key cases;
 - every signed payload type under ML-DSA, including credentials, grants,
-  snapshots, proofs, receipts, object state, attestation, and definition
-  publisher signatures;
+  snapshots, proofs, receipts, object state, attestation, definition publisher
+  signatures, and hardware quotes;
 
 A second implementation does not need the Python package. It needs:
 
 1. a strict AT-CJ encoder and parser;
 2. ML-DSA-65 and ML-DSA-87 verification;
-3. Ed25519 verification for the legacy vectors;
-4. the payload models;
-5. the scope and Merkle rules;
-6. a clock supplied by the runner.
+3. the payload models, including publisher and hardware-quote payloads;
+4. the scope and Merkle rules;
+5. a clock supplied by the runner.
 
 If it passes the fixtures and produces the same denial codes, it conforms to the
 byte-level contract.
@@ -414,11 +416,15 @@ byte-level contract.
 |---|---|
 | Profile `agent-trust/v0.1` | Draft |
 | JSON schemas | Draft |
-| Conformance fixtures, 135 cases | Draft |
+| Conformance fixtures, 138 cases | Draft |
 | Python reference implementation | Draft |
 | AAIF proposal | This document |
 | Security audit | Draft |
 | Publisher-signed definitions | Implemented in the reference; CLI requires; v0.2 makes it the library default |
+| Signed evidence checkpoints | Implemented; external anchor is deployment-specific |
+| TLS/mTLS registry transport | Implemented in the reference adapter |
+| Encrypted key files and custody interface | Implemented; HSM/KMS adapters fit the interface |
+| Vendor-signed hardware quotes | Implemented; vendor parser is deployment-specific |
 | Signed evidence checkpoints | Proposed for v0.2 |
 | Key rotation and revocation profile | Proposed for v0.2 |
 | FIPS/CNSA profile (ML-DSA-87, SHA-384) | Proposed |

@@ -28,8 +28,9 @@ directory.
 ## What is normative
 
 - Agent Trust Canonical JSON (AT-CJ) and the signed envelope.
-- The ML-DSA-65/ML-DSA-87 signature profile and the Ed25519 legacy rule.
+- The ML-DSA-65/ML-DSA-87 signature profile. No other algorithm is supported.
 - The definition publisher signature and its pinned-key policy.
+- The hardware quote payload and its vendor-root verification.
 - The payload schemas in `schemas/`.
 - The capability scope grammar and attenuation rules.
 - Signed snapshot freshness, version, and Merkle rules.
@@ -75,12 +76,8 @@ are the vectors.
   records MUST use `ML-DSA-65` or `ML-DSA-87`.
 - `ML-DSA-65` is the default. `ML-DSA-87` is for high-assurance and CNSA 2.0
   profiles.
-- `Ed25519` is verification-only for legacy migration. It MUST NOT sign a new
-  object. The legacy fixtures remain in the suite so an implementation can
-  demonstrate that it rejects Ed25519 under an ML-DSA policy and accepts it only
-  when an explicit legacy policy is set.
-- RSA, hybrid signatures, and multi-key keyset envelopes are not part of
-  `agent-trust/v0.1`.
+- No other signature algorithm is supported. RSA, hybrid signatures, and
+  multi-key keyset envelopes are not part of `agent-trust/v0.1`.
 
 ## Conformance
 

@@ -18,7 +18,11 @@ from agent_trust.authority.errors import (
     ScopeDenied,
     SignerUnavailable,
 )
-from agent_trust.authority.signer import LocalEd25519Signer, LocalSigner, Signer
+from agent_trust.authority.signer import (
+    CustodySigner,
+    LocalSigner,
+    Signer,
+)
 
 __version__ = "0.1.0"
 
@@ -28,13 +32,13 @@ __all__ = [
     "Authority",
     "AuthorityConfig",
     "AuthorityError",
+    "CustodySigner",
     "DefinitionMismatch",
     "DefinitionNotPublished",
     "DelegationError",
     "EntityNotFound",
     "InactiveEntity",
     "InvalidRequest",
-    "LocalEd25519Signer",
     "LocalSigner",
     "RegistryUnavailable",
     "ScopeDenied",

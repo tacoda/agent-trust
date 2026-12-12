@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from agent_trust import verify
-from agent_trust.authority import Authority, AuthorityConfig, LocalEd25519Signer
+from agent_trust.authority import Authority, AuthorityConfig, LocalSigner
 from agent_trust.registry import RegistryClient, RegistryClientError, serve
 
 T0 = 1_786_000_000
@@ -87,7 +87,7 @@ def test_authority_over_unix_socket(registry, keys, directory, socket_path):
     with serve(registry, socket_path, clock=lambda: T0):
         client = RegistryClient(socket_path)
         authority = Authority(
-            LocalEd25519Signer(keys.issuer),
+            LocalSigner(keys.issuer),
             client,
             registry.trust_store,
             config=AuthorityConfig(issuer_id="authority:acme"),

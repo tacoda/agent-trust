@@ -2,7 +2,6 @@
 
 **Status:** Accepted
 **Date:** 2026-12-11
-**Supersedes:** the Ed25519-first version of this decision.
 
 ## Context
 
@@ -36,8 +35,8 @@ b"agent-trust.v1." + payload_type + b"\x00" + AT-CJ(payload)
 Use an envelope with `payload` and `sig` (`alg`, `kid`, `value`, optional empty
 `crit`). The key id is `<alg>:` plus base64url(SHA-256(raw public key)).
 
-`Ed25519` is verification-only for legacy migration. It MUST NOT sign a new
-object. RSA, hybrid, and multi-key keyset envelopes are out of scope.
+No other signature algorithm is supported. RSA, hybrid, and multi-key keyset
+envelopes are out of scope.
 
 ## Consequences
 
@@ -46,11 +45,9 @@ object. RSA, hybrid, and multi-key keyset envelopes are out of scope.
 - Post-quantum signatures are a new `alg`, not a new format.
 - Envelopes are larger (about 3.4 KB for ML-DSA-65 and 4.7 KB for ML-DSA-87).
 - Implementers must implement AT-CJ correctly; the fixtures are mandatory.
-- Legacy Ed25519 vectors remain in the suite to prove verifier policy.
 
 ## Alternatives
 
-- **Ed25519 only.** Small and fast, but not post-quantum.
 - **Hybrid signatures.** More complex, more bytes, and a downgrade surface; a
   migration is a re-issuance, not a hybrid envelope.
 - **RSA.** Large keys, slow, and no benefit for this profile.

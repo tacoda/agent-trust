@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import pytest
+
 from agent_trust import crypto, verify
 from agent_trust.attest import verify_evidence
 from agent_trust.cli import state as state_mod
@@ -206,6 +208,30 @@ def test_gate_check_verify_and_evidence(tmp_path, capsys):
     assert document["ok"] is True
     assert document["count"] == 1
 
+    checkpoint_path = tmp_path / "checkpoint.json"
+    code, document = run(
+        capsys,
+        ["--state-dir", str(tmp_path), "--now", str(now + 2), "evidence", "checkpoint"],
+    )
+    assert code == 0
+    checkpoint_path.write_text(json.dumps(document["checkpoint"]), encoding="utf-8")
+
+    code, document = run(
+        capsys,
+        [
+            "--state-dir",
+            str(tmp_path),
+            "--now",
+            str(now + 3),
+            "evidence",
+            "verify",
+            "--checkpoint-file",
+            str(checkpoint_path),
+        ],
+    )
+    assert code == 0
+    assert document["ok"] is True
+
     bundle_path = tmp_path / "bundle.json"
     code, document = run(
         capsys,
@@ -221,6 +247,8 @@ def test_gate_check_verify_and_evidence(tmp_path, capsys):
     assert code == 0
     assert bundle_path.exists()
     assert document["output"] == str(bundle_path)
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    assert "signed_checkpoint" in bundle
 
 
 def test_verify_receipt_with_pinned_key_without_state(tmp_path, capsys):
@@ -479,3 +507,16 @@ def test_gate_check_with_attestation_file(tmp_path, capsys):
     )
     assert code == 0
     assert document["decision"]["allowed"] is True
+
+
+def test_init_encrypts_keys_with_passphrase(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_TRUST_KEY_PASSPHRASE", "correct horse battery staple")
+    state = state_mod.init_state(tmp_path)
+    assert (tmp_path / "gate.key").read_text(encoding="utf-8").lstrip().startswith("{")
+    assert (tmp_path / "publisher.key").read_text(encoding="utf-8").lstrip().startswith("{")
+    loaded = state_mod.load_state(tmp_path)
+    assert loaded.gate_key.kid == state.gate_key.kid
+
+    monkeypatch.delenv("AGENT_TRUST_KEY_PASSPHRASE")
+    with pytest.raises(ValueError):
+        state_mod.load_state(tmp_path)

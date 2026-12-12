@@ -9,10 +9,11 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import ssl
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 from agent_trust.registry.errors import RegistryClientError
 
@@ -234,6 +235,9 @@ class RegistryClient:
         )
         return document["entity"]
 
+    def _connection(self) -> http.client.HTTPConnection:
+        return UnixHTTPConnection(self.socket_path, timeout=self.timeout)
+
     def _request(
         self,
         method: str,
@@ -245,7 +249,7 @@ class RegistryClient:
     ) -> dict[str, Any]:
         if query:
             path = f"{path}?{urlencode(query)}"
-        connection = UnixHTTPConnection(self.socket_path, timeout=self.timeout)
+        connection = self._connection()
         try:
             raw = None if body is None else json.dumps(body, sort_keys=True).encode("utf-8")
             request_headers = {"Content-Type": "application/json"}
@@ -275,3 +279,41 @@ class RegistryClient:
             ) from exc
         finally:
             connection.close()
+
+
+class HttpsRegistryClient(RegistryClient):
+    """A thin JSON client for a TLS registry endpoint."""
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        ssl_context: ssl.SSLContext,
+        timeout: float = 5.0,
+    ) -> None:
+        parsed = urlsplit(base_url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("registry URL must be https://host[:port]")
+        if parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+            raise ValueError("registry URL must not contain a path, query, or fragment")
+        self.host = parsed.hostname
+        self.port = parsed.port or 443
+        self.ssl_context = ssl_context
+        self.timeout = timeout
+
+    def close(self) -> None:
+        return
+
+    def __repr__(self) -> str:
+        return f"HttpsRegistryClient(host={self.host!r}, port={self.port})"
+
+    # The read/write surface is shared with RegistryClient. The methods below
+    # are the same operations; only the connection differs.
+
+    def _connection(self) -> http.client.HTTPConnection:
+        return http.client.HTTPSConnection(
+            self.host,
+            self.port,
+            context=self.ssl_context,
+            timeout=self.timeout,
+        )

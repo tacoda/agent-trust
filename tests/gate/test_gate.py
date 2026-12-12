@@ -106,6 +106,78 @@ def test_publisher_signature_required(
     assert decision.reason == "definition_publisher_missing"
 
 
+def hardware_quote(keys, nonce, *, instance="instance:run-01", definition=None):
+    return crypto.sign(
+        {
+            "type": models.HARDWARE_QUOTE_TYPE,
+            "definition_digest": definition or ("sha256:" + "ab" * 32),
+            "environment_digest": "sha256:" + "11" * 32,
+            "instance": instance,
+            "nonce": nonce,
+            "measured_at": T0 + 1,
+            "strength": "hardware",
+            "vendor": "vendor:acme",
+            "ext": {},
+        },
+        models.HARDWARE_QUOTE_TYPE,
+        keys.attest,
+    )
+
+
+def test_hardware_quote_allows(gate, keys, authority, issued_credential_envelope):
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    quote = hardware_quote(keys, proof["payload"]["nonce"])
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request={**REQUEST, "hardware_quote": quote},
+        now=T0 + 3,
+    )
+    assert decision.allowed
+    assert decision.claims["hardware_quote"] == "vendor:acme"
+
+
+def test_hardware_quote_is_required(
+    gate, keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    strict = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+            require_hardware_quote=True,
+        ),
+        hardware_quote_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+        evidence=evidence_store,
+    )
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = strict.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=REQUEST,
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "attestation_invalid"
+
+
+def test_hardware_quote_nonce_must_match(gate, keys, authority, issued_credential_envelope):
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    quote = hardware_quote(keys, "nonce-other-0001")
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request={**REQUEST, "hardware_quote": quote},
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "attestation_invalid"
+
+
 def test_scope_denied(gate, keys, authority, issued_credential_envelope):
     other_request = dict(REQUEST, resource="repo:other/widgets")
     proof, _ = make_proof(keys, authority, issued_credential_envelope, request=other_request)

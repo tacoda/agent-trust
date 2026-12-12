@@ -1,0 +1,56 @@
+{
+  "$id": "urn:agent-trust:schema:v0.1:hardware-quote",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "definition_digest": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
+    },
+    "environment_digest": {
+      "oneOf": [
+        {
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ext": {
+      "type": "object"
+    },
+    "instance": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
+    },
+    "measured_at": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/uint53"
+    },
+    "nonce": {
+      "maxLength": 256,
+      "minLength": 8,
+      "type": "string"
+    },
+    "strength": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/attestation"
+    },
+    "type": {
+      "const": "agent-trust.hardware-quote.v1"
+    },
+    "vendor": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "definition_digest",
+    "instance",
+    "nonce",
+    "measured_at",
+    "strength",
+    "vendor"
+  ],
+  "title": "Hardware Quote",
+  "type": "object"
+}

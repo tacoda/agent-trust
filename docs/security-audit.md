@@ -12,8 +12,8 @@ end-to-end demo.
 
 **Evidence at the time of this audit:**
 
-- `uv run pytest`: 343 passed.
-- `uv run agent-trust-conformance run`: 135 passed.
+- `uv run pytest`: 361 passed.
+- `uv run agent-trust-conformance run`: 138 passed.
 - `uv run agent-trust demo`: 25 checks, `ML-DSA-65`, `ok: true`.
 - `uv run agent-trust demo --crypto-mode ml-dsa-87`: 25 checks, `ML-DSA-87`,
   `ok: true`.
@@ -116,9 +116,14 @@ enables a realistic bypass or loss of auditability in a production deployment;
 | F-04 | High | The CLI authority and gate did not require attestation evidence. A credential could assert `launcher` without measured evidence. | `AuthorityConfig.require_attestation_evidence=True` and `GateConfig.require_attestation_evidence=True`; the CLI also sets `min_attestation=launcher`. | `tests/cli/test_cli.py`, `tests/cli/test_gate_cli.py` |
 | F-05 | High | The evidence store did not bind receipts to the expected gate. A receipt from another pinned gate could be appended. | `EvidenceStore(expected_gate_id=...)` checks on append and verify. The CLI sets it to the local gate id. | `tests/evidence/test_evidence.py`, `src/agent_trust/evidence/store.py` |
 | F-06 | High | Two evidence writers could read the same last hash and fork the chain. | `EvidenceStore.append` uses `BEGIN IMMEDIATE` and a `busy_timeout`, so the read of the last hash and the insert are one serialized transaction. | `src/agent_trust/evidence/store.py`, evidence tests |
-| F-07 | High | The initial core used Ed25519 only. | Added ML-DSA-65/87, `TrustStore.required_algs`, algorithm policy tests, and ML-DSA conformance vectors. Ed25519 is verification-only for legacy. | `tests/core/test_crypto.py`, `spec/fixtures/pq.json` |
+| F-07 | High | The initial core did not enforce the ML-DSA-only policy. | Added ML-DSA-65/87 enforcement, `TrustStore.required_algs`, algorithm policy tests, and ML-DSA conformance vectors. | `tests/core/test_crypto.py`, `spec/fixtures/pq.json` |
 | F-08 | High | `set_last_seen` could overwrite a newer version with an older one under concurrent gate processes. | `set_last_seen` runs in `BEGIN IMMEDIATE`, rejects a lower version as `registry_rollback`, and rejects a different root at the same version as `registry_equivocation`. | `tests/gate/test_state.py` |
 | F-09 | High | Definition publisher signatures were not verified. A compromised registry could substitute a definition digest. | Added `publisher_key` and `publisher_signature` to the definition record, a publisher signing helper, `verify.definition_publisher`, authority and gate enforcement, a pinned publisher store in the CLI, and conformance cases. | `tests/core/test_publisher.py`, `spec/fixtures/pq.json`, `tests/gate/test_gate.py` |
+| F-27 | High | Evidence had no signed checkpoint, so tail truncation was invisible. | Added `CheckpointPayload`, `verify.checkpoint`, `EvidenceStore.signed_checkpoint`, checkpoint-aware verification and export, CLI `evidence checkpoint`, and `--checkpoint-file` verification. An external anchor remains a deployment hook. | `tests/evidence/test_evidence.py`, `tests/cli/test_gate_cli.py` |
+| F-28 | High | Local key files were plaintext by default. | Added the `KeyCustody` protocol, `CustodySigner`, encrypted `agent-trust-key.v1` files with scrypt and AES-256-GCM, and optional passphrase loading in the CLI. HSM/KMS adapters still fit the same protocol. | `tests/core/test_custody.py`, `tests/cli/test_gate_cli.py` |
+| F-29 | High | The registry had no network transport security. | Added TLS server and client adapters with TLS 1.2+, pinned CA, optional client certificates, and CLI flags. The Unix socket remains local-only. | `tests/registry/test_tls.py` |
+| F-30 | High | The gate trusted a caller-supplied input hash. | Added `PolicyEnforcementPoint`, which computes the input hash from the real bytes before calling the gate. The deployment must run the PEP outside the agent's write scope. | `tests/gate/test_pep.py` |
+| F-31 | High | Attestation strength was only an adapter assertion. | Added `HardwareQuotePayload`, `verify.hardware_quote`, gate support with nonce/definition/instance binding, a vendor-root verifier interface, and conformance cases. A real TPM or vendor quote parser remains a deployment adapter. | `tests/gate/test_gate.py`, `spec/fixtures/pq.json` |
 
 ### 5.2 Open findings
 
@@ -135,11 +140,11 @@ registry operator for definition records.
 `require_publisher_signature=True` and pass a `publisher_store`. A future profile
 can make the strict setting the default.
 
-#### F-10 — Key custody in the reference CLI is local files (High for production)
+#### F-10R — Key custody is local by default (Medium)
 
-The CLI stores private keys as base64url text in `0600` files inside a `0700`
-state directory. The demo runs authority, registry, gate, agent, attestation,
-and connector keys in one process.
+The CLI now supports encrypted key files and the `KeyCustody` interface, but the
+default local deployment still runs several keys in one process. The demo is not
+a production key store.
 
 **Impact:** An attacker who compromises the OS user or the state directory gets
 every key. The signatures are then valid; the chain cannot distinguish the
@@ -150,11 +155,11 @@ separate processes with distinct OS identities. The agent sidecar's private key
 must never be readable by the agent process. The reference CLI is a local
 demonstration, not a production key store.
 
-#### F-11 — Local socket has no transport security (High for network use)
+#### F-11R — The local Unix socket has no TLS (Low, local-only)
 
-The registry Unix socket is mode `0600` and intended for a single local user.
-There is no TLS, peer authentication, or operator token. The reference
-implementation does not expose a network listener.
+The registry Unix socket is mode `0600` and intended for a single local user. A
+TLS server and client adapter now exists for network deployment, including
+optional client certificates. The local socket must not be exposed.
 
 **Impact:** If the socket is exposed to another user, a container network, or a
 network proxy, an attacker can read or write registry state.
@@ -163,12 +168,12 @@ network proxy, an attacker can read or write registry state.
 TLS with peer authentication, an operator identity, and request authorization.
 This is a deployment requirement, not a change to the signed objects.
 
-#### F-12 — Attestation strength is an adapter assertion (High if used for hardware)
+#### F-12R — A real vendor quote parser is still required (Medium)
 
-`AttestationAdapter` signs a payload with a `strength` it is configured with. It
-does not verify a TPM quote, Secure Enclave attestation, or a platform root. A
-`hardware` or `platform` value is therefore a signed assertion by the adapter
-key, not proof of hardware.
+The gate can verify a vendor-signed hardware quote with a pinned vendor root and
+bind its definition, instance, and proof nonce. A real TPM, Secure Enclave, or
+cloud vendor deployment must still supply the vendor-specific quote parser and
+root.
 
 **Impact:** A deployment that treats `hardware` as hardware-backed without
 replacing the adapter overstates its assurance.
@@ -178,12 +183,11 @@ replacing the adapter overstates its assurance.
 vendor, pin the vendor root, and bind the nonce and environment. The evidence
 format already carries the fields.
 
-#### F-13 — The gate trusts the caller's input hash (High if the caller is the agent)
+#### F-13R — The deployment must use the PEP (Medium)
 
-The gate verifies that the proof binds the action, resource, and input hash in
-the request. It cannot verify that the input hash matches the bytes the target
-system will process. If the agent constructs the request, it can choose a hash
-that matches allowed input while sending different bytes.
+`PolicyEnforcementPoint` computes the input hash from real bytes, but the gate
+still cannot prove which process built the request. The deployment must run the
+PEP outside the agent's write scope.
 
 **Impact:** The receipt binds the wrong input; the audit trail is misleading.
 
@@ -192,13 +196,11 @@ action, resource, and input hash from the actual request, outside the agent's
 write scope. The gate must not accept a request assembled by the agent. This is
 a deployment requirement and should be stated in every integration profile.
 
-#### F-14 — Evidence has no signed checkpoint or transparency anchor (High for auditability)
+#### F-14R — External anchor publication is deployment-specific (Low/Medium)
 
-Receipts are individually signed and chained. The chain is verified on export.
-But the checkpoint returned by `EvidenceStore.checkpoint()` is unsigned. An
-attacker with write access to the database can delete the tail; the remaining
-receipts still verify. A deletion of the whole database is also invisible unless
-an external anchor exists.
+Evidence checkpoints are now signed and can be verified against the local chain.
+Publishing them to a transparency log or another durable external anchor remains
+a deployment choice.
 
 **Impact:** Truncation or selective deletion is not detectable from the local
 store alone.
@@ -346,7 +348,7 @@ The repository includes tests for the main bypass classes:
 | Test area | Examples |
 |---|---|
 | Envelope | Tampered payload, wrong key, unknown algorithm, algorithm swap, wrong payload type, non-empty `crit`, malformed envelopes |
-| ML-DSA policy | ML-DSA-65/87 roundtrip, Ed25519 rejected under PQ policy, wrong PQ algorithm, algorithm confusion |
+| ML-DSA policy | ML-DSA-65/87 roundtrip, wrong algorithm, algorithm confusion |
 | Credential | Expired, not yet valid, wrong issuer, wrong definition digest |
 | Proof | Wrong key, wrong action/resource/input hash, replay, expired |
 | Snapshot | Stale, rollback, equivocation, wrong registry, bad Merkle proof |
@@ -355,18 +357,23 @@ The repository includes tests for the main bypass classes:
 | Object state | Suspended, revoked, unknown, stale, connector outage, wrong object |
 | Receipt | Tampered receipt, wrong gate, chain break, bundle tamper, duplicate id |
 | Gate state | Nonce persistence, nonce expiry, last-seen persistence, rollback race, equivocation race |
-| Publisher | Valid signature, missing signature, tampered digest, wrong key, Ed25519 rejected by ML-DSA policy |
+| Evidence checkpoint | Signed checkpoint matches head, truncation detected, tamper detected |
+| Key custody | Encrypted roundtrip, wrong passphrase, plaintext compatibility, custody signer |
+| TLS | CA pinning, client certificate accepted, missing client certificate rejected |
+| PEP | Hash computed from bytes, proof for another input denied |
+| Hardware quote | Valid vendor quote, tampered quote, wrong nonce, wrong definition |
+| Publisher | Valid signature, missing signature, tampered digest, wrong key |
 
 ## 7. Residual risk summary
 
 | Risk | Severity | Status | Required action |
 |---|---|---|---|
 | Definition publisher substitution | High | Fixed in CLI; opt-in in library | Enable `require_publisher_signature` and pin publisher keys |
-| Local key files / single process | High | Open | HSM/KMS/separate processes |
-| Local socket without TLS | High | Open | Do not expose; add TLS/mTLS for network |
-| Attestation strength is not hardware-backed | High | Open | Real platform/hardware verifier |
-| Caller controls input hash | High | Open | PEP/gateway computes the request |
-| Evidence truncation | High | Open | Signed checkpoint / transparency anchor |
+| Local key files / single process | Medium | Encrypted files and custody interface; HSM/KMS still required | Use an HSM, KMS, keychain, or separate process |
+| Local socket without TLS | Low | TLS adapter exists; local socket is local-only | Do not expose the Unix socket |
+| Attestation strength is not hardware-backed | Medium | Vendor quote verifier exists; vendor parser still required | Add a TPM/SE/cloud vendor adapter |
+| Caller controls input hash | Medium | PEP helper exists | Run the PEP outside the agent's write scope |
+| Evidence truncation | Low/Medium | Signed checkpoints; external anchor optional | Publish checkpoints to an external anchor |
 | Policy context not recorded | Medium | Open | Hash and PDP identity in receipt |
 | Trust-anchor rotation | Medium | Open | Signed rotation metadata |
 | SHA-256 only | Medium | Open | SHA-384/512 profile |
@@ -379,14 +386,14 @@ The repository includes tests for the main bypass classes:
 | Dependency validation | Medium | Open | Validated provider profile |
 | DoS surface | Low | Open | Rate limit, size limit, monitoring |
 
-Fixed during the audit: F-01 through F-08 in section 5.1.
+Fixed during the audit: F-01 through F-09 and F-27 through F-31 in section 5.1.
 
 ## 8. Deployment requirements
 
 A production deployment is not conformant with this audit unless all of these
 are true:
 
-1. New objects use ML-DSA-65 or ML-DSA-87; Ed25519 is disabled.
+1. New objects use ML-DSA-65 or ML-DSA-87; no other algorithm is enabled.
 2. Authority, registry, gate, agent, attestation, and connector keys are separate
    and held outside the agent's write scope.
 3. The gate runs outside the agent's write scope and accepts no request built by
@@ -411,9 +418,9 @@ snapshots, publisher-bound definitions, a fail-closed gate, persistent replay
 state, and signed receipts. The critical state, grant, and publisher findings
 found during this audit are fixed and tested.
 
-It is **not production-ready** as a standalone security boundary. The open High
-findings are deployment extensions: external key custody, transport security,
-real hardware attestation, a PEP-controlled input hash, and evidence anchoring.
-Publisher signatures are implemented and required by the CLI; making them the
-library default remains a Medium adoption item. Each open item is listed in the
-AAIF proposal and the v0.2 roadmap.
+It is **not production-ready** as a standalone security boundary. The remaining
+work is deployment-specific: HSM/KMS custody, a vendor quote parser, an external
+evidence anchor, and an operator runbook for trust-anchor rotation. Publisher
+signatures, encrypted local keys, TLS/mTLS, signed checkpoints, the PEP helper,
+and hardware-quote verification are implemented and tested. Each open item is
+listed in the AAIF proposal and the v0.2 roadmap.

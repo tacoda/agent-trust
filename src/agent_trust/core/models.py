@@ -38,6 +38,8 @@ RECEIPT_TYPE = "agent-trust.receipt.v1"
 OBJECT_STATE_TYPE = "agent-trust.object_state.v1"
 ATTESTATION_TYPE = "agent-trust.attestation.v1"
 DEFINITION_PUBLISHER_TYPE = "agent-trust.definition-publisher.v1"
+EVIDENCE_CHECKPOINT_TYPE = "agent-trust.evidence.checkpoint.v1"
+HARDWARE_QUOTE_TYPE = "agent-trust.hardware-quote.v1"
 
 ENTITY_ID_RE = re.compile(r"^[a-z][a-z0-9+.-]*:[^\s]+$")
 HANDLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -252,6 +254,49 @@ class DefinitionPublisherPayload(AgentTrustModel):
 
     _definition = field_validator("definition")(_validate_entity_id)
     _digest = field_validator("digest")(_validate_digest)
+
+
+class HardwareQuotePayload(AgentTrustModel):
+    type: Literal["agent-trust.hardware-quote.v1"] = HARDWARE_QUOTE_TYPE
+    definition_digest: str
+    environment_digest: str | None = None
+    instance: str
+    nonce: str = Field(min_length=8, max_length=256)
+    measured_at: int = Field(ge=0)
+    strength: AttestationField
+    vendor: str = Field(min_length=1, max_length=128)
+    ext: dict[str, Any] = Field(default_factory=dict)
+
+    _definition = field_validator("definition_digest")(_validate_digest)
+    _instance = field_validator("instance")(_validate_entity_id)
+
+    @field_validator("environment_digest")
+    @classmethod
+    def _environment(cls, value: str | None) -> str | None:
+        return None if value is None else _validate_digest(value)
+
+
+class CheckpointPayload(AgentTrustModel):
+    type: Literal["agent-trust.evidence.checkpoint.v1"] = EVIDENCE_CHECKPOINT_TYPE
+    gate: str
+    seq: int = Field(ge=0)
+    hash: str | None = None
+    at: int = Field(ge=0)
+
+    _gate = field_validator("gate")(_validate_entity_id)
+
+    @field_validator("hash")
+    @classmethod
+    def _hash(cls, value: str | None) -> str | None:
+        return None if value is None else _validate_digest(value)
+
+    @model_validator(mode="after")
+    def _check_shape(self) -> CheckpointPayload:
+        if self.seq == 0 and self.hash is not None:
+            raise ValueError("checkpoint seq 0 must have no hash")
+        if self.seq > 0 and self.hash is None:
+            raise ValueError("checkpoint seq greater than 0 needs a hash")
+        return self
 
 
 class Instance(AgentTrustModel):

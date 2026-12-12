@@ -60,8 +60,8 @@ A gate re-derives current state at the action boundary and records a receipt.
 - **Canonical bytes.** Agent Trust Canonical JSON (AT-CJ) and a signed envelope with
   a payload type and a key id.
 - **Post-quantum signatures.** ML-DSA-65 (default) and ML-DSA-87 (high
-  assurance). Ed25519 is verification-only for legacy migration. No RSA, no
-  hybrid, no keyset envelopes.
+  assurance). No other signature algorithm is supported. No RSA, no hybrid, no
+  keyset envelopes.
 - **Five layers.** Principal, account, definition, instance, and grant.
 - **Two source contracts.** Immutable credentials from an authority; mutable
   signed snapshots from a registry.
@@ -74,9 +74,13 @@ A gate re-derives current state at the action boundary and records a receipt.
   credential, proof, snapshot, attestation, delegation chain, object state, and
   policy decision to one action.
 - **Evidence.** Signed allow and deny receipts, an append-only hash chain,
-  verification, and export.
-- **Conformance.** Fixed bytes and expected verdicts, including ML-DSA policy
-  and legacy rejection cases.
+  signed checkpoints, verification, and export.
+- **Hardware-rooted attestation.** Vendor-signed quotes bind the definition,
+  instance, and proof nonce to a pinned vendor root.
+- **Custody and transport adapters.** Encrypted local key files, a `KeyCustody`
+  interface, and a TLS/mTLS registry adapter.
+- **Conformance.** Fixed bytes and expected verdicts, including ML-DSA policy,
+  publisher, and hardware-quote cases.
 
 ## AAIF Identity & Trust fit
 
@@ -210,19 +214,25 @@ bundle. Trust anchors stay with the auditor; the bundle does not ship them.
 
 ## Security posture
 
-- **Signatures.** ML-DSA-65/87 only for new objects. Ed25519 is verification-only
-  for legacy migration. No RSA, hybrid, or keyset envelopes.
+- **Signatures.** ML-DSA-65/87 only. No RSA, hybrid, or keyset envelopes.
 - **Gate state.** Nonces and last-seen snapshot versions/roots persist across
   restarts. An in-memory replay cache is not sufficient.
 - **Strict defaults.** The reference CLI requires a signed grant, attestation
   evidence, an issuer binding, a registry binding, and a definition publisher
   signature at the gate. The publisher key is pinned in the local state.
-- **Key custody.** The reference CLI stores keys as `0600` files in one state
-  directory for local demonstration. Production deployments must use an HSM,
-  KMS, keychain, or separate processes. The agent sidecar never exports its
-  private key.
-- **Transport.** The local Unix socket is `0600`. Production network transport
-  requires TLS with peer authentication.
+- **Key custody.** Keys are `0600` files by default and can be encrypted with
+  `agent-trust-key.v1` (scrypt + AES-256-GCM). The `KeyCustody` interface accepts
+  HSM, KMS, and keychain adapters. The agent sidecar never exports its private
+  key.
+- **Transport.** The local Unix socket is `0600`. A TLS/mTLS registry adapter is
+  available for network deployment with a pinned CA and optional client
+  certificates.
+- **Evidence anchoring.** Evidence checkpoints are signed and can be verified
+  against the local chain; production should publish them to an external anchor.
+- **Input ownership.** `PolicyEnforcementPoint` computes the input hash from the
+  real bytes, not from an agent-supplied value.
+- **Hardware quotes.** Vendor-signed quotes can be verified against a pinned
+  vendor root and bound to the definition, instance, and proof nonce.
 - **Audit.** The full threat model, signed-object inventory, findings, and
   residual risks are in [`docs/security-audit.md`](docs/security-audit.md).
 
@@ -237,8 +247,8 @@ uv run agent-trust demo --crypto-mode ml-dsa-87
 ```
 
 `agent-trust demo` runs the full local loop in a temporary directory and prints a
-JSON report. `agent-trust-conformance run` executes 135 cases, including ML-DSA, publisher
-signature, and legacy policy vectors.
+JSON report. `agent-trust-conformance run` executes the ML-DSA envelope, payload, publisher,
+and hardware-quote vectors.
 
 ## Key generation and client experience
 
@@ -253,9 +263,6 @@ ML-DSA key generation is fast. On the reference machine (Apple Silicon,
 | ML-DSA-65 verify | 0.063 ms | 0.066 ms |
 | ML-DSA-87 sign | 0.223 ms | 0.578 ms |
 | ML-DSA-87 verify | 0.096 ms | 0.102 ms |
-| Ed25519 key generation (legacy) | 0.018 ms | 0.019 ms |
-| Ed25519 sign (legacy) | 0.021 ms | 0.021 ms |
-| Ed25519 verify (legacy) | 0.043 ms | 0.043 ms |
 
 The numbers are order-of-magnitude guidance, not a service-level guarantee.
 They depend on the CPU, the provider, and the process overhead. On a smaller
@@ -265,10 +272,10 @@ KMS, the network or device call dominates.
 What this means in practice:
 
 - **One-time operator setup.** `agent-trust init` creates the authority, registry,
-  gate, agent, attestation, and connector keys, writes `config.json`, and
-  creates the registry database. The command takes about **0.5 s** wall time,
-  almost all of it Python and `uv` startup; the six key generations together are
-  under **1 ms**. There is no interactive step and no network call.
+  gate, agent, publisher, attestation, and connector keys, writes `config.json`,
+  and creates the registry database. The command takes about **0.5 s** wall
+  time, almost all of it Python and `uv` startup; the seven key generations
+  together are under **1 ms**. There is no interactive step and no network call.
 - **Agent startup.** An agent instance key generated at process start adds
   **under 0.1 ms** to startup. The private key stays in the sidecar or key
   store; the public key travels in the credential.
@@ -280,15 +287,18 @@ What this means in practice:
   snapshot. Later checks use the local trust store and persistent gate state.
   The client sees a normal JSON request/response, not a key ceremony.
 - **Payload size.** ML-DSA public keys are about 2.6 KB (65) and 3.5 KB (87).
-  A signed envelope is about 3.4 KB (65) and 4.7 KB (87), compared with a few
-  hundred bytes for Ed25519. This is the main visible cost: larger credential,
-  proof, snapshot, and receipt bodies. Plan transport limits and avoid resending
-  proofs. The secret seed encoding is still small (about 61 bytes of text).
+  A signed envelope is about 3.4 KB (65) and 4.7 KB (87). This is the main
+  visible cost: larger credential, proof, snapshot, and receipt bodies. Plan
+  transport limits and avoid resending proofs. The secret seed encoding is still
+  small (about 61 bytes of text).
 - **No RSA-style delay.** There is no multi-second RSA key generation, and no
   hybrid or keyset envelope. ML-DSA key generation is effectively instant.
 - **HSM and KMS.** Production keys should be generated inside the HSM, KMS, or
   keychain, not in the agent process. Provisioning is a one-time operational
   step; signing and verification then add the device or network call.
+- **Local key encryption.** Set `AGENT_TRUST_KEY_PASSPHRASE` or
+  `AGENT_TRUST_KEY_PASSPHRASE_FILE` to encrypt local key files with scrypt and
+  AES-256-GCM. Without a passphrase, key files are plaintext with mode `0600`.
 - **Signing is randomized.** ML-DSA signatures are not deterministic. Do not
   cache a signature and expect the same bytes. Replay protection is the proof
   nonce and the gate's persistent nonce store.
@@ -327,6 +337,7 @@ distributions or products.
 - [Verification order and deny codes](spec/05-verification.md)
 - [Conformance suite](spec/06-conformance.md)
 - [Architecture](docs/architecture.md)
+- [Workflows](docs/workflows.md)
 - [AAIF proposal](docs/aaif/proposal.md)
 - [Security audit](docs/security-audit.md)
 

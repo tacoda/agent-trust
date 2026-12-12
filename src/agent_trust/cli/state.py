@@ -3,7 +3,7 @@
 State is a directory with a SQLite registry, one ML-DSA key per product role,
 and the agent's cached credential and allowlist. Key files are written with mode
 0600. New state uses ML-DSA-65 by default; ML-DSA-87 is the high-assurance
-option. Ed25519 state is legacy and verification-only.
+option. No other signature algorithm is supported.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from agent_trust import keyfiles
 from agent_trust.agent import AgentSidecar
 from agent_trust.attest import AttestationAdapter
 from agent_trust.authority import Authority, AuthorityConfig, LocalSigner
@@ -23,7 +24,8 @@ from agent_trust.core import crypto
 from agent_trust.core import scope as scope_mod
 from agent_trust.evidence import EvidenceStore
 from agent_trust.gate import Gate, GateConfig, GateStateStore
-from agent_trust.registry import Registry, RegistryClient, Store
+from agent_trust.registry import HttpsRegistryClient, Registry, RegistryClient, Store
+from agent_trust.registry import tls as tls_mod
 
 DEFAULT_STATE_DIR = ".agent-trust"
 CONFIG_FILE = "config.json"
@@ -70,8 +72,6 @@ def normalize_crypto_mode(mode: str) -> str:
         return CRYPTO_MODES[mode]
     if mode in {"ML-DSA-65", "ML-DSA-87"}:
         return mode
-    if mode in {"Ed25519", "ed25519"}:
-        raise ValueError("Ed25519 is legacy and verification-only; create a new ML-DSA state")
     raise ValueError(f"unknown crypto mode: {mode!r}")
 
 
@@ -169,7 +169,26 @@ def load_state(state_dir: str | Path = DEFAULT_STATE_DIR) -> State:
     )
 
 
-def open_registry(state: State, socket_path: str | None = None) -> Registry | RegistryClient:
+def open_registry(
+    state: State,
+    socket_path: str | None = None,
+    *,
+    registry_url: str | None = None,
+    ca_file: str | None = None,
+    cert_file: str | None = None,
+    key_file: str | None = None,
+) -> Registry | RegistryClient | HttpsRegistryClient:
+    if socket_path is not None and registry_url is not None:
+        raise ValueError("pass a Unix socket or a registry URL, not both")
+    if registry_url is not None:
+        if ca_file is None:
+            raise ValueError("a registry URL needs --registry-ca for a pinned TLS root")
+        context = tls_mod.client_context(
+            ca_file=ca_file,
+            certfile=cert_file,
+            keyfile=key_file,
+        )
+        return HttpsRegistryClient(registry_url, ssl_context=context)
     if socket_path is not None:
         return RegistryClient(socket_path)
     store = Store(state.state_dir / REGISTRY_DB)
@@ -308,8 +327,7 @@ def load_allowlist(state: State) -> scope_mod.Scope | None:
 
 
 def save_key(path: Path, key: crypto.KeyPair) -> None:
-    path.write_text(key.private_text + "\n", encoding="utf-8")
-    _chmod(path)
+    keyfiles.write_key_file(path, key, passphrase=_passphrase())
 
 
 def _load_or_create_key(path: Path, mode: str) -> crypto.KeyPair:
@@ -323,7 +341,19 @@ def _load_or_create_key(path: Path, mode: str) -> crypto.KeyPair:
 def _load_key(path: Path) -> crypto.KeyPair:
     if not path.exists():
         raise FileNotFoundError(f"missing key file {path}")
-    return crypto.keypair_from_private_text(path.read_text(encoding="utf-8").strip())
+    return keyfiles.read_key_file(path, passphrase=_passphrase())
+
+
+def _passphrase() -> str | None:
+    value = os.environ.get("AGENT_TRUST_KEY_PASSPHRASE")
+    file_value = os.environ.get("AGENT_TRUST_KEY_PASSPHRASE_FILE")
+    if value and file_value:
+        raise ValueError(
+            "set AGENT_TRUST_KEY_PASSPHRASE or AGENT_TRUST_KEY_PASSPHRASE_FILE, not both"
+        )
+    if file_value:
+        value = Path(file_value).read_text(encoding="utf-8").rstrip("\n")
+    return value or None
 
 
 def _infer_mode(path: Path) -> str:
@@ -332,10 +362,14 @@ def _infer_mode(path: Path) -> str:
     text = path.read_text(encoding="utf-8").strip()
     if text.startswith("{"):
         payload = json.loads(text)
+        if payload.get("format") == keyfiles.KEY_FILE_FORMAT:
+            try:
+                return keyfiles.read_key_file(path, passphrase=_passphrase()).alg
+            except ValueError:
+                return DEFAULT_CRYPTO_MODE
         return str(payload.get("mode", DEFAULT_CRYPTO_MODE))
     prefix = text.split(":", 1)[0]
     return {
-        "ed25519-secret": "Ed25519",
         "ml-dsa-65-secret": "ML-DSA-65",
         "ml-dsa-87-secret": "ML-DSA-87",
     }.get(prefix, DEFAULT_CRYPTO_MODE)

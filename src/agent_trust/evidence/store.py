@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agent_trust.core import canonical, crypto, hashing, verify
+from agent_trust.core import canonical, crypto, hashing, models, verify
 from agent_trust.core.errors import AgentTrustError
 from agent_trust.evidence.errors import DuplicateReceipt, EvidenceError
 
@@ -167,7 +167,39 @@ class EvidenceStore:
             "hash": None if last is None else last.hash,
         }
 
-    def verify(self) -> EvidenceReport:
+    def signed_checkpoint(
+        self,
+        key: crypto.KeyPair,
+        *,
+        now: int,
+        gate_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Sign the current head so an external anchor can detect truncation."""
+
+        if key.kid not in self.gate_trust_store.kids:
+            raise EvidenceError("checkpoint key is not a trusted gate key")
+        last = self.last()
+        gate = gate_id or (None if last is None else last.gate) or self.expected_gate_id
+        if gate is None:
+            raise EvidenceError("gate_id is required to sign an empty evidence checkpoint")
+        payload = models.CheckpointPayload(
+            gate=gate,
+            seq=0 if last is None else last.seq,
+            hash=None if last is None else last.hash,
+            at=now,
+        )
+        return crypto.sign(
+            payload.model_dump(mode="json"),
+            models.EVIDENCE_CHECKPOINT_TYPE,
+            key,
+        )
+
+    def verify(
+        self,
+        *,
+        checkpoint: Mapping[str, Any] | None = None,
+        now: int | None = None,
+    ) -> EvidenceReport:
         errors: list[str] = []
         previous_hash: str | None = None
         expected_seq = 1
@@ -192,6 +224,26 @@ class EvidenceStore:
                 errors.append(f"receipt {record.id}: {exc.reason}")
             previous_hash = record.hash
             expected_seq = record.seq + 1
+        if checkpoint is not None:
+            try:
+                signed = verify.checkpoint(
+                    checkpoint,
+                    self.gate_trust_store,
+                    now=now,
+                    expected_gate_id=self.expected_gate_id,
+                )
+                last = self.last()
+                local_seq = 0 if last is None else last.seq
+                if signed.seq > local_seq:
+                    errors.append("evidence log is shorter than the signed checkpoint")
+                elif signed.seq > 0:
+                    record = self._by_seq(signed.seq)
+                    if record is None:
+                        errors.append(f"checkpoint seq {signed.seq} is not in the evidence log")
+                    elif record.hash != signed.hash:
+                        errors.append("checkpoint hash does not match the evidence chain")
+            except AgentTrustError as exc:
+                errors.append(f"checkpoint: {exc.reason}")
         return EvidenceReport(
             ok=not errors,
             count=len(records),
@@ -199,18 +251,30 @@ class EvidenceStore:
             errors=tuple(errors),
         )
 
-    def export(self, *, now: int) -> dict[str, Any]:
-        return {
+    def export(
+        self,
+        *,
+        now: int,
+        checkpoint: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        bundle = {
             "format": BUNDLE_FORMAT,
             "created_at": now,
             "checkpoint": self.checkpoint(),
             "receipts": [record.to_dict() for record in self.list()],
         }
+        if checkpoint is not None:
+            bundle["signed_checkpoint"] = dict(checkpoint)
+        return bundle
 
     def _by_id(self, receipt_id: str) -> ReceiptRecord | None:
         row = self.connection.execute(
             "SELECT * FROM receipts WHERE id = ?", (receipt_id,)
         ).fetchone()
+        return None if row is None else _row(row)
+
+    def _by_seq(self, seq: int) -> ReceiptRecord | None:
+        row = self.connection.execute("SELECT * FROM receipts WHERE seq = ?", (seq,)).fetchone()
         return None if row is None else _row(row)
 
 
@@ -267,6 +331,20 @@ def verify_bundle(
     }
     if checkpoint != expected_checkpoint:
         errors.append("checkpoint does not match the receipt chain")
+    signed_checkpoint = bundle.get("signed_checkpoint")
+    if signed_checkpoint is not None:
+        try:
+            signed = verify.checkpoint(signed_checkpoint, gate_trust_store, now=now)
+            if signed.seq > len(receipts):
+                errors.append("bundle is shorter than the signed checkpoint")
+            elif signed.seq > 0:
+                entry = next((item for item in receipts if int(item["seq"]) == signed.seq), None)
+                if entry is None:
+                    errors.append(f"signed checkpoint seq {signed.seq} is missing from the bundle")
+                elif entry.get("hash") != signed.hash:
+                    errors.append("signed checkpoint hash does not match the bundle")
+        except (KeyError, TypeError, ValueError, AgentTrustError) as exc:
+            errors.append(f"signed checkpoint: {exc}")
     return EvidenceReport(
         ok=not errors,
         count=len(receipts),

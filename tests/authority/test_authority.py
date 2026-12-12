@@ -12,7 +12,7 @@ from agent_trust.authority import (
     DelegationError,
     InactiveEntity,
     InvalidRequest,
-    LocalEd25519Signer,
+    LocalSigner,
     ScopeDenied,
 )
 from agent_trust.core.deny import DenyReason
@@ -44,7 +44,7 @@ def test_issue_grant_registers_record(authority, registry, directory):
 
 def test_authority_requires_publisher_signature(authority, registry, keys, grant_envelope):
     strict = Authority(
-        LocalEd25519Signer(keys.issuer),
+        LocalSigner(keys.issuer),
         registry,
         authority.registry_trust_store,
         config=AuthorityConfig(
@@ -334,7 +334,7 @@ def test_attestation_evidence_instance_mismatch(authority, keys, directory, gran
 
 def test_attestation_evidence_required(keys, registry, directory, grant_envelope):
     authority = Authority(
-        LocalEd25519Signer(keys.issuer),
+        LocalSigner(keys.issuer),
         registry,
         registry.trust_store,
         config=AuthorityConfig(issuer_id="authority:acme", require_attestation_evidence=True),
@@ -354,7 +354,7 @@ def test_attestation_evidence_required(keys, registry, directory, grant_envelope
 
 def test_self_evidence_below_launcher_minimum(keys, registry, directory, grant_envelope):
     authority = Authority(
-        LocalEd25519Signer(keys.issuer),
+        LocalSigner(keys.issuer),
         registry,
         registry.trust_store,
         config=AuthorityConfig(

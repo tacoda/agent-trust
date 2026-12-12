@@ -5,9 +5,8 @@ Supported signing algorithms
 * ``ML-DSA-65`` (FIPS 204, NIST category 3) — default
 * ``ML-DSA-87`` (FIPS 204, NIST category 5)
 
-``Ed25519`` is supported for **legacy verification** only. New credentials,
-grants, proofs, snapshots, receipts, attestation evidence, and object-state
-statements must use ML-DSA-65 or ML-DSA-87.
+No other signature algorithm is supported. Every signed object must use
+ML-DSA-65 or ML-DSA-87.
 
 A single key produces an ``agent-trust.v1`` envelope::
 
@@ -25,8 +24,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import ed25519
 
 try:
     from cryptography.hazmat.primitives.asymmetric import mldsa
@@ -44,16 +41,11 @@ from agent_trust.core.errors import (
 )
 from agent_trust.core.version import ENVELOPE_VERSION
 
-ALGORITHM = "Ed25519"  # backward-compatible alias
-PUBLIC_PREFIX = "ed25519:"
-SECRET_PREFIX = "ed25519-secret:"
-RAW_KEY_LENGTH = 32
 _B64U_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _PAYLOAD_TYPE_RE = re.compile(r"^[a-z][a-z0-9._-]*$")
 
 PQ_ALGS = frozenset({"ML-DSA-65", "ML-DSA-87"})
-LEGACY_VERIFICATION_ALGS = frozenset({"Ed25519"})
-SUPPORTED_ALGS = PQ_ALGS | LEGACY_VERIFICATION_ALGS
+SUPPORTED_ALGS = PQ_ALGS
 
 
 def b64u_encode(data: bytes) -> str:
@@ -83,34 +75,7 @@ class _AlgSpec:
     verify: Any
 
 
-def _ed25519_private_raw(key: ed25519.Ed25519PrivateKey) -> bytes:
-    return key.private_bytes(
-        encoding=serialization.Encoding.Raw,
-        format=serialization.PrivateFormat.Raw,
-        encryption_algorithm=serialization.NoEncryption(),
-    )
-
-
-def _ed25519_public_raw(key: ed25519.Ed25519PublicKey) -> bytes:
-    return key.public_bytes(
-        encoding=serialization.Encoding.Raw,
-        format=serialization.PublicFormat.Raw,
-    )
-
-
-ALG_SPECS: dict[str, _AlgSpec] = {
-    "Ed25519": _AlgSpec(
-        name="Ed25519",
-        prefix="ed25519",
-        secret_prefix="ed25519-secret",
-        generate=ed25519.Ed25519PrivateKey.generate,
-        from_seed=ed25519.Ed25519PrivateKey.from_private_bytes,
-        private_raw=_ed25519_private_raw,
-        public_raw=_ed25519_public_raw,
-        sign=lambda key, message: key.sign(message),
-        verify=lambda key, signature, message: key.verify(signature, message),
-    )
-}
+ALG_SPECS: dict[str, _AlgSpec] = {}
 
 if mldsa is not None:
     ALG_SPECS["ML-DSA-65"] = _AlgSpec(
@@ -141,8 +106,6 @@ SECRET_PREFIX_TO_ALG = {spec.secret_prefix: name for name, spec in ALG_SPECS.ite
 
 
 def _alg_from_private(private: Any) -> str:
-    if isinstance(private, ed25519.Ed25519PrivateKey):
-        return "Ed25519"
     if mldsa is not None and isinstance(private, mldsa.MLDSA65PrivateKey):
         return "ML-DSA-65"
     if mldsa is not None and isinstance(private, mldsa.MLDSA87PrivateKey):
@@ -151,8 +114,6 @@ def _alg_from_private(private: Any) -> str:
 
 
 def _alg_from_public(public: Any) -> str:
-    if isinstance(public, ed25519.Ed25519PublicKey):
-        return "Ed25519"
     if mldsa is not None and isinstance(public, mldsa.MLDSA65PublicKey):
         return "ML-DSA-65"
     if mldsa is not None and isinstance(public, mldsa.MLDSA87PublicKey):
@@ -169,8 +130,6 @@ class PublicKey:
     def __post_init__(self) -> None:
         if self.alg not in ALG_SPECS:
             raise AlgorithmError(f"unsupported algorithm: {self.alg!r}")
-        if self.alg == "Ed25519" and len(self.raw) != 32:
-            raise ValueError("Ed25519 public key must be 32 raw bytes")
 
     @property
     def prefix(self) -> str:
@@ -284,7 +243,7 @@ def public_key_text(public: Any) -> str:
     if isinstance(public, str):
         return decode_public_key(public).text
     if isinstance(public, bytes):
-        return PublicKey("Ed25519", ed25519.Ed25519PublicKey.from_public_bytes(public), public).text
+        raise TypeError("raw public key bytes need an explicit algorithm")
     return _public_from_underlying(public).text
 
 
@@ -294,7 +253,7 @@ def key_id(public: Any) -> str:
     if isinstance(public, str):
         return decode_public_key(public).kid
     if isinstance(public, bytes):
-        return PublicKey("Ed25519", ed25519.Ed25519PublicKey.from_public_bytes(public), public).kid
+        raise TypeError("raw public key bytes need an explicit algorithm")
     return _public_from_underlying(public).kid
 
 
@@ -310,13 +269,9 @@ def decode_public_key(text: str | Any) -> PublicKey:
             raw = b64u_decode(text[len(prefix) + 1 :])
             if not raw:
                 raise ValueError("public key is empty")
-            if alg == "Ed25519":
-                if len(raw) != 32:
-                    raise ValueError("Ed25519 public key must be 32 raw bytes")
-                key = ed25519.Ed25519PublicKey.from_public_bytes(raw)
-            elif mldsa is None:
+            if mldsa is None:
                 raise AlgorithmError("ML-DSA is not available in this cryptography build")
-            elif alg == "ML-DSA-65":
+            if alg == "ML-DSA-65":
                 key = mldsa.MLDSA65PublicKey.from_public_bytes(raw)
             elif alg == "ML-DSA-87":
                 key = mldsa.MLDSA87PublicKey.from_public_bytes(raw)
@@ -332,10 +287,6 @@ def decode_private_key(text: str | Any) -> Any:
     for secret_prefix, alg in SECRET_PREFIX_TO_ALG.items():
         if text.startswith(secret_prefix + ":"):
             raw = b64u_decode(text[len(secret_prefix) + 1 :])
-            if alg == "Ed25519":
-                if len(raw) != 32:
-                    raise ValueError("Ed25519 private key must be 32 raw bytes")
-                return ed25519.Ed25519PrivateKey.from_private_bytes(raw)
             if mldsa is None:
                 raise AlgorithmError("ML-DSA is not available in this cryptography build")
             if alg == "ML-DSA-65":

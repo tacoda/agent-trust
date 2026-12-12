@@ -223,12 +223,7 @@ def test_init_and_full_flow(tmp_path, capsys):
     )
     assert verified.action == "github.issue.read"
     assert config["registry_id"] == "registry:acme"
-    assert authority_public.split(":", 1)[0] in {
-        "ed25519",
-        "rsa",
-        "ml-dsa-65",
-        "ml-dsa-87",
-    }
+    assert authority_public.split(":", 1)[0] in {"ml-dsa-65", "ml-dsa-87"}
 
 
 def test_demo(capsys):
@@ -277,12 +272,7 @@ def test_rotate(tmp_path, capsys):
     assert code == 0
     new_key = (tmp_path / "agent.key").read_text()
     assert new_key != old_key
-    assert document["new_public_key"].split(":", 1)[0] in {
-        "ed25519",
-        "rsa",
-        "ml-dsa-65",
-        "ml-dsa-87",
-    }
+    assert document["new_public_key"].split(":", 1)[0] in {"ml-dsa-65", "ml-dsa-87"}
     assert not (tmp_path / "agent.credential.json").exists()
 
 

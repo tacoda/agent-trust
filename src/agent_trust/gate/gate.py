@@ -63,6 +63,7 @@ class Gate:
         object_state: ObjectStateClient | None = None,
         object_state_store: crypto.TrustStore | None = None,
         attestation_store: crypto.TrustStore | None = None,
+        hardware_quote_store: crypto.TrustStore | None = None,
         publisher_store: crypto.TrustStore | None = None,
         evidence: EvidenceSink | None = None,
         state_store: GateStateStore | None = None,
@@ -71,6 +72,7 @@ class Gate:
         self.authority_store = authority_store
         self.registry_store = registry_store
         self.attestation_store = attestation_store
+        self.hardware_quote_store = hardware_quote_store
         self.publisher_store = publisher_store
         self.key = key if isinstance(key, crypto.KeyPair) else crypto.keypair_from_private_text(key)
         self.config = config or GateConfig()
@@ -227,6 +229,31 @@ class Gate:
                 raise VerificationError(
                     DenyReason.ATTESTATION_INVALID,
                     "attestation evidence is required",
+                )
+
+            hardware_quote = request.get("hardware_quote") if isinstance(request, Mapping) else None
+            if hardware_quote is not None:
+                if self.hardware_quote_store is None:
+                    raise VerificationError(
+                        DenyReason.ATTESTATION_INVALID,
+                        "hardware quote is not trusted by this gate",
+                    )
+                measured_quote = verify.hardware_quote(
+                    hardware_quote,
+                    self.hardware_quote_store,
+                    minimum=self.config.min_attestation,
+                    now=now,
+                    max_age=self.config.max_hardware_quote_age,
+                    skew=self.config.skew,
+                    definition_digest=definition.digest,
+                    instance=instance.id,
+                    nonce=proof_model.nonce,
+                )
+                claims["hardware_quote"] = measured_quote.vendor
+            elif self.config.require_hardware_quote:
+                raise VerificationError(
+                    DenyReason.ATTESTATION_INVALID,
+                    "hardware quote is required",
                 )
 
             if grant.min_registry_version is not None and (

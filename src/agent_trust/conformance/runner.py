@@ -285,6 +285,20 @@ def _dispatch(kind: str, case: Mapping[str, Any], fixtures: FixtureSet) -> Any:
                 skew=case.get("skew", 0),
             )
         )
+    if kind == "hardware_quote.verify":
+        return _verify_result(
+            lambda: verify.hardware_quote(
+                case["envelope"],
+                _trust_store(case, fixtures),
+                minimum=case.get("minimum", "platform"),
+                now=case.get("now"),
+                max_age=case.get("max_age"),
+                skew=case.get("skew", 0),
+                definition_digest=case.get("definition_digest"),
+                instance=case.get("instance"),
+                nonce=case.get("nonce"),
+            )
+        )
     if kind == "definition.publisher_verify":
         definition = models.Definition.model_validate(case["definition"])
         store = (
@@ -340,7 +354,7 @@ def _load_keys(document: Mapping[str, Any]) -> dict[str, KeyFixture]:
             raise FixtureError(f"key {name!r} must contain a seed")
         try:
             seed = bytes.fromhex(spec["seed"])
-            pair = crypto.keypair_from_seed(seed, "Ed25519")
+            pair = crypto.keypair_from_seed(seed, "ML-DSA-65")
         except (TypeError, ValueError) as exc:
             raise FixtureError(f"key {name!r} has an invalid seed: {exc}") from exc
         if spec.get("public_key") not in (None, pair.public_text):

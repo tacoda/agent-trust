@@ -20,9 +20,9 @@ PAYLOAD_TYPE = "agent-trust.test.payload.v1"
 
 def test_key_encodings_roundtrip(keys):
     pair = keys.issuer
-    assert pair.public_text.startswith("ed25519:")
-    assert pair.private_text.startswith("ed25519-secret:")
-    assert pair.kid.startswith("ed25519:")
+    assert pair.public_text.startswith("ml-dsa-65:")
+    assert pair.private_text.startswith("ml-dsa-65-secret:")
+    assert pair.kid.startswith("ml-dsa-65:")
     assert crypto.key_id(pair.public_text) == pair.kid
     assert crypto.public_key_text(crypto.decode_public_key(pair.public_text)) == pair.public_text
     assert crypto.keypair_from_private_text(pair.private_text).public_text == pair.public_text
@@ -34,12 +34,12 @@ def test_trust_store_requires_matching_kid(keys):
     assert kid == keys.issuer.kid
     assert store.get(kid) is not None
     with pytest.raises(ValueError):
-        store.add("ed25519:" + "a" * 43, keys.issuer.public_text)
+        store.add("ml-dsa-65:" + "a" * 43, keys.issuer.public_text)
 
 
 def test_sign_and_verify(keys, issuer_store):
     envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
-    assert envelope["sig"]["alg"] == "Ed25519"
+    assert envelope["sig"]["alg"] == "ML-DSA-65"
     assert envelope["sig"]["kid"] == keys.issuer.kid
     assert crypto.verify(envelope, PAYLOAD_TYPE, issuer_store) == PAYLOAD
 
@@ -127,10 +127,12 @@ def test_sign_rejects_wrong_kid(keys):
         crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer, kid=keys.attacker.kid)
 
 
-def test_deterministic_signature(keys):
+def test_signatures_are_randomized(keys, issuer_store):
     first = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
     second = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
-    assert first == second
+    assert first != second
+    assert crypto.verify(first, PAYLOAD_TYPE, issuer_store) == PAYLOAD
+    assert crypto.verify(second, PAYLOAD_TYPE, issuer_store) == PAYLOAD
 
 
 def _sizes(pair: crypto.KeyPair) -> tuple[int, int]:
@@ -183,21 +185,8 @@ def test_ml_dsa_from_seed_is_deterministic():
     assert first.kid == second.kid
 
 
-def test_ed25519_is_legacy_not_pq():
-    assert "Ed25519" not in crypto.PQ_ALGS
-    assert "Ed25519" in crypto.LEGACY_VERIFICATION_ALGS
-
-
-def test_pq_policy_rejects_ed25519(keys):
-    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
-    store = crypto.TrustStore.from_public_key(keys.issuer)
-    with pytest.raises(AlgorithmError):
-        crypto.verify(
-            envelope,
-            PAYLOAD_TYPE,
-            store,
-            required_algs={"ML-DSA-65", "ML-DSA-87"},
-        )
+def test_only_ml_dsa_algorithms_are_supported():
+    assert crypto.SUPPORTED_ALGS == crypto.PQ_ALGS == frozenset({"ML-DSA-65", "ML-DSA-87"})
 
 
 def test_pq_policy_rejects_wrong_pq_alg(keys):

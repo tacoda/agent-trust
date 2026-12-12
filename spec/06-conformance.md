@@ -12,8 +12,8 @@ spec/fixtures/
   canonical.json     AT-CJ accept/reject cases
   scope.json         coverage, matching, subset, effective scope
   merkle.json        roots and inclusion proofs
-  envelope.json      legacy Ed25519 signature, type, algorithm, critical extension
-  pq.json            ML-DSA-65/87 signature, policy, and publisher cases
+  envelope.json      signature, type, algorithm, critical extension
+  pq.json            ML-DSA-65/87 signature, policy, publisher, and hardware-quote cases
   credential.json    time window, trust, model
   snapshot.json      freshness, rollback, equivocation, Merkle
   proof.json         binding, key, lifetime
@@ -37,18 +37,17 @@ string and a `cases` array. The suite string is `agent-trust/v0.1`.
   "keys": {
     "issuer": {
       "seed": "000102...",
-      "public_key": "ed25519:...",
-      "kid": "ed25519:..."
+      "public_key": "ml-dsa-65:...",
+      "kid": "ml-dsa-65:..."
     }
   }
 }
 ```
 
-The seed is a 32-byte RFC 8032 seed in lowercase hex. The runner derives the key
-pair and checks the published public key and key id. These keys are the legacy
-Ed25519 verification vectors. The ML-DSA vectors in `pq.json` carry their public
-keys directly in each case. The keys are public test material. Never use them
-outside tests.
+The seed is a 32-byte ML-DSA seed in lowercase hex. The runner derives the
+ML-DSA-65 key pair and checks the published public key and key id. The vectors in
+`pq.json` carry their public keys directly in each case. The keys are public test
+material. Never use them outside tests.
 
 ## Case shape
 
@@ -74,6 +73,8 @@ outside tests.
 - `definition` is a full definition record for `definition.publisher_verify`.
   If no trust fields are given, the embedded publisher key is used; a pinned
   trust store requires a specific publisher.
+- `hardware_quote.verify` checks a vendor-signed quote, its minimum strength, and
+  optional definition, instance, and nonce bindings.
 - `required_algs` restricts the verifier's accepted algorithms. Use it to prove
   that an otherwise valid signature is rejected under the deployment policy.
 - `now` is an integer epoch second. The runner never reads the wall clock.
@@ -100,6 +101,7 @@ An unexpected exception is a failure with the exception text.
 | `merkle.verify` | `leaf`, `proof`, `root` | boolean |
 | `envelope.verify` | `envelope`, `payload_type`, `trust` or `trust_keys`, optional `required_algs` | `{"ok": true}` |
 | `definition.publisher_verify` | `definition`, optional `trust` or `trust_keys`, optional `required_algs` | `{"ok": true}` |
+| `hardware_quote.verify` | `envelope`, `minimum`, optional `trust`/`trust_keys`, `now`, `max_age`, `definition_digest`, `instance`, `nonce` | `{"ok": true}` |
 | `credential.verify` | `envelope`, `trust`, `now`, optional `skew` | `{"ok": true}` |
 | `grant.verify` | same | `{"ok": true}` |
 | `snapshot.verify` | `envelope`, `trust`, `now`, optional `last_seen`, `min_version`, `max_age`, `max_ttl` | `{"ok": true}` |
@@ -137,29 +139,29 @@ A second implementation reads the same fixtures. It needs:
 
 1. a strict AT-CJ encoder and parser;
 2. an ML-DSA-65 and ML-DSA-87 verifier;
-3. an Ed25519 verifier for the legacy vectors;
-4. the payload models, including the definition publisher payload;
-5. the scope and Merkle rules;
-6. definition publisher signature verification;
+3. the payload models, including the definition publisher and hardware-quote
+   payloads;
+4. the scope and Merkle rules;
+5. definition publisher signature verification;
+6. hardware-quote verification;
 7. a clock supplied by the runner.
 
 It does not need the Python package, the registry, or the network. If it passes
 the fixtures and produces the same denial codes, it conforms to the byte-level
 contract.
 
-The legacy Ed25519 signatures are deterministic over fixed bytes. The ML-DSA
-signatures are randomized, so `pq.json` is a fixed snapshot of valid signatures;
-verification does not depend on the reference implementation. Re-running
-`scripts/gen_pq_fixtures.py` produces new valid signatures and a new snapshot.
+ML-DSA signatures are randomized, so the fixture files are fixed snapshots of
+valid signatures. Verification does not depend on the reference implementation.
+Re-running either generator produces new valid signatures and a new snapshot.
 
 ## Adding a case
 
 1. Add the case to the smallest relevant fixture file.
 2. Give it a stable `id`.
 3. State the expected value or denial code.
-4. Regenerate with `uv run python scripts/gen_fixtures.py` if the case needs a
-   legacy Ed25519 signature, or `scripts/gen_pq_fixtures.py` for a fixed
-   ML-DSA snapshot.
+4. Regenerate with `uv run python scripts/gen_fixtures.py` for the base
+   payload cases, or `scripts/gen_pq_fixtures.py` for the policy, publisher,
+   and hardware-quote cases.
 5. Run the full suite and the property tests.
 
 A new case that an existing implementation fails is either a bug in the

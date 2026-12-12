@@ -21,7 +21,8 @@ from agent_trust.core import crypto, models, publisher, verify
 from agent_trust.core import scope as scope_mod
 from agent_trust.core.errors import AgentTrustError
 from agent_trust.gate import Gate, GateConfig
-from agent_trust.registry import Registry, serve_forever
+from agent_trust.registry import Registry, serve_forever, serve_tls_forever
+from agent_trust.registry import tls as registry_tls
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -99,6 +100,14 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="use a registry Unix socket instead of local SQLite",
     )
+    parser.add_argument(
+        "--registry-url",
+        default=None,
+        help="use an HTTPS registry endpoint instead of local SQLite",
+    )
+    parser.add_argument("--registry-ca", default=None, help="pinned TLS CA file")
+    parser.add_argument("--registry-cert", default=None, help="client TLS certificate")
+    parser.add_argument("--registry-key", default=None, help="client TLS private key")
     parser.add_argument("--version", action="version", version="agent-trust 0.1.0")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -177,8 +186,14 @@ def build_parser() -> argparse.ArgumentParser:
     events = reg_parser("events", help="list events")
     events.add_argument("--since", type=int, default=0)
 
-    serve = reg_parser("serve", help="serve the registry over a Unix socket")
-    serve.add_argument("--socket", dest="server_socket", required=True)
+    serve = reg_parser("serve", help="serve the registry over a Unix socket or TLS")
+    serve.add_argument("--socket", dest="server_socket", default=None)
+    serve.add_argument("--host", default=None)
+    serve.add_argument("--port", type=int, default=8443)
+    serve.add_argument("--tls-cert", default=None)
+    serve.add_argument("--tls-key", default=None)
+    serve.add_argument("--tls-ca", default=None)
+    serve.add_argument("--tls-require-client-cert", action="store_true")
 
     for name in ("suspend", "revoke", "retire", "deprecate"):
         action = reg_parser(name, help=f"{name} an entity")
@@ -314,6 +329,11 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_sub = evidence.add_subparsers(dest="evidence_command", required=True)
     evidence_verify = evidence_sub.add_parser("verify", help="verify the local evidence chain")
     json_flag(evidence_verify)
+    evidence_verify.add_argument("--checkpoint-file", default=None)
+    evidence_checkpoint = evidence_sub.add_parser(
+        "checkpoint", help="sign the current evidence head"
+    )
+    json_flag(evidence_checkpoint)
     evidence_export = evidence_sub.add_parser("export", help="export the local evidence bundle")
     json_flag(evidence_export)
     evidence_export.add_argument("--output", default=None)
@@ -397,7 +417,28 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "registry" and args.registry_command == "serve":
         local = state_mod.open_registry(state)
         try:
-            serve_forever(local, args.server_socket, clock=lambda: int(time.time()))
+            if args.server_socket is not None and args.host is not None:
+                raise ValueError("pass --socket or --host, not both")
+            if args.server_socket is not None:
+                serve_forever(local, args.server_socket, clock=lambda: int(time.time()))
+            elif args.host is not None:
+                if args.tls_cert is None or args.tls_key is None:
+                    raise ValueError("--host needs --tls-cert and --tls-key")
+                context = registry_tls.server_context(
+                    args.tls_cert,
+                    args.tls_key,
+                    ca_file=args.tls_ca,
+                    require_client_cert=args.tls_require_client_cert,
+                )
+                serve_tls_forever(
+                    local,
+                    args.host,
+                    args.port,
+                    context,
+                    clock=lambda: int(time.time()),
+                )
+            else:
+                raise ValueError("pass --socket or --host")
         finally:
             local.close()
         return EXIT_OK
@@ -426,7 +467,14 @@ def _dispatch(args: argparse.Namespace) -> int:
         _emit(result, args)
         return EXIT_OK
 
-    registry = state_mod.open_registry(state, args.socket)
+    registry = state_mod.open_registry(
+        state,
+        args.socket,
+        registry_url=args.registry_url,
+        ca_file=args.registry_ca,
+        cert_file=args.registry_cert,
+        key_file=args.registry_key,
+    )
     try:
         authority = state_mod.open_authority(state, registry)
         if args.command == "registry":
@@ -772,10 +820,29 @@ def _evidence_command(
     store = state_mod.open_evidence(state)
     try:
         if args.evidence_command == "verify":
-            report = store.verify()
+            checkpoint = (
+                _read_json_file(args.checkpoint_file) if args.checkpoint_file is not None else None
+            )
+            report = store.verify(checkpoint=checkpoint, now=now)
             return {"ok": report.ok, **report.to_dict()}
+        if args.evidence_command == "checkpoint":
+            return {
+                "ok": True,
+                "checkpoint": store.signed_checkpoint(
+                    state.gate_key,
+                    now=now,
+                    gate_id=state.gate_id,
+                ),
+            }
         if args.evidence_command == "export":
-            bundle = store.export(now=now)
+            bundle = store.export(
+                now=now,
+                checkpoint=store.signed_checkpoint(
+                    state.gate_key,
+                    now=now,
+                    gate_id=state.gate_id,
+                ),
+            )
             if args.output is not None:
                 path = Path(args.output)
                 path.parent.mkdir(parents=True, exist_ok=True)

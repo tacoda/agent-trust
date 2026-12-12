@@ -10,6 +10,7 @@ from __future__ import annotations
 from agent_trust.core import (
     canonical,
     crypto,
+    custody,
     deny,
     errors,
     hashing,
@@ -27,6 +28,7 @@ __all__ = [
     "__version__",
     "canonical",
     "crypto",
+    "custody",
     "deny",
     "errors",
     "hashing",

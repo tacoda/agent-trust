@@ -21,6 +21,8 @@ class GateConfig:
     min_attestation: models.AttestationStrength = models.AttestationStrength.SELF
     require_object_state: bool = False
     require_attestation_evidence: bool = True
+    require_hardware_quote: bool = False
+    max_hardware_quote_age: int | None = 300
     require_signed_grant: bool = True
     require_publisher_signature: bool = False
     require_receipts: bool = True
@@ -39,6 +41,8 @@ class GateConfig:
             raise ValueError("max_proof_ttl must be positive or None")
         if self.snapshot_cache_ttl < 0:
             raise ValueError("snapshot_cache_ttl must be non-negative")
+        if self.max_hardware_quote_age is not None and self.max_hardware_quote_age <= 0:
+            raise ValueError("max_hardware_quote_age must be positive or None")
         if isinstance(self.min_attestation, str):
             object.__setattr__(
                 self,

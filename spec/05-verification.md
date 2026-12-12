@@ -11,9 +11,8 @@ last-seen snapshot version, and last-seen root are replay and rollback defenses;
 an in-memory cache that is empty after a restart is not sufficient for
 `agent-trust/v0.1`.
 
-Algorithm policy is part of trusted configuration. A verifier accepts
-`ML-DSA-65` and `ML-DSA-87` for new objects. It accepts `Ed25519` only when an
-explicit legacy policy and a pinned legacy key are both present.
+Algorithm policy is part of trusted configuration. A verifier accepts only
+`ML-DSA-65` and `ML-DSA-87`.
 
 ## Ordered checks
 
@@ -48,7 +47,9 @@ explicit legacy policy and a pinned legacy key are both present.
    attestation key, check that its definition digest matches the current
    definition record, that its instance matches the credential, and that its
    strength matches the credential. If the gate requires evidence, a missing
-   evidence is `attestation_invalid`.
+   evidence is `attestation_invalid`. If a hardware quote is present, verify it
+   against a pinned vendor root and bind its definition, instance, and proof
+   nonce; a required quote is a denial when missing.
 9. **Effective scope.** Intersect the signed grant, the registry grant record,
    and the account ceiling. Check that the effective scope covers the request.
 10. **Delegation.** If the grant has a parent, verify the chain: parent link,
@@ -78,6 +79,7 @@ explicit legacy policy and a pinned legacy key are both present.
 | Scope | `scope.effective`, `scope.subset` | none |
 | Definition publisher | `verify.definition_publisher` | publisher store |
 | Attestation | `verify.attestation` | minimum strength |
+| Hardware quote | `verify.hardware_quote` | vendor store, max age |
 | Receipt | `verify.receipt` | receipt key, sink |
 
 Core never reads a clock. The caller passes `now` in integer epoch seconds.

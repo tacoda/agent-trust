@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from agent_trust import canonical, models
+from agent_trust import canonical, crypto, models
 
 
 def principal() -> dict:
@@ -105,7 +105,7 @@ def test_attestation_accepts_string():
     instance = models.Instance(
         id="instance:run-01",
         definition_id="definition:deploy-bot@1",
-        key="ed25519:" + "A" * 43,
+        key=crypto.generate_keypair("ML-DSA-65").public_text,
         launched_at=1,
         expires_at=2,
         attestation="launcher",

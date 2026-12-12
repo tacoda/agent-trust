@@ -80,16 +80,3 @@ def test_publisher_signature_pinned_store_rejects_other_key():
     with pytest.raises(AgentTrustError) as exc:
         verify.definition_publisher(definition, crypto.TrustStore.from_public_key(other))
     assert exc.value.reason == DenyReason.UNTRUSTED_KEY
-
-
-def test_ed25519_publisher_is_rejected_by_ml_dsa_policy():
-    signer = crypto.generate_keypair("Ed25519")
-    record = publisher.record(definition_record(), signer)
-    definition = models.Definition.model_validate(record)
-    store = crypto.TrustStore.from_public_keys(
-        signer.public_text,
-        required_algs=["ML-DSA-65"],
-    )
-    with pytest.raises(AgentTrustError) as exc:
-        verify.definition_publisher(definition, store)
-    assert exc.value.reason == DenyReason.ALGORITHM_NOT_ALLOWED

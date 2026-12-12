@@ -16,3 +16,4 @@ Supporting documents:
 - [Specification overview](../../spec/README.md)
 - [Security audit](../security-audit.md)
 - [Architecture](../architecture.md)
+- [Workflows](../workflows.md)

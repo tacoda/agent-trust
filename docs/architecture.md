@@ -3,7 +3,8 @@
 Agent Trust is a standard for verifiable authority, delegation, and dynamic
 trust. Identity is an input from an identity provider; the standard makes the
 trust decision at the action boundary. This document is the orientation map for
-the standard and the reference implementation. The normative contract is in [`spec/`](../spec/README.md).
+the standard and the reference implementation. The normative contract is in [`spec/`](../spec/README.md). The
+important workflows are in [`workflows.md`](workflows.md).
 
 ## The problem
 
@@ -30,36 +31,55 @@ delegated authority and current trust.
 
 ## Conceptual layers
 
-```text
-+----------------------+     +----------------------+
-|  Principal / account |     |  Definition /        |
-|  (durable ownership) |     |  instance (runtime)  |
-+----------+-----------+     +----------+-----------+
-           |                            |
-           v                            v
-+----------------------+     +----------------------+
-|  Authority           |     |  Attestation         |
-|  credential, grant   |     |  what is running     |
-+----------+-----------+     +----------+-----------+
-           |                            |
-           +-------------+--------------+
-                         |
-                         v
-              +----------------------+
-              |  Registry snapshot   |
-              |  current trust facts |
-              +----------+-----------+
-                         |
-                         v
-+----------------------+     +----------------------+
-|  Agent instance      |---->|  Gate                |
-|  proof of possession |     |  allow / deny        |
-+----------------------+     +----------+-----------+
-                                      |
-                                      v
-                           +----------------------+
-                           |  Receipt / evidence  |
-                           +----------------------+
+```mermaid
+flowchart LR
+  subgraph Identity["Identity input"]
+    P["Principal"]
+    A["Account"]
+    D["Definition"]
+    I["Instance"]
+  end
+
+  subgraph Authority["Authority"]
+    AU["Authority issuer"]
+    C["Credential"]
+    G["Grant"]
+  end
+
+  subgraph Registry["Registry"]
+    R["Registry"]
+    S["Signed snapshot"]
+  end
+
+  subgraph Boundary["Action boundary"]
+    AG["Agent sidecar"]
+    PR["Proof"]
+    GT["Gate"]
+    OS["Object-state connector"]
+    PDP["Policy decision point"]
+  end
+
+  subgraph Evidence["Evidence"]
+    RC["Signed receipt"]
+    EL["Append-only log"]
+    CP["Signed checkpoint"]
+    AN["External anchor"]
+  end
+
+  P --> A --> D --> I
+  I --> AG
+  AU --> C
+  AU --> G
+  AU -. reads .-> S
+  R --> S
+  G --> R
+  AG --> PR --> GT
+  C --> GT
+  G --> GT
+  S --> GT
+  GT -. asks .-> OS
+  GT -. asks .-> PDP
+  GT --> RC --> EL --> CP --> AN
 ```
 
 The credential is immutable and time-bounded. The registry is mutable and
@@ -135,6 +155,7 @@ Agent Trust is a standard first; the reference implementation is a test aid.
 | Gate key | Gate | Receipts | Credentials, snapshots |
 | Attestation key | Attestation adapter or root | Evidence | Credentials, receipts |
 | Connector key | Connector | Object-state statements | Credentials, receipts |
+| Vendor root | Platform or hardware vendor | Hardware quotes | Credentials, grants, receipts |
 
 One process may host several modules in development. Production mode rejects a
 shared key and a shared write scope.
@@ -151,6 +172,35 @@ shared key and a shared write scope.
 - Evidence holds receipts, not keys. It verifies the gate signature on append.
 - The verifier runs outside the agent's write scope. That is a deployment
   property, not a file format.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Agent
+  participant Gate
+  participant Registry
+  participant Connector
+  participant PDP
+  participant Evidence
+
+  Agent->>Gate: credential, grant, proof, request
+  Gate->>Gate: verify credential, proof, and nonce
+  Gate->>Registry: snapshot(now, min_version)
+  Registry-->>Gate: signed snapshot
+  Gate->>Gate: verify snapshot, bindings, publisher, delegation, scope
+  opt object state required
+    Gate->>Connector: check(object_ref)
+    Connector-->>Gate: signed object state
+    Gate->>Gate: verify object state
+  end
+  Gate->>PDP: policy context and verified claims
+  PDP-->>Gate: allow or deny
+  Gate->>Evidence: append signed receipt
+  Gate-->>Agent: decision and receipt
+```
+
+Any failed check is a deny. A missing dependency, connector, or receipt sink is a
+deny, not a bypass.
 
 ## Verification order
 
@@ -231,8 +281,7 @@ and evidence store by process and key custody.
 
 ## Security boundaries
 
-- **Signature boundary.** ML-DSA-65/87 for new objects; Ed25519 verification-only
-  for legacy. No algorithm downgrade.
+- **Signature boundary.** ML-DSA-65/87 only. No algorithm downgrade.
 - **Freshness boundary.** A snapshot older than `max_age`, a version below the
   caller's minimum, a rollback, or an equivocation is a denial.
 - **Replay boundary.** Proof nonces and last-seen snapshot state persist across
@@ -243,15 +292,19 @@ and evidence store by process and key custody.
   definition id and digest; a registry record alone is not sufficient when the
   deployment requires publisher accountability.
 - **Attestation boundary.** Evidence must bind the definition digest, instance,
-  and strength. A missing or mismatched evidence is a denial.
+  and strength. A missing or mismatched evidence is a denial. A hardware quote
+  must verify against a pinned vendor root and bind the proof nonce.
 - **Target boundary.** Object state is a signed, short-lived statement. An
   outage is a denial.
-- **Evidence boundary.** Receipts are signed and chained. Trust anchors stay with
-  the auditor.
-- **Key custody boundary.** Production keys live outside the agent's write
-  scope. The agent key is never exported.
-- **Transport boundary.** Network transport requires TLS with peer
-  authentication. The local Unix socket is `0600`.
+- **Evidence boundary.** Receipts are signed and chained; checkpoints are signed
+  and can be published to an external anchor. Trust anchors stay with the
+  auditor.
+- **Input boundary.** The policy enforcement point computes the action, resource,
+  and input hash from real bytes outside the agent's write scope.
+- **Key custody boundary.** Keys are encrypted local files or held in an HSM,
+  KMS, keychain, or separate process. The agent key is never exported.
+- **Transport boundary.** Network transport uses the TLS/mTLS adapter with a
+  pinned CA. The local Unix socket remains `0600` and local-only.
 
 See [`security-audit.md`](security-audit.md) for the threat model and residual
 risks.

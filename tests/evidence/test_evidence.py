@@ -7,7 +7,7 @@ import pytest
 
 from agent_trust import crypto, models
 from agent_trust.core.errors import AgentTrustError
-from agent_trust.evidence import DuplicateReceipt, EvidenceStore, verify_bundle
+from agent_trust.evidence import DuplicateReceipt, EvidenceError, EvidenceStore, verify_bundle
 
 T0 = 1_786_000_000
 
@@ -70,6 +70,72 @@ def test_append_get_verify_export(keys, tmp_path):
             crypto.TrustStore.from_public_keys(keys.gate.public_text),
             now=T0 + 3,
         ).ok
+    finally:
+        evidence.close()
+
+
+def test_signed_checkpoint_detects_truncation(keys, tmp_path):
+    evidence = store(keys, tmp_path)
+    try:
+        evidence.append(make_envelope(keys, "receipt:01"), now=T0 + 1)
+        evidence.append(make_envelope(keys, "receipt:02", at=T0 + 1), now=T0 + 2)
+        checkpoint = evidence.signed_checkpoint(
+            keys.gate,
+            now=T0 + 3,
+            gate_id="gate:acme",
+        )
+        assert evidence.verify(checkpoint=checkpoint, now=T0 + 4).ok
+        evidence.connection.execute("DELETE FROM receipts WHERE seq = 2")
+        report = evidence.verify(checkpoint=checkpoint, now=T0 + 5)
+        assert not report.ok
+        assert any("shorter" in error for error in report.errors)
+    finally:
+        evidence.close()
+
+
+def test_signed_checkpoint_rejects_tampering(keys, tmp_path):
+    evidence = store(keys, tmp_path)
+    try:
+        evidence.append(make_envelope(keys), now=T0 + 1)
+        checkpoint = evidence.signed_checkpoint(
+            keys.gate,
+            now=T0 + 2,
+            gate_id="gate:acme",
+        )
+        checkpoint["payload"]["hash"] = "sha256:" + "00" * 32
+        report = evidence.verify(checkpoint=checkpoint, now=T0 + 3)
+        assert not report.ok
+        assert any("checkpoint" in error for error in report.errors)
+    finally:
+        evidence.close()
+
+
+def test_export_carries_signed_checkpoint(keys, tmp_path):
+    evidence = store(keys, tmp_path)
+    try:
+        evidence.append(make_envelope(keys), now=T0 + 1)
+        checkpoint = evidence.signed_checkpoint(
+            keys.gate,
+            now=T0 + 2,
+            gate_id="gate:acme",
+        )
+        bundle = evidence.export(now=T0 + 2, checkpoint=checkpoint)
+        trust = crypto.TrustStore.from_public_keys(keys.gate.public_text)
+        assert verify_bundle(bundle, trust, now=T0 + 3).ok
+        bundle["receipts"] = []
+        report = verify_bundle(bundle, trust, now=T0 + 3)
+        assert not report.ok
+        assert any("shorter" in error for error in report.errors)
+    finally:
+        evidence.close()
+
+
+def test_signed_checkpoint_requires_trusted_gate_key(keys, tmp_path):
+    evidence = store(keys, tmp_path)
+    try:
+        evidence.append(make_envelope(keys), now=T0 + 1)
+        with pytest.raises(EvidenceError):
+            evidence.signed_checkpoint(keys.attacker, now=T0 + 2, gate_id="gate:acme")
     finally:
         evidence.close()
 

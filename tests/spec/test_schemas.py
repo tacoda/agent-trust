@@ -123,6 +123,36 @@ def test_definition_publisher_schema():
     )
 
 
+def test_evidence_checkpoint_schema():
+    validate(
+        "evidence-checkpoint",
+        {
+            "type": "agent-trust.evidence.checkpoint.v1",
+            "gate": "gate:acme",
+            "seq": 1,
+            "hash": "sha256:" + "ab" * 32,
+            "at": 1_786_000_000,
+        },
+    )
+
+
+def test_hardware_quote_schema():
+    validate(
+        "hardware-quote",
+        {
+            "type": "agent-trust.hardware-quote.v1",
+            "definition_digest": "sha256:" + "ab" * 32,
+            "environment_digest": "sha256:" + "cd" * 32,
+            "instance": "instance:run-01",
+            "nonce": "nonce-proof-0001",
+            "measured_at": 1_786_000_001,
+            "strength": "hardware",
+            "vendor": "vendor:acme",
+            "ext": {},
+        },
+    )
+
+
 def test_entity_schema():
     validate("entity", fixture_case("entity/parse-principal")["value"])
 

@@ -330,6 +330,97 @@ def delegation(
     return child
 
 
+def checkpoint(
+    envelope: Mapping[str, Any],
+    trust_store: crypto.TrustStore | Mapping[str, Any],
+    *,
+    now: int | None = None,
+    max_age: int | None = None,
+    skew: int = 0,
+    expected_gate_id: str | None = None,
+) -> models.CheckpointPayload:
+    """Verify a signed evidence checkpoint."""
+
+    payload = crypto.verify(envelope, models.EVIDENCE_CHECKPOINT_TYPE, trust_store)
+    value = _parse(models.CheckpointPayload, payload, DenyReason.CHECKPOINT_INVALID)
+    if expected_gate_id is not None and value.gate != expected_gate_id:
+        raise VerificationError(
+            DenyReason.CHECKPOINT_INVALID,
+            "checkpoint is from another gate",
+        )
+    if now is not None:
+        if value.at > now + skew:
+            raise VerificationError(
+                DenyReason.CHECKPOINT_INVALID,
+                "checkpoint timestamp is in the future",
+            )
+        if max_age is not None and now - value.at > max_age:
+            raise VerificationError(
+                DenyReason.CHECKPOINT_STALE,
+                "checkpoint is older than max_age",
+            )
+    return value
+
+
+def hardware_quote(
+    envelope: Mapping[str, Any],
+    trust_store: crypto.TrustStore | Mapping[str, Any],
+    *,
+    minimum: models.AttestationStrength | str,
+    now: int | None = None,
+    max_age: int | None = None,
+    skew: int = 0,
+    definition_digest: str | None = None,
+    instance: str | None = None,
+    nonce: str | None = None,
+) -> models.HardwareQuotePayload:
+    """Verify a vendor-signed platform or hardware quote."""
+
+    payload = crypto.verify(envelope, models.HARDWARE_QUOTE_TYPE, trust_store)
+    value = _parse(models.HardwareQuotePayload, payload, DenyReason.ATTESTATION_INVALID)
+    minimum_strength = models.AttestationStrength(minimum)
+    if value.strength not in {
+        models.AttestationStrength.PLATFORM,
+        models.AttestationStrength.HARDWARE,
+    }:
+        raise VerificationError(
+            DenyReason.ATTESTATION_TOO_WEAK,
+            "hardware quote strength is below platform",
+        )
+    if not models.attestation_meets(value.strength, minimum_strength):
+        raise VerificationError(
+            DenyReason.ATTESTATION_TOO_WEAK,
+            "hardware quote is below the required strength",
+        )
+    if definition_digest is not None and value.definition_digest != definition_digest:
+        raise VerificationError(
+            DenyReason.ATTESTATION_INVALID,
+            "hardware quote names another definition",
+        )
+    if instance is not None and value.instance != instance:
+        raise VerificationError(
+            DenyReason.ATTESTATION_INVALID,
+            "hardware quote names another instance",
+        )
+    if nonce is not None and value.nonce != nonce:
+        raise VerificationError(
+            DenyReason.ATTESTATION_INVALID,
+            "hardware quote nonce does not match the proof",
+        )
+    if now is not None:
+        if value.measured_at > now + skew:
+            raise VerificationError(
+                DenyReason.ATTESTATION_INVALID,
+                "hardware quote timestamp is in the future",
+            )
+        if max_age is not None and now - value.measured_at > max_age:
+            raise VerificationError(
+                DenyReason.ATTESTATION_INVALID,
+                "hardware quote is older than max_age",
+            )
+    return value
+
+
 def definition_publisher(
     definition: models.Definition,
     trust_store: crypto.TrustStore | None = None,

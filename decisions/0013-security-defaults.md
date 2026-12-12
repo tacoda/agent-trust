@@ -19,8 +19,7 @@ The reference gate and CLI default to:
 - an issuer binding and a registry binding configured by the CLI;
 - persistent proof-nonce and last-seen-snapshot state;
 - a signed receipt required for allow and deny;
-- ML-DSA-65 or ML-DSA-87 for new objects, with Ed25519 only under an explicit
-  legacy policy.
+- ML-DSA-65 or ML-DSA-87 for every signed object. No other algorithm.
 
 The library keeps test seams (in-memory state, no evidence sink) for unit tests.
 The CLI never uses those seams. Documentation marks them as non-production.

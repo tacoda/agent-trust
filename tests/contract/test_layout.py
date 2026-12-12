@@ -128,7 +128,7 @@ def test_algorithms_are_ml_dsa_only():
     from agent_trust import crypto
 
     assert frozenset({"ML-DSA-65", "ML-DSA-87"}) == crypto.PQ_ALGS
-    assert frozenset({"Ed25519"}) == crypto.LEGACY_VERIFICATION_ALGS
+    assert crypto.SUPPORTED_ALGS == crypto.PQ_ALGS
     assert not hasattr(crypto, "RSA_PSS_SHA256")
     assert crypto.generate_keypair().alg == "ML-DSA-65"
     assert crypto.generate_keypair("ML-DSA-87").alg == "ML-DSA-87"

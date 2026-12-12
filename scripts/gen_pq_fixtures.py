@@ -52,7 +52,6 @@ def fixture_case(filename: str, case_id: str) -> dict:
 
 
 def main() -> None:
-    Ed25519 = crypto.keypair_from_seed(bytes(range(32)), "Ed25519")
     ML65 = crypto.keypair_from_seed(bytes(range(32, 64)), "ML-DSA-65")
     ML87 = crypto.keypair_from_seed(bytes(range(64, 96)), "ML-DSA-87")
 
@@ -68,6 +67,8 @@ def main() -> None:
     instance87 = crypto.keypair_from_seed(bytes([10]) * 32, "ML-DSA-87")
     publisher65 = crypto.keypair_from_seed(bytes([12]) * 32, "ML-DSA-65")
     publisher87 = crypto.keypair_from_seed(bytes([13]) * 32, "ML-DSA-87")
+    vendor65 = crypto.keypair_from_seed(bytes([14]) * 32, "ML-DSA-65")
+    vendor87 = crypto.keypair_from_seed(bytes([15]) * 32, "ML-DSA-87")
 
     def signed(pair: crypto.KeyPair, payload: dict, payload_type: str) -> dict:
         return crypto.sign(payload, payload_type, pair)
@@ -83,7 +84,6 @@ def main() -> None:
     # -- envelope ---------------------------------------------------------
     ml65 = signed(ML65, PAYLOAD, PAYLOAD_TYPE)
     ml87 = signed(ML87, PAYLOAD, PAYLOAD_TYPE)
-    ed25519 = signed(Ed25519, PAYLOAD, PAYLOAD_TYPE)
     tampered_envelope = copy.deepcopy(ml65)
     tampered_envelope["payload"]["value"] = 66
     alg_swap = copy.deepcopy(ml65)
@@ -129,15 +129,6 @@ def main() -> None:
             envelope=alg_swap,
             payload_type=PAYLOAD_TYPE,
             **trust(ML65),
-            expected={"error": "algorithm_not_allowed"},
-        ),
-        case(
-            "envelope/ed25519-rejected-by-pq-policy",
-            "envelope.verify",
-            envelope=ed25519,
-            payload_type=PAYLOAD_TYPE,
-            trust_keys=[Ed25519.public_text],
-            required_algs=["ML-DSA-65"],
             expected={"error": "algorithm_not_allowed"},
         ),
         case(
@@ -352,6 +343,79 @@ def main() -> None:
         )
     )
 
+    # -- hardware quote ---------------------------------------------------
+    quote_payload = {
+        "type": models.HARDWARE_QUOTE_TYPE,
+        "definition_digest": "sha256:" + "ab" * 32,
+        "environment_digest": "sha256:" + "cd" * 32,
+        "instance": "instance:run-01",
+        "nonce": "nonce-proof-0001",
+        "measured_at": 1786000001,
+        "strength": "hardware",
+        "vendor": "vendor:acme",
+        "ext": {},
+    }
+    quote65 = signed(vendor65, quote_payload, models.HARDWARE_QUOTE_TYPE)
+    quote87 = signed(vendor87, quote_payload, models.HARDWARE_QUOTE_TYPE)
+    tampered_quote = copy.deepcopy(quote65)
+    tampered_quote["payload"]["instance"] = "instance:other"
+
+    cases += [
+        case(
+            "pq/hardware-quote/ml-dsa-65-valid",
+            "hardware_quote.verify",
+            envelope=quote65,
+            minimum="hardware",
+            now=1786000002,
+            definition_digest=quote_payload["definition_digest"],
+            instance=quote_payload["instance"],
+            nonce=quote_payload["nonce"],
+            **trust(vendor65),
+            expected={"ok": True},
+        ),
+        case(
+            "pq/hardware-quote/ml-dsa-87-valid",
+            "hardware_quote.verify",
+            envelope=quote87,
+            minimum="hardware",
+            now=1786000002,
+            definition_digest=quote_payload["definition_digest"],
+            instance=quote_payload["instance"],
+            nonce=quote_payload["nonce"],
+            **trust(vendor87),
+            expected={"ok": True},
+        ),
+        case(
+            "pq/hardware-quote/ml-dsa-65-tampered",
+            "hardware_quote.verify",
+            envelope=tampered_quote,
+            minimum="hardware",
+            now=1786000002,
+            **trust(vendor65),
+            expected={"error": "signature_invalid"},
+        ),
+        case(
+            "pq/hardware-quote/ml-dsa-65-wrong-nonce",
+            "hardware_quote.verify",
+            envelope=quote65,
+            minimum="hardware",
+            now=1786000002,
+            nonce="nonce-other-0001",
+            **trust(vendor65),
+            expected={"error": "attestation_invalid"},
+        ),
+        case(
+            "pq/hardware-quote/ml-dsa-65-wrong-definition",
+            "hardware_quote.verify",
+            envelope=quote65,
+            minimum="hardware",
+            now=1786000002,
+            definition_digest="sha256:" + "ef" * 32,
+            **trust(vendor65),
+            expected={"error": "attestation_invalid"},
+        ),
+    ]
+
     # -- definition publisher --------------------------------------------
     base_definition = {
         "kind": "definition",
@@ -370,7 +434,6 @@ def main() -> None:
     tampered_definition["digest"] = "sha256:" + "cd" * 32
     wrong_publisher = copy.deepcopy(signed_definition)
     wrong_publisher["publisher_key"] = publisher87.public_text
-    ed25519_definition = publisher.record(base_definition, Ed25519)
 
     cases += [
         case(
@@ -408,14 +471,6 @@ def main() -> None:
             trust_keys=[publisher87.public_text],
             required_algs=["ML-DSA-87"],
             expected={"error": "signature_invalid"},
-        ),
-        case(
-            "pq/definition/publisher-ed25519-rejected",
-            "definition.publisher_verify",
-            definition=ed25519_definition,
-            trust_keys=[Ed25519.public_text],
-            required_algs=["ML-DSA-65"],
-            expected={"error": "algorithm_not_allowed"},
         ),
     ]
 

@@ -83,6 +83,9 @@ class DenyReason(StrEnum):
     RECEIPT_INVALID = "receipt_invalid"
     RECEIPT_STALE = "receipt_stale"
     RECEIPT_REQUIRED = "receipt_required"
+    CHECKPOINT_INVALID = "checkpoint_invalid"
+    CHECKPOINT_STALE = "checkpoint_stale"
+    EVIDENCE_TRUNCATED = "evidence_truncated"
     POLICY_DENIED = "policy_denied"
     CLOCK_SKEW = "clock_skew"
 

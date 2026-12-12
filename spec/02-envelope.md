@@ -6,13 +6,11 @@
 |---|---|---|---|
 | `ML-DSA-65` | Default for new objects | 1952 bytes | 3309 bytes |
 | `ML-DSA-87` | High assurance and CNSA 2.0 profiles | 2592 bytes | 4627 bytes |
-| `Ed25519` | Legacy verification only | 32 bytes | 64 bytes |
 
-New credentials, grants, snapshots, receipts, attestations, and object-state
-records MUST be signed with `ML-DSA-65` or `ML-DSA-87`. `Ed25519` is accepted
-only by a verifier configured for legacy migration, and it MUST NOT be used to
-issue new objects. RSA, hybrid, and multi-key keyset envelopes are not part of
-`agent-trust/v0.1`.
+New credentials, grants, snapshots, proofs, receipts, attestations, object-state
+records, publisher signatures, and hardware quotes MUST be signed with
+`ML-DSA-65` or `ML-DSA-87`. No other signature algorithm is supported. RSA,
+hybrid, and multi-key keyset envelopes are not part of `agent-trust/v0.1`.
 
 `ML-DSA-65` is the default. `ML-DSA-87` is for deployments that require the
 higher NIST security category or CNSA 2.0 alignment. The choice is a deployment
@@ -56,13 +54,11 @@ Rules:
   rejected.
 - `sig` has `alg`, `kid`, `value`, and optional `crit`. Unknown fields are
   rejected.
-- `alg` MUST be `ML-DSA-65` or `ML-DSA-87` for a new object. A verifier MAY
-  accept `Ed25519` only when an explicit legacy policy enables it and the trust
-  store pins an Ed25519 key. Any other algorithm is `algorithm_not_allowed`.
+- `alg` MUST be `ML-DSA-65` or `ML-DSA-87`. Any other algorithm is
+  `algorithm_not_allowed`.
 - `crit` MUST be absent or an empty array in v0.1. A non-empty list is
   `unsupported_critical_extension`.
-- `value` is unpadded base64url of the raw ML-DSA signature, or of the 64-byte
-  Ed25519 signature in legacy mode.
+- `value` is unpadded base64url of the raw ML-DSA signature.
 - `kid` is a key id, not a public key. See below.
 
 ## Key encodings
@@ -77,8 +73,6 @@ All binary values use base64url without `=` padding.
 | ML-DSA-87 key id | `ml-dsa-87:` + base64url(SHA-256(2592 raw public bytes)) | `ml-dsa-87:Wleb...` |
 | ML-DSA-65 secret | `ml-dsa-65-secret:` + base64url(32-byte seed) | `ml-dsa-65-secret:AAEC...` |
 | ML-DSA-87 secret | `ml-dsa-87-secret:` + base64url(32-byte seed) | `ml-dsa-87-secret:AAEC...` |
-| Ed25519 public key (legacy) | `ed25519:` + base64url(32 raw bytes) | `ed25519:A6EH...` |
-| Ed25519 key id (legacy) | `ed25519:` + base64url(SHA-256(32 raw public bytes)) | `ed25519:Vkda...` |
 
 A public key and a key id have the same string shape. Context decides which is
 which:
@@ -105,8 +99,7 @@ trust anchor out of band and looks up the public key by key id.
 A verifier performs these steps in order:
 
 1. Validate the envelope shape and the signature field types.
-2. Apply the algorithm policy. For a new object, accept only `ML-DSA-65` or
-   `ML-DSA-87`. Accept `Ed25519` only under an explicit legacy policy. Reject
+2. Apply the algorithm policy. Accept only `ML-DSA-65` or `ML-DSA-87`. Reject
    everything else with `algorithm_not_allowed`.
 3. Reject a non-empty `crit` list.
 4. Resolve `kid` in the pinned trust store. Missing key: `untrusted_key`.
@@ -132,15 +125,11 @@ Key rotation is a new key id. An old object remains verifiable while its key id
 is still pinned and its time window is open. Removing a pin is a deliberate
 trust decision.
 
-## Algorithm agility and migration
+## Algorithm agility
 
 `ML-DSA-65` and `ML-DSA-87` are separate `alg` values. A verifier rejects an
 unknown algorithm and unknown critical extensions. It does not silently
-downgrade.
-
-There is no hybrid signature mode in v0.1. A migration from Ed25519 is a
-re-issuance with an ML-DSA key, not a multi-signature envelope. Deployments that
-need both during a transition pin both key types and use separate credentials.
+downgrade. There is no hybrid signature mode in v0.1.
 
 ## Denial codes
 
@@ -155,16 +144,15 @@ need both during a transition pin both key types and use separate credentials.
 
 ## Operational size
 
-ML-DSA is larger than Ed25519. A signed envelope for a small payload is roughly
-3.4 KB with ML-DSA-65 and 4.7 KB with ML-DSA-87. Registry snapshots and evidence
-exports grow accordingly. This is a deliberate trade for post-quantum
-signatures. Senders SHOULD stream or chunk large registries, and receivers
-SHOULD set explicit body limits.
+A signed envelope for a small payload is roughly 3.4 KB with ML-DSA-65 and
+4.7 KB with ML-DSA-87. Registry snapshots and evidence exports grow accordingly.
+This is a deliberate trade for post-quantum signatures. Senders SHOULD stream or
+chunk large registries, and receivers SHOULD set explicit body limits.
 
 ## Test vectors
 
-`fixtures/keys.json` defines the fixed Ed25519 seeds, public keys, and key ids
-used by the legacy verification vectors. `fixtures/pq.json` defines the
-ML-DSA-65 and ML-DSA-87 vectors, including policy rejection, algorithm swap,
-tampered payload, and untrusted key cases. ML-DSA signing is randomized, so
-`pq.json` is a fixed snapshot; verification is deterministic.
+`fixtures/keys.json` defines fixed ML-DSA-65 seeds, public keys, and key ids.
+`fixtures/pq.json` defines the ML-DSA-65 and ML-DSA-87 vectors, including
+policy rejection, algorithm swap, tampered payload, untrusted key, publisher,
+and hardware-quote cases. ML-DSA signing is randomized, so both files are fixed
+snapshots; verification is deterministic.
