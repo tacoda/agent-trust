@@ -94,6 +94,7 @@ versioned. The gate joins them at the action boundary and fails closed.
 | Attestation | Launch or platform evidence | Short, definition-bound | Pinned attestation root |
 | Connector | Object-state statements | Very short | Pinned connector key |
 | Gate | Receipts | Fixed window | Pinned gate key |
+| Anchor root | Trust-anchor sets | Signed rotation metadata | `not_before`, `not_after`, successor, revoked |
 
 A certificate authority cannot be the mutable directory. Its signed fields are
 immutable by design. Revoke-and-reissue is correct CA behavior; it is not a

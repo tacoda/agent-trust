@@ -14,7 +14,12 @@ from agent_trust.attest.errors import (
     MissingLauncher,
     UnsupportedStrength,
 )
-from agent_trust.attest.hardware import HardwareAttestationVerifier, sign_quote
+from agent_trust.attest.hardware import (
+    CommandQuoteVerifier,
+    HardwareAttestationVerifier,
+    QuoteVerifier,
+    sign_quote,
+)
 from agent_trust.attest.manifest import DefinitionManifest
 
 __version__ = "0.1.0"
@@ -22,10 +27,12 @@ __version__ = "0.1.0"
 __all__ = [
     "AttestationAdapter",
     "AttestationError",
+    "CommandQuoteVerifier",
     "DefinitionManifest",
     "HardwareAttestationVerifier",
     "InvalidMeasurement",
     "MissingLauncher",
+    "QuoteVerifier",
     "UnsupportedStrength",
     "__version__",
     "launcher_adapter",

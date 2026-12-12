@@ -145,3 +145,21 @@ flowchart LR
 A checkpoint lets an auditor detect a truncated evidence log. The anchor is
 external to the local database; the gate cannot prove its own log was not
 deleted.
+
+## Trust-anchor rotation
+
+```mermaid
+flowchart LR
+  Root["Current root key"] -->|"sign anchor set"| Set["Signed anchor set"]
+  Set --> Verifier["Verifier at time T"]
+  Verifier --> Active["Active anchors"]
+  Verifier --> Expired["Expired or revoked anchors"]
+  Active --> Store["New TrustStore"]
+  Store --> Authority["Authority"]
+  Store --> Gate["Gate"]
+  Expired --> Audit["Rotation audit record"]
+```
+
+The set records `not_before`, `not_after`, `successor`, and `revoked` for each
+anchor. The verifier includes only active keys at the decision time. The operator
+still owns the rotation windows and the revocation runbook.

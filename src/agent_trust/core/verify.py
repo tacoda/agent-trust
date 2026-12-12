@@ -362,6 +362,34 @@ def checkpoint(
     return value
 
 
+def trust_anchor_set(
+    envelope: Mapping[str, Any],
+    root_store: crypto.TrustStore | Mapping[str, Any],
+    *,
+    now: int,
+    expected_issuer: str | None = None,
+) -> models.TrustAnchorSetPayload:
+    """Verify a signed trust-anchor rotation set."""
+
+    payload = crypto.verify(envelope, models.TRUST_ANCHOR_SET_TYPE, root_store)
+    value = _parse(
+        models.TrustAnchorSetPayload,
+        payload,
+        DenyReason.TRUST_ANCHOR_SET_INVALID,
+    )
+    if expected_issuer is not None and value.issuer != expected_issuer:
+        raise VerificationError(
+            DenyReason.TRUST_ANCHOR_SET_INVALID,
+            "anchor set is from another issuer",
+        )
+    if value.issued_at > now:
+        raise VerificationError(
+            DenyReason.TRUST_ANCHOR_SET_INVALID,
+            "anchor set is not valid yet",
+        )
+    return value
+
+
 def hardware_quote(
     envelope: Mapping[str, Any],
     trust_store: crypto.TrustStore | Mapping[str, Any],

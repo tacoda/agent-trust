@@ -77,8 +77,10 @@ A gate re-derives current state at the action boundary and records a receipt.
   signed checkpoints, verification, and export.
 - **Hardware-rooted attestation.** Vendor-signed quotes bind the definition,
   instance, and proof nonce to a pinned vendor root.
-- **Custody and transport adapters.** Encrypted local key files, a `KeyCustody`
-  interface, and a TLS/mTLS registry adapter.
+- **Custody and transport adapters.** Encrypted local key files, `KeyCustody`
+  with in-memory and command-backed adapters, and a TLS/mTLS registry adapter.
+- **Trust-anchor rotation.** Signed anchor sets mark active, expiring, revoked,
+  and successor keys; a verifier builds a new trust store at a chosen time.
 - **Conformance.** Fixed bytes and expected verdicts, including ML-DSA policy,
   publisher, and hardware-quote cases.
 
@@ -157,6 +159,29 @@ A certificate authority cannot be the mutable directory. Its signed fields are
 immutable by design. Revoke-and-reissue is correct CA behavior; it is not a
 directory.
 
+## Registry transport
+
+The registry can run over a local Unix socket or a TLS network listener. The TLS
+listener uses TLS 1.2 or later, a pinned CA on the client, and optional client
+certificates.
+
+```bash
+# TLS server
+agent-trust registry serve \
+  --host 0.0.0.0 --port 8443 \
+  --tls-cert server.pem --tls-key server.key \
+  --tls-ca ca.pem --tls-require-client-cert
+
+# TLS client
+agent-trust --registry-url https://registry.example:8443 \
+  --registry-ca ca.pem \
+  --registry-cert client.pem --registry-key client.key \
+  registry snapshot
+```
+
+The local Unix socket is mode `0600` and intended for one local user. Do not
+expose it to a container network or a proxy.
+
 ## Gate verification
 
 The gate answers one question: allow or deny this action now, with evidence. It
@@ -211,6 +236,15 @@ resource, input hash, registry version and root, decision, reason, and
 timestamp. Receipts are appended to an append-only hash chain. An auditor can
 verify individual receipts, verify the chain, and export a self-contained
 bundle. Trust anchors stay with the auditor; the bundle does not ship them.
+
+```bash
+agent-trust evidence checkpoint --anchor-file checkpoints.jsonl
+agent-trust evidence verify --anchor-file checkpoints.jsonl
+agent-trust evidence export --anchor-file checkpoints.jsonl --output bundle.json
+```
+
+The signed checkpoint lets an auditor detect a truncated local log. The anchor
+file or an external anchor must be outside the gate's writable database.
 
 ## Security posture
 

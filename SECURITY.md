@@ -75,9 +75,9 @@ The audit records the full list. The important ones for a deployment:
    decision and obligations, not the full policy input. A deployment that needs
    replayable policy evidence should log a hash of the context and the PDP
    identity/version.
-8. **Trust-anchor rotation is manual.** Pinning and unpinning are deliberate
-   operations. There is no automated rotation metadata or revocation feed in
-   v0.1.
+8. **Trust-anchor rotation still needs an operator runbook.** Signed anchor
+   sets record active, expiring, revoked, and successor keys. The operator still
+   decides the overlap windows, publishes the sets, and revokes keys.
 9. **The hash profile is SHA-256.** ML-DSA-87 and CNSA 2.0 deployments may
    require SHA-384 or SHA-512 for hashes. That is a v0.2 profile decision.
 10. **The reference connectors are synchronous and best-effort.** A connector

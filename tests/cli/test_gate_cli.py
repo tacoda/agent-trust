@@ -209,9 +209,19 @@ def test_gate_check_verify_and_evidence(tmp_path, capsys):
     assert document["count"] == 1
 
     checkpoint_path = tmp_path / "checkpoint.json"
+    anchor_path = tmp_path / "checkpoints.jsonl"
     code, document = run(
         capsys,
-        ["--state-dir", str(tmp_path), "--now", str(now + 2), "evidence", "checkpoint"],
+        [
+            "--state-dir",
+            str(tmp_path),
+            "--now",
+            str(now + 2),
+            "evidence",
+            "checkpoint",
+            "--anchor-file",
+            str(anchor_path),
+        ],
     )
     assert code == 0
     checkpoint_path.write_text(json.dumps(document["checkpoint"]), encoding="utf-8")
@@ -225,8 +235,8 @@ def test_gate_check_verify_and_evidence(tmp_path, capsys):
             str(now + 3),
             "evidence",
             "verify",
-            "--checkpoint-file",
-            str(checkpoint_path),
+            "--anchor-file",
+            str(anchor_path),
         ],
     )
     assert code == 0

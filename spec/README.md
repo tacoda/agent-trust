@@ -31,6 +31,7 @@ directory.
 - The ML-DSA-65/ML-DSA-87 signature profile. No other algorithm is supported.
 - The definition publisher signature and its pinned-key policy.
 - The hardware quote payload and its vendor-root verification.
+- Signed trust-anchor rotation metadata and its active-key rules.
 - The payload schemas in `schemas/`.
 - The capability scope grammar and attenuation rules.
 - Signed snapshot freshness, version, and Merkle rules.

@@ -40,6 +40,7 @@ ATTESTATION_TYPE = "agent-trust.attestation.v1"
 DEFINITION_PUBLISHER_TYPE = "agent-trust.definition-publisher.v1"
 EVIDENCE_CHECKPOINT_TYPE = "agent-trust.evidence.checkpoint.v1"
 HARDWARE_QUOTE_TYPE = "agent-trust.hardware-quote.v1"
+TRUST_ANCHOR_SET_TYPE = "agent-trust.trust-anchor-set.v1"
 
 ENTITY_ID_RE = re.compile(r"^[a-z][a-z0-9+.-]*:[^\s]+$")
 HANDLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -265,6 +266,8 @@ class HardwareQuotePayload(AgentTrustModel):
     measured_at: int = Field(ge=0)
     strength: AttestationField
     vendor: str = Field(min_length=1, max_length=128)
+    quote: str | None = None
+    quote_format: str | None = Field(default=None, max_length=64)
     ext: dict[str, Any] = Field(default_factory=dict)
 
     _definition = field_validator("definition_digest")(_validate_digest)
@@ -274,6 +277,15 @@ class HardwareQuotePayload(AgentTrustModel):
     @classmethod
     def _environment(cls, value: str | None) -> str | None:
         return None if value is None else _validate_digest(value)
+
+    @field_validator("quote")
+    @classmethod
+    def _quote(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+            raise ValueError("quote must be unpadded base64url")
+        return value
 
 
 class CheckpointPayload(AgentTrustModel):
@@ -296,6 +308,44 @@ class CheckpointPayload(AgentTrustModel):
             raise ValueError("checkpoint seq 0 must have no hash")
         if self.seq > 0 and self.hash is None:
             raise ValueError("checkpoint seq greater than 0 needs a hash")
+        return self
+
+
+class AnchorEntry(AgentTrustModel):
+    kid: str
+    public_key: str
+    not_before: int = Field(default=0, ge=0)
+    not_after: int | None = Field(default=None, ge=0)
+    successor: str | None = Field(default=None, max_length=128)
+    revoked: bool = False
+
+    _public_key = field_validator("public_key")(_validate_public_key)
+
+    @model_validator(mode="after")
+    def _check_anchor(self) -> AnchorEntry:
+        if self.not_after is not None and self.not_after <= self.not_before:
+            raise ValueError("not_after must be later than not_before")
+        if self.kid != crypto.decode_public_key(self.public_key).kid:
+            raise ValueError("anchor kid does not match its public key")
+        return self
+
+
+class TrustAnchorSetPayload(AgentTrustModel):
+    type: Literal["agent-trust.trust-anchor-set.v1"] = TRUST_ANCHOR_SET_TYPE
+    issuer: str
+    issued_at: int = Field(ge=0)
+    anchors: list[AnchorEntry]
+    ext: dict[str, Any] = Field(default_factory=dict)
+
+    _issuer = field_validator("issuer")(_validate_entity_id)
+
+    @model_validator(mode="after")
+    def _check_anchors(self) -> TrustAnchorSetPayload:
+        if not self.anchors:
+            raise ValueError("anchor set must contain at least one anchor")
+        kids = [anchor.kid for anchor in self.anchors]
+        if len(set(kids)) != len(kids):
+            raise ValueError("anchor kids must be unique")
         return self
 
 

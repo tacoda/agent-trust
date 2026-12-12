@@ -8,6 +8,7 @@ none is read implicitly.
 from __future__ import annotations
 
 from agent_trust.core import (
+    anchors,
     canonical,
     crypto,
     custody,
@@ -26,6 +27,7 @@ __all__ = [
     "ENVELOPE_VERSION",
     "SPEC_VERSION",
     "__version__",
+    "anchors",
     "canonical",
     "crypto",
     "custody",

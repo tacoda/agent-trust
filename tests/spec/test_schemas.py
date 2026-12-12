@@ -7,6 +7,8 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
+from agent_trust import crypto
+
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS_DIR = ROOT / "spec" / "schemas"
 FIXTURES_DIR = ROOT / "spec" / "fixtures"
@@ -119,6 +121,26 @@ def test_definition_publisher_schema():
             "type": "agent-trust.definition-publisher.v1",
             "definition": "definition:deploy-bot@1",
             "digest": "sha256:" + "ab" * 32,
+        },
+    )
+
+
+def test_trust_anchor_set_schema():
+    key = crypto.generate_keypair("ML-DSA-65")
+    validate(
+        "trust-anchor-set",
+        {
+            "type": "agent-trust.trust-anchor-set.v1",
+            "issuer": "authority:acme",
+            "issued_at": 1_786_000_000,
+            "anchors": [
+                {
+                    "kid": key.kid,
+                    "public_key": key.public_text,
+                    "not_before": 1_786_000_000,
+                }
+            ],
+            "ext": {},
         },
     )
 

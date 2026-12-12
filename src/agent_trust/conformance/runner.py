@@ -285,6 +285,15 @@ def _dispatch(kind: str, case: Mapping[str, Any], fixtures: FixtureSet) -> Any:
                 skew=case.get("skew", 0),
             )
         )
+    if kind == "trust_anchor_set.verify":
+        return _verify_result(
+            lambda: verify.trust_anchor_set(
+                case["envelope"],
+                _trust_store(case, fixtures),
+                now=case["now"],
+                expected_issuer=case.get("issuer"),
+            )
+        )
     if kind == "hardware_quote.verify":
         return _verify_result(
             lambda: verify.hardware_quote(

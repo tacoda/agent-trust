@@ -1,0 +1,68 @@
+{
+  "$id": "urn:agent-trust:schema:v0.1:trust-anchor-set",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "anchors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "kid": {
+            "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/keyId"
+          },
+          "not_after": {
+            "oneOf": [
+              {
+                "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/uint53"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_before": {
+            "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/uint53"
+          },
+          "public_key": {
+            "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/publicKey"
+          },
+          "revoked": {
+            "type": "boolean"
+          },
+          "successor": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kid",
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ext": {
+      "type": "object"
+    },
+    "issued_at": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/uint53"
+    },
+    "issuer": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
+    },
+    "type": {
+      "const": "agent-trust.trust-anchor-set.v1"
+    }
+  },
+  "required": [
+    "type",
+    "issuer",
+    "issued_at",
+    "anchors"
+  ],
+  "title": "Trust Anchor Set",
+  "type": "object"
+}

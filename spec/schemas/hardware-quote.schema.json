@@ -30,6 +30,15 @@
       "minLength": 8,
       "type": "string"
     },
+    "quote": {
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "quote_format": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
     "strength": {
       "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/attestation"
     },

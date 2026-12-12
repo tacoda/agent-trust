@@ -16,7 +16,7 @@ not replace the identity provider. It defines:
 - a canonical signed envelope with ML-DSA-65/87 signatures;
 - five layers: principal, account, definition, instance, and grant;
 - signed credentials and grants from an authority;
-- signed registry snapshots from a mutable directory;
+- signed registry snapshots and signed trust-anchor rotation sets;
 - proof of possession, attestation evidence, vendor-signed hardware quotes, and
   object-state statements;
 - an ordered, fail-closed gate that binds one action to all of the above;
@@ -388,7 +388,7 @@ risks. See [`../security-audit.md`](../security-audit.md).
 
 ## 9. Conformance
 
-The conformance suite is the byte-level contract. It contains 138 cases across:
+The conformance suite is the byte-level contract. It contains 141 cases across:
 
 - canonical JSON;
 - scope coverage, subset, and effective scope;
@@ -416,7 +416,7 @@ byte-level contract.
 |---|---|
 | Profile `agent-trust/v0.1` | Draft |
 | JSON schemas | Draft |
-| Conformance fixtures, 138 cases | Draft |
+| Conformance fixtures, 141 cases | Draft |
 | Python reference implementation | Draft |
 | AAIF proposal | This document |
 | Security audit | Draft |
@@ -425,6 +425,7 @@ byte-level contract.
 | TLS/mTLS registry transport | Implemented in the reference adapter |
 | Encrypted key files and custody interface | Implemented; HSM/KMS adapters fit the interface |
 | Vendor-signed hardware quotes | Implemented; vendor parser is deployment-specific |
+| Signed trust-anchor rotation sets | Implemented; operator runbook remains |
 | Signed evidence checkpoints | Proposed for v0.2 |
 | Key rotation and revocation profile | Proposed for v0.2 |
 | FIPS/CNSA profile (ML-DSA-87, SHA-384) | Proposed |

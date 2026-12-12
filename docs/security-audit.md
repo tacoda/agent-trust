@@ -12,8 +12,8 @@ end-to-end demo.
 
 **Evidence at the time of this audit:**
 
-- `uv run pytest`: 361 passed.
-- `uv run agent-trust-conformance run`: 138 passed.
+- `uv run pytest`: 376 passed.
+- `uv run agent-trust-conformance run`: 141 passed.
 - `uv run agent-trust demo`: 25 checks, `ML-DSA-65`, `ok: true`.
 - `uv run agent-trust demo --crypto-mode ml-dsa-87`: 25 checks, `ML-DSA-87`,
   `ok: true`.
@@ -124,6 +124,7 @@ enables a realistic bypass or loss of auditability in a production deployment;
 | F-29 | High | The registry had no network transport security. | Added TLS server and client adapters with TLS 1.2+, pinned CA, optional client certificates, and CLI flags. The Unix socket remains local-only. | `tests/registry/test_tls.py` |
 | F-30 | High | The gate trusted a caller-supplied input hash. | Added `PolicyEnforcementPoint`, which computes the input hash from the real bytes before calling the gate. The deployment must run the PEP outside the agent's write scope. | `tests/gate/test_pep.py` |
 | F-31 | High | Attestation strength was only an adapter assertion. | Added `HardwareQuotePayload`, `verify.hardware_quote`, gate support with nonce/definition/instance binding, a vendor-root verifier interface, and conformance cases. A real TPM or vendor quote parser remains a deployment adapter. | `tests/gate/test_gate.py`, `spec/fixtures/pq.json` |
+| F-32 | Medium | Trust-anchor rotation was manual and had no signed metadata. | Added `AnchorEntry`, `TrustAnchorSetPayload`, `verify.trust_anchor_set`, `core.anchors.trust_store`, conformance cases, and schema. | `tests/core/test_anchors.py`, `spec/fixtures/pq.json` |
 
 ### 5.2 Open findings
 
@@ -220,11 +221,11 @@ hash of the policy context or the PDP identity/version.
 **Recommendation:** Add `policy_context_hash`, `pdp_id`, and `pdp_version` to the
 receipt, or log them alongside the receipt in a signed deployment record.
 
-#### F-16 — Trust-anchor rotation and revocation are manual (Medium)
+#### F-16R — Anchor rotation still needs an operator runbook (Low)
 
-A trust store can hold multiple keys. Pinning and unpinning are explicit
-operations. There is no signed rotation metadata, no key revocation list, and no
-automatic overlap window.
+Signed anchor sets record active, expiring, revoked, and successor keys, and a
+verifier builds a store at the decision time. The operator still owns the
+overlap windows, publication, and revocation process.
 
 **Impact:** Rotation is an operational risk; a stale pin can outlive a
 compromised key.
@@ -375,7 +376,7 @@ The repository includes tests for the main bypass classes:
 | Caller controls input hash | Medium | PEP helper exists | Run the PEP outside the agent's write scope |
 | Evidence truncation | Low/Medium | Signed checkpoints; external anchor optional | Publish checkpoints to an external anchor |
 | Policy context not recorded | Medium | Open | Hash and PDP identity in receipt |
-| Trust-anchor rotation | Medium | Open | Signed rotation metadata |
+| Trust-anchor rotation | Medium | Signed anchor sets implemented; operator runbook remains | Define the rotation windows and revocation process |
 | SHA-256 only | Medium | Open | SHA-384/512 profile |
 | Parent chain relies on registry | Medium | Open | Carry signed parent grants for cross-domain |
 | Object-state single object | Medium | Open | Batch/root statement |
@@ -386,7 +387,7 @@ The repository includes tests for the main bypass classes:
 | Dependency validation | Medium | Open | Validated provider profile |
 | DoS surface | Low | Open | Rate limit, size limit, monitoring |
 
-Fixed during the audit: F-01 through F-09 and F-27 through F-31 in section 5.1.
+Fixed during the audit: F-01 through F-09 and F-27 through F-32 in section 5.1.
 
 ## 8. Deployment requirements
 
@@ -404,8 +405,8 @@ are true:
 6. The evidence store is append-only, backed up, and anchored by a signed
    checkpoint or an external log.
 7. Every network hop uses TLS with peer authentication.
-8. Trust anchors are pinned out of band and have a rotation and revocation
-   runbook.
+8. Trust anchors are pinned out of band; signed anchor sets are used for
+   rotation, expiry, successor, and revocation, with an operator runbook.
 9. Attestation strength is backed by a real measurement root; `hardware` is not
    a label.
 10. The deployment is monitored for replay, rollback, equivocation, evidence

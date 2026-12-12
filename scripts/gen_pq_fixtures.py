@@ -17,7 +17,7 @@ import shutil
 from pathlib import Path
 
 from agent_trust import crypto, models
-from agent_trust.core import publisher
+from agent_trust.core import anchors, publisher
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "spec" / "fixtures"
@@ -69,6 +69,9 @@ def main() -> None:
     publisher87 = crypto.keypair_from_seed(bytes([13]) * 32, "ML-DSA-87")
     vendor65 = crypto.keypair_from_seed(bytes([14]) * 32, "ML-DSA-65")
     vendor87 = crypto.keypair_from_seed(bytes([15]) * 32, "ML-DSA-87")
+    anchor_root = crypto.keypair_from_seed(bytes([16]) * 32, "ML-DSA-65")
+    anchor_current = crypto.keypair_from_seed(bytes([17]) * 32, "ML-DSA-65")
+    anchor_next = crypto.keypair_from_seed(bytes([18]) * 32, "ML-DSA-87")
 
     def signed(pair: crypto.KeyPair, payload: dict, payload_type: str) -> dict:
         return crypto.sign(payload, payload_type, pair)
@@ -342,6 +345,57 @@ def main() -> None:
             expected={"error": "untrusted_key"},
         )
     )
+
+    # -- trust-anchor rotation -------------------------------------------
+    anchor_entries = [
+        {
+            "kid": anchor_current.kid,
+            "public_key": anchor_current.public_text,
+            "not_before": 1786000000,
+            "not_after": 1786003600,
+        },
+        {
+            "kid": anchor_next.kid,
+            "public_key": anchor_next.public_text,
+            "not_before": 1786000000,
+        },
+    ]
+    anchor_set = anchors.sign(
+        "authority:acme",
+        anchor_entries,
+        anchor_root,
+        issued_at=1786000000,
+    )
+    tampered_anchor_set = copy.deepcopy(anchor_set)
+    tampered_anchor_set["payload"]["anchors"][0]["not_after"] = 1786009999
+    cases += [
+        case(
+            "pq/trust-anchor-set/ml-dsa-65-valid",
+            "trust_anchor_set.verify",
+            envelope=anchor_set,
+            now=1786000001,
+            issuer="authority:acme",
+            **trust(anchor_root),
+            expected={"ok": True},
+        ),
+        case(
+            "pq/trust-anchor-set/ml-dsa-65-tampered",
+            "trust_anchor_set.verify",
+            envelope=tampered_anchor_set,
+            now=1786000001,
+            **trust(anchor_root),
+            expected={"error": "signature_invalid"},
+        ),
+        case(
+            "pq/trust-anchor-set/ml-dsa-65-wrong-issuer",
+            "trust_anchor_set.verify",
+            envelope=anchor_set,
+            now=1786000001,
+            issuer="authority:other",
+            **trust(anchor_root),
+            expected={"error": "trust_anchor_set_invalid"},
+        ),
+    ]
 
     # -- hardware quote ---------------------------------------------------
     quote_payload = {

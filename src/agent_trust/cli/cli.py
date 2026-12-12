@@ -330,13 +330,16 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_verify = evidence_sub.add_parser("verify", help="verify the local evidence chain")
     json_flag(evidence_verify)
     evidence_verify.add_argument("--checkpoint-file", default=None)
+    evidence_verify.add_argument("--anchor-file", default=None)
     evidence_checkpoint = evidence_sub.add_parser(
         "checkpoint", help="sign the current evidence head"
     )
     json_flag(evidence_checkpoint)
+    evidence_checkpoint.add_argument("--anchor-file", default=None)
     evidence_export = evidence_sub.add_parser("export", help="export the local evidence bundle")
     json_flag(evidence_export)
     evidence_export.add_argument("--output", default=None)
+    evidence_export.add_argument("--anchor-file", default=None)
 
     return parser
 

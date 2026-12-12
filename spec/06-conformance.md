@@ -13,7 +13,7 @@ spec/fixtures/
   scope.json         coverage, matching, subset, effective scope
   merkle.json        roots and inclusion proofs
   envelope.json      signature, type, algorithm, critical extension
-  pq.json            ML-DSA-65/87 signature, policy, publisher, and hardware-quote cases
+  pq.json            ML-DSA-65/87 signature, policy, publisher, hardware-quote, and anchor-set cases
   credential.json    time window, trust, model
   snapshot.json      freshness, rollback, equivocation, Merkle
   proof.json         binding, key, lifetime
@@ -75,6 +75,7 @@ material. Never use them outside tests.
   trust store requires a specific publisher.
 - `hardware_quote.verify` checks a vendor-signed quote, its minimum strength, and
   optional definition, instance, and nonce bindings.
+- `trust_anchor_set.verify` checks a signed rotation set and its issuer.
 - `required_algs` restricts the verifier's accepted algorithms. Use it to prove
   that an otherwise valid signature is rejected under the deployment policy.
 - `now` is an integer epoch second. The runner never reads the wall clock.
@@ -102,6 +103,7 @@ An unexpected exception is a failure with the exception text.
 | `envelope.verify` | `envelope`, `payload_type`, `trust` or `trust_keys`, optional `required_algs` | `{"ok": true}` |
 | `definition.publisher_verify` | `definition`, optional `trust` or `trust_keys`, optional `required_algs` | `{"ok": true}` |
 | `hardware_quote.verify` | `envelope`, `minimum`, optional `trust`/`trust_keys`, `now`, `max_age`, `definition_digest`, `instance`, `nonce` | `{"ok": true}` |
+| `trust_anchor_set.verify` | `envelope`, optional `trust`/`trust_keys`, `now`, optional `issuer` | `{"ok": true}` |
 | `credential.verify` | `envelope`, `trust`, `now`, optional `skew` | `{"ok": true}` |
 | `grant.verify` | same | `{"ok": true}` |
 | `snapshot.verify` | `envelope`, `trust`, `now`, optional `last_seen`, `min_version`, `max_age`, `max_ttl` | `{"ok": true}` |

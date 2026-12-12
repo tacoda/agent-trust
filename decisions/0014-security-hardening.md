@@ -26,14 +26,19 @@ network transport, caller-owned input hashes, and hardware attestation.
   scope.
 - Add `HardwareQuotePayload` and `verify.hardware_quote`. A vendor root signs the
   definition, instance, nonce, and measurement; the gate verifies it against a
-  pinned vendor root. A vendor-specific TPM, Secure Enclave, or cloud parser
-  remains a deployment adapter.
+  pinned vendor root. A command-backed quote verifier supports a vendor-specific
+  TPM, Secure Enclave, or cloud parser.
+- Add `CommandCustody` for command-backed signing and `CommandCheckpointAnchor`
+  for external checkpoint publication. Both are deployment adapters.
+- Add `AnchorEntry`, `TrustAnchorSetPayload`, `verify.trust_anchor_set`, and
+  `core.anchors.trust_store` for signed rotation, expiry, successor, and
+  revocation metadata.
 
 ## Consequences
 
 - The reference implementation covers the high-value gaps that can be expressed
   in code.
 - HSM/KMS custody, external evidence anchoring, and vendor quote parsing remain
-  deployment work.
+  deployment work; command-backed adapters are available for each.
 - The audit, test suite, and conformance fixtures now cover checkpoint, custody,
   TLS, PEP, and hardware-quote behavior where applicable.
