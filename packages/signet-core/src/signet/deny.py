@@ -38,6 +38,7 @@ class DenyReason(StrEnum):
     PROOF_NOT_YET_VALID = "proof_not_yet_valid"
     PROOF_BINDING_MISMATCH = "proof_binding_mismatch"
     PROOF_KEY_MISMATCH = "proof_key_mismatch"
+    PROOF_REPLAY = "proof_replay"
 
     # Registry snapshots.
     REGISTRY_SIGNATURE_INVALID = "registry_signature_invalid"

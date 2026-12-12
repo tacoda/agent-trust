@@ -7,6 +7,8 @@ uv sync
 uv run pytest
 uv run signet demo
 uv run signet-conformance run
+uv run signet gate check --help
+uv run signet evidence verify
 ```
 
 ## Dependency graph
@@ -16,9 +18,9 @@ spec -> core -> product
 ```
 
 - `signet-core` depends on nothing in the workspace.
-- `signet-registry`, `signet-authority`, and `signet-agent` depend only on
-  `signet-core`.
-- `signet-cli` composes the registry, authority, and agent.
+- `signet-registry`, `signet-authority`, `signet-agent`, `signet-gate`, and
+  `signet-evidence` depend only on `signet-core`.
+- `signet-cli` composes the registry, authority, agent, gate, and evidence.
 - Products do not import each other. The authority uses the `RegistryClient`
   protocol, not the registry implementation.
 - `signet-conformance` depends only on core.
@@ -34,7 +36,8 @@ spec -> core -> product
 3. Products take `now` from the caller. Only the CLI and the Unix-socket server
    read a clock at the edge.
 4. Products do not import each other. They compose over the signed wire
-   contract.
+   contract. The gate reaches evidence, policy, and object state through
+   protocols, not imports.
 5. Add a conformance case for every behavior that another implementation must
    match. A test that only the reference implementation can run is not a
    conformance case.

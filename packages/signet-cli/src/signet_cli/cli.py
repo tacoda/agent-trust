@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import json
 import sys
@@ -11,6 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from signet_gate import Gate
 from signet_registry import Registry, serve_forever
 
 from signet import crypto, models, verify
@@ -54,6 +56,7 @@ DENIED_CODES = {
     "proof_not_yet_valid",
     "proof_binding_mismatch",
     "proof_key_mismatch",
+    "proof_replay",
     "delegation_invalid",
     "delegation_depth_exceeded",
     "delegation_expiry_exceeded",
@@ -228,6 +231,42 @@ def build_parser() -> argparse.ArgumentParser:
     allowlist = agent_parser("allowlist", help="save a local allowlist")
     allowlist.add_argument("--scope", required=True, help="scope JSON")
 
+    gate = sub.add_parser("gate", help="authorize one action")
+    json_flag(gate)
+    gate_sub = gate.add_subparsers(dest="gate_command", required=True)
+
+    def gate_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = gate_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    check = gate_parser("check", help="authorize a credential and proof")
+    check.add_argument("--credential-file", required=True)
+    check.add_argument("--proof-file", required=True)
+    check.add_argument("--action", required=True)
+    check.add_argument("--resource", required=True)
+    check.add_argument("--input-hash", required=True)
+    check.add_argument("--grant-file", default=None)
+    check.add_argument("--object-ref", default=None)
+    check.add_argument("--require-object-state", action="store_true")
+
+    verify_cmd = sub.add_parser("verify", help="verify a signed object offline")
+    json_flag(verify_cmd)
+    verify_sub = verify_cmd.add_subparsers(dest="verify_command", required=True)
+    receipt_verify = verify_sub.add_parser("receipt", help="verify a receipt envelope")
+    json_flag(receipt_verify)
+    receipt_verify.add_argument("--file", required=True)
+    receipt_verify.add_argument("--gate-key", default=None)
+
+    evidence = sub.add_parser("evidence", help="local evidence log")
+    json_flag(evidence)
+    evidence_sub = evidence.add_subparsers(dest="evidence_command", required=True)
+    evidence_verify = evidence_sub.add_parser("verify", help="verify the local evidence chain")
+    json_flag(evidence_verify)
+    evidence_export = evidence_sub.add_parser("export", help="export the local evidence bundle")
+    json_flag(evidence_export)
+    evidence_export.add_argument("--output", default=None)
+
     return parser
 
 
@@ -269,10 +308,12 @@ def _dispatch(args: argparse.Namespace) -> int:
                 "state_dir": str(state.state_dir),
                 "registry_id": state.registry_id,
                 "issuer_id": state.issuer_id,
+                "gate_id": state.gate_id,
                 "keys": {
                     "registry": state.registry_key.kid,
                     "authority": state.authority_key.kid,
                     "agent": state.agent_key.kid,
+                    "gate": state.gate_key.kid,
                 },
             },
             args,
@@ -284,8 +325,18 @@ def _dispatch(args: argparse.Namespace) -> int:
         _emit(result, args)
         return EXIT_OK if result["ok"] else EXIT_DENIED
 
-    state = state_mod.load_state(args.state_dir)
     now = args.now if args.now is not None else int(time.time())
+
+    if args.command == "verify" and args.gate_key is not None:
+        result = _verify_command(
+            args,
+            crypto.TrustStore.from_public_keys(args.gate_key),
+            now,
+        )
+        _emit(result, args)
+        return EXIT_OK
+
+    state = state_mod.load_state(args.state_dir)
 
     if args.command == "registry" and args.registry_command == "serve":
         local = state_mod.open_registry(state)
@@ -294,6 +345,20 @@ def _dispatch(args: argparse.Namespace) -> int:
         finally:
             local.close()
         return EXIT_OK
+
+    if args.command == "verify":
+        result = _verify_command(
+            args,
+            crypto.TrustStore.from_public_keys(state.gate_key.public_text),
+            now,
+        )
+        _emit(result, args)
+        return EXIT_OK
+
+    if args.command == "evidence":
+        result = _evidence_command(args, state, now)
+        _emit(result, args)
+        return EXIT_OK if result["ok"] else EXIT_VERIFICATION
 
     registry = state_mod.open_registry(state, args.socket)
     try:
@@ -304,9 +369,13 @@ def _dispatch(args: argparse.Namespace) -> int:
             result = _authority_command(args, state, authority, now)
         elif args.command == "agent":
             result = _agent_command(args, state, now)
+        elif args.command == "gate":
+            result = _gate_command(args, state, registry, now)
         else:
             raise ValueError(f"unknown command {args.command!r}")
         _emit(result, args)
+        if args.command == "gate" and not result["ok"]:
+            return EXIT_DENIED
         return EXIT_OK
     finally:
         registry.close()
@@ -529,25 +598,99 @@ def _agent_command(
     raise ValueError(f"unknown agent command {command!r}")
 
 
+def _gate_command(
+    args: argparse.Namespace,
+    state: State,
+    registry: Any,
+    now: int,
+) -> dict[str, Any]:
+    if args.gate_command != "check":
+        raise ValueError(f"unknown gate command {args.gate_command!r}")
+    credential = _read_json_file(args.credential_file)
+    proof = _read_json_file(args.proof_file)
+    request: dict[str, Any] = {
+        "action": args.action,
+        "resource": args.resource,
+        "input_hash": args.input_hash,
+    }
+    if args.grant_file is not None:
+        request["grant"] = _read_json_file(args.grant_file)
+    if args.object_ref is not None:
+        request["object_ref"] = args.object_ref
+    if args.require_object_state:
+        request["require_object_state"] = True
+    gate = state_mod.open_gate(state, registry)
+    decision = gate.authorize(
+        credential=credential,
+        proof=proof,
+        request=request,
+        now=now,
+    )
+    return {"ok": decision.allowed, "decision": decision.to_dict()}
+
+
+def _verify_command(
+    args: argparse.Namespace,
+    gate_store: crypto.TrustStore,
+    now: int,
+) -> dict[str, Any]:
+    if args.verify_command != "receipt":
+        raise ValueError(f"unknown verify command {args.verify_command!r}")
+    envelope = _read_json_file(args.file)
+    receipt = verify.receipt(envelope, gate_store, now=now)
+    return {"ok": True, "receipt": receipt.model_dump(mode="json")}
+
+
+def _evidence_command(
+    args: argparse.Namespace,
+    state: State,
+    now: int,
+) -> dict[str, Any]:
+    store = state_mod.open_evidence(state)
+    try:
+        if args.evidence_command == "verify":
+            report = store.verify()
+            return {"ok": report.ok, **report.to_dict()}
+        if args.evidence_command == "export":
+            bundle = store.export(now=now)
+            if args.output is not None:
+                path = Path(args.output)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(
+                    json.dumps(bundle, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+                return {"ok": True, "output": str(path)}
+            return {"ok": True, "bundle": bundle}
+        raise ValueError(f"unknown evidence command {args.evidence_command!r}")
+    finally:
+        store.close()
+
+
 def _run_demo(args: argparse.Namespace) -> dict[str, Any]:
     now = args.now if args.now is not None else int(time.time())
     with tempfile.TemporaryDirectory(prefix="signet-demo-") as tmp:
         state = state_mod.init_state(tmp)
         registry = state_mod.open_registry(state)
+        evidence = state_mod.open_evidence(state)
         try:
             authority = state_mod.open_authority(state, registry)
             agent = state_mod.open_agent(state)
+            gate = state_mod.open_gate(state, registry, evidence=evidence)
             checks: dict[str, bool] = {}
-            checks.update(_run_demo_checks(registry, authority, agent, now))
+            checks.update(_run_demo_checks(registry, authority, agent, gate, evidence, now))
             return {
                 "ok": all(checks.values()),
                 "checks": checks,
                 "registry_id": state.registry_id,
                 "issuer_id": state.issuer_id,
+                "gate_id": state.gate_id,
                 "registry_version": registry.version,
+                "evidence_receipts": len(evidence.list()),
                 "state": "temporary",
             }
         finally:
+            evidence.close()
             registry.close()
 
 
@@ -555,6 +698,8 @@ def _run_demo_checks(
     registry: Registry,
     authority: Any,
     agent: Any,
+    gate: Gate,
+    evidence: Any,
     now: int,
 ) -> dict[str, bool]:
     principal = {
@@ -661,6 +806,35 @@ def _run_demo_checks(
         agent, "private_key"
     ) and "private" not in json.dumps(status)
 
+    gate_decision = gate.authorize(
+        credential=credential_envelope,
+        proof=proof_envelope,
+        request=request,
+        now=now + 1,
+    )
+    checks["gate_allows"] = gate_decision.allowed
+    checks["gate_receipt_verifies"] = _receipt_verifies(gate, gate_decision.receipt, now + 2)
+    checks["tampered_receipt_denied"] = _tampered_receipt_rejected(
+        gate, gate_decision.receipt, now + 2
+    )
+    no_sink = Gate(
+        registry,
+        authority_store=gate.authority_store,
+        registry_store=gate.registry_store,
+        key=gate.key,
+        config=gate.config,
+        evidence=None,
+    )
+    no_sink_decision = no_sink.authorize(
+        credential=credential_envelope,
+        proof=proof_envelope,
+        request=request,
+        now=now + 1,
+    )
+    checks["missing_receipt_sink_denies"] = (
+        not no_sink_decision.allowed and no_sink_decision.reason == "receipt_required"
+    )
+
     child_scope = {
         "capabilities": [{"action": "github.issue.read", "resource": "repo:acme/*"}],
         "constraints": {"tokens": 500},
@@ -746,6 +920,23 @@ def _run_demo_checks(
         "entity_not_active",
     )
 
+    revoked_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 6,
+    )
+    revoked_decision = gate.authorize(
+        credential=credential_envelope,
+        proof=revoked_proof,
+        request=request,
+        now=now + 7,
+    )
+    checks["gate_denies_revoked_grant"] = (
+        not revoked_decision.allowed and revoked_decision.reason == "entity_not_active"
+    )
+    checks["deny_receipt_verifies"] = _receipt_verifies(gate, revoked_decision.receipt, now + 8)
+
     registry.suspend("account:child-bot", actor="operator:demo", now=now + 7)
     checks["inactive_account_denied"] = _expect_error(
         lambda: authority.delegate_grant(
@@ -771,7 +962,30 @@ def _run_demo_checks(
         ),
         "definition_not_published",
     )
+    checks["evidence_chain_verifies"] = evidence.verify().ok
     return checks
+
+
+def _receipt_verifies(gate: Gate, receipt: dict[str, Any] | None, now: int) -> bool:
+    if receipt is None:
+        return False
+    try:
+        gate.verify_receipt(receipt, now=now)
+        return True
+    except SignetError:
+        return False
+
+
+def _tampered_receipt_rejected(gate: Gate, receipt: dict[str, Any] | None, now: int) -> bool:
+    if receipt is None:
+        return False
+    tampered = copy.deepcopy(receipt)
+    tampered["payload"]["reason"] = "tampered"
+    try:
+        gate.verify_receipt(tampered, now=now)
+    except SignetError:
+        return True
+    return False
 
 
 def _snapshot_denied(

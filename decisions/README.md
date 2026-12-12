@@ -16,6 +16,7 @@ direction.
 | [0007](0007-distribution-name.md) | Repository `signet`, distribution `signetlib` | Proposed |
 | [0008](0008-v01-scope.md) | What ships in v0.1 | Accepted |
 | [0009](0009-unix-socket-adapter.md) | HTTP/JSON over a Unix socket for the local registry | Accepted |
+| [0010](0010-gate-receipt-evidence.md) | Gate as a library; receipts signed by a separate gate key | Accepted |
 
 ## Adding a decision
 

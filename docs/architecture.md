@@ -157,10 +157,11 @@ If any item is missing, the flow is not end-to-end.
 
 ## Where this repository is now
 
-Phase 1 is complete. The profile, core, conformance suite, registry, authority,
-agent sidecar, CLI, and the Unix-socket registry adapter are present. The gate,
-evidence log, attestation adapters, object-state broker, and Open Refinery
+Phase 2 is complete. The profile, core, conformance suite, registry, authority,
+agent sidecar, gate, evidence log, CLI, and the Unix-socket registry adapter are
+present. Attestation adapters, object-state connectors, and Open Refinery
 integration are next.
 
-See `README.md` for the local loop, `docs/phase-1.md` for the phase report, and
-`agent-registries/docs/13-suite-roadmap.md` for the full roadmap.
+See `README.md` for the local loop, `docs/phase-1.md` and `docs/phase-2.md` for
+the phase reports, and `agent-registries/docs/13-suite-roadmap.md` for the full
+roadmap.

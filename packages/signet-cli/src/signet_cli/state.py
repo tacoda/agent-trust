@@ -15,6 +15,8 @@ from typing import Any
 
 from signet_agent import AgentSidecar
 from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_evidence import EvidenceStore
+from signet_gate import Gate, GateConfig
 from signet_registry import Registry, RegistryClient, Store
 
 from signet import crypto
@@ -25,6 +27,8 @@ CONFIG_FILE = "config.json"
 REGISTRY_KEY = "registry.key"
 AUTHORITY_KEY = "authority.key"
 AGENT_KEY = "agent.key"
+GATE_KEY = "gate.key"
+EVIDENCE_DB = "evidence.db"
 AGENT_CREDENTIAL = "agent.credential.json"
 AGENT_ALLOWLIST = "agent.allowlist.json"
 REGISTRY_DB = "registry.db"
@@ -38,6 +42,8 @@ class State:
     registry_key: crypto.KeyPair
     authority_key: crypto.KeyPair
     agent_key: crypto.KeyPair
+    gate_key: crypto.KeyPair
+    gate_id: str
 
 
 def init_state(
@@ -58,8 +64,21 @@ def init_state(
         config = json.loads(config_path.read_text(encoding="utf-8"))
         registry_id = config.get("registry_id", registry_id)
         issuer_id = config.get("issuer_id", issuer_id)
+        gate_id = config.get("gate_id", "gate:acme")
+        if "gate_id" not in config:
+            config["gate_id"] = gate_id
+            config_path.write_text(
+                json.dumps(config, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            _chmod(config_path)
     else:
-        config = {"registry_id": registry_id, "issuer_id": issuer_id}
+        gate_id = "gate:acme"
+        config = {
+            "registry_id": registry_id,
+            "issuer_id": issuer_id,
+            "gate_id": gate_id,
+        }
         config_path.write_text(
             json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
@@ -68,6 +87,7 @@ def init_state(
     registry_key = _load_or_create_key(path / REGISTRY_KEY)
     authority_key = _load_or_create_key(path / AUTHORITY_KEY)
     agent_key = _load_or_create_key(path / AGENT_KEY)
+    gate_key = _load_or_create_key(path / GATE_KEY)
 
     state = State(
         state_dir=path,
@@ -76,6 +96,8 @@ def init_state(
         registry_key=registry_key,
         authority_key=authority_key,
         agent_key=agent_key,
+        gate_key=gate_key,
+        gate_id=gate_id,
     )
     # Create the database and bind it to this registry id.
     open_registry(state).close()
@@ -95,6 +117,8 @@ def load_state(state_dir: str | Path = DEFAULT_STATE_DIR) -> State:
         registry_key=_load_key(path / REGISTRY_KEY),
         authority_key=_load_key(path / AUTHORITY_KEY),
         agent_key=_load_key(path / AGENT_KEY),
+        gate_key=_load_or_create_key(path / GATE_KEY),
+        gate_id=config.get("gate_id", "gate:acme"),
     )
 
 
@@ -113,6 +137,29 @@ def open_authority(state: State, registry: Registry | RegistryClient) -> Authori
         registry_trust_store,
         config=AuthorityConfig(issuer_id=state.issuer_id),
         registry_id=state.registry_id,
+    )
+
+
+def open_evidence(state: State) -> EvidenceStore:
+    return EvidenceStore(
+        state.state_dir / EVIDENCE_DB,
+        crypto.TrustStore.from_public_keys(state.gate_key.public_text),
+    )
+
+
+def open_gate(
+    state: State,
+    registry: Registry | RegistryClient,
+    *,
+    evidence: EvidenceStore | None = None,
+) -> Gate:
+    return Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(state.authority_key.public_text),
+        registry_store=crypto.TrustStore.from_public_keys(state.registry_key.public_text),
+        key=state.gate_key,
+        config=GateConfig(gate_id=state.gate_id),
+        evidence=evidence if evidence is not None else open_evidence(state),
     )
 
 

@@ -11,6 +11,10 @@ signet authority issue-grant --account account:deploy-bot --scope '...'
 signet authority issue-credential --account account:deploy-bot --definition ... --instance ... --grant ... --agent-key
 signet agent load-credential --file credential.json
 signet agent proof --action github.issue.read --resource repo:acme/widgets --input-hash sha256:...
+signet gate check --credential-file credential.json --proof-file proof.json --action ... --resource ... --input-hash ...
+signet verify receipt --file receipt.json
+signet evidence verify
+signet evidence export --output bundle.json
 ```
 
 Every command writes JSON. Global flags (`--state-dir`, `--json`, `--now`,
@@ -29,4 +33,4 @@ signet --socket /tmp/signet.sock registry snapshot
 ```
 
 `signet demo` runs the local loop in a temporary directory and prints a JSON
-report with all acceptance checks.
+report with the registry, authority, agent, gate, receipt, and evidence checks.

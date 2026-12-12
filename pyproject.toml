@@ -12,6 +12,8 @@ dependencies = [
   "signet-registry",
   "signet-authority",
   "signet-agent",
+  "signet-gate",
+  "signet-evidence",
   "signet-cli",
   "signet-conformance",
 ]
@@ -27,6 +29,8 @@ signet-core = { workspace = true }
 signet-registry = { workspace = true }
 signet-authority = { workspace = true }
 signet-agent = { workspace = true }
+signet-gate = { workspace = true }
+signet-evidence = { workspace = true }
 signet-cli = { workspace = true }
 signet-conformance = { workspace = true }
 
@@ -51,6 +55,8 @@ source = [
   "signet_registry",
   "signet_authority",
   "signet_agent",
+  "signet_gate",
+  "signet_evidence",
   "signet_cli",
   "signet_conformance",
 ]

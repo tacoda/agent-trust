@@ -13,14 +13,14 @@ usually collapsed:
 
 The central rule is that a signature proves origin, not current truth. A
 credential is immutable. The registry is mutable and signs versioned snapshots.
-The gate re-derives current state at the action boundary.
+The gate re-derives current state at the action boundary and records a receipt.
 
 ## Status
 
-Phase 0 and Phase 1 are implemented. The profile, the pure core, the
-conformance suite, the registry, the authority, the agent sidecar, and the CLI
-are present. The gate, evidence log, attestation adapters, object-state broker,
-and Open Refinery integration are next. This is not production software.
+Phases 0, 1, and 2 are implemented. The profile, core, conformance suite,
+registry, authority, agent sidecar, gate, evidence log, and CLI are present.
+Attestation adapters, object-state connectors, and Open Refinery integration are
+next. This is not production software.
 
 ## What is in this repository
 
@@ -31,6 +31,8 @@ packages/
   signet-registry/            SQLite directory, events, signed snapshots, Unix socket
   signet-authority/           Credential and grant issuance over the registry
   signet-agent/               Instance key custody, credential cache, proofs
+  signet-gate/                Ordered verification, one decision, receipts
+  signet-evidence/            Append-only receipts, hash chain, verify, export
   signet-cli/                 Operator CLI and end-to-end demo
   signet-conformance/         Fixture runner and CLI
 decisions/                    Durable design decisions
@@ -38,14 +40,14 @@ docs/                         Architecture and phase notes
 tests/                        Unit, property, contract, conformance, and integration tests
 ```
 
-The planned product phases:
+The product phases:
 
 | Phase | Products | Status |
 |---|---|---|
 | 0 | Spec, core, conformance | Complete |
 | 1 | Registry, authority, agent, CLI | Complete |
-| 2 | Gate, evidence, CLI verification | Next |
-| 3 | Attest, connect | Planned |
+| 2 | Gate, evidence, CLI verification | Complete |
+| 3 | Attest, connect | Next |
 | 4 | Open Refinery integration | Planned |
 
 ## Quickstart
@@ -55,12 +57,6 @@ uv sync
 uv run pytest
 uv run signet demo
 uv run signet-conformance run
-```
-
-Build the packages:
-
-```bash
-uv build --all-packages
 ```
 
 `signet demo` runs the local loop in a temporary directory and prints a JSON
@@ -85,9 +81,39 @@ signet agent load-credential --file credential.json
 signet agent proof   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
 ```
 
+Save the proof envelope and run the gate:
+
+```bash
+signet gate check   --credential-file credential.json   --proof-file proof.json   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
+signet evidence verify
+signet evidence export --output bundle.json
+```
+
 Every command writes JSON. Global flags (`--state-dir`, `--json`, `--now`,
 `--actor`, `--socket`) go before the command. Exit codes: `0` success, `2`
 usage, `3` denied, `4` unavailable, `5` verification failed.
+
+## Gate and evidence
+
+The gate verifies, in order:
+
+1. credential signature and time window;
+2. proof of possession and its binding to the request;
+3. proof nonce replay;
+4. signed registry snapshot freshness, rollback, and equivocation;
+5. principal, account, definition, instance, and grant bindings;
+6. attestation strength;
+7. delegation chain and attenuation;
+8. effective scope;
+9. object state, when required;
+10. policy;
+11. receipt emission.
+
+It fails closed at every step and emits a receipt for allow and deny. The
+receipt is signed by the gate key and appended to the evidence log. The evidence
+log is an append-only SQLite table with a hash chain. `signet evidence verify`
+checks the signatures and the chain. `signet evidence export` writes a
+self-contained bundle; trust anchors stay with the auditor.
 
 ## Two-process Unix socket
 
@@ -104,15 +130,16 @@ signet --socket /tmp/signet.sock registry register-principal   --id principal:re
 ```
 
 The socket is mode `0600`. The local adapter uses HTTP/JSON; mTLS and operator
-tokens are Phase 5 work. The authority accepts either the local registry or the
-socket client because both implement the same `snapshot` and `register` surface.
+tokens are Phase 5 work. The authority and gate accept either the local registry
+or the socket client because both implement the same `snapshot` and `register`
+surface.
 
 ## Library use
 
 ### Core
 
 ```python
-from signet import canonical, crypto, models, scope, verify
+from signet import canonical, crypto
 
 payload = {"a": 2, "b": 1}
 assert canonical.encode(payload) == b'{"a":2,"b":1}'
@@ -132,12 +159,14 @@ verified = crypto.verify(
 
 A verifier always receives the clock. Core never reads one implicitly.
 
-### Registry, authority, agent
+### Registry, authority, agent, gate, evidence
 
 ```python
-from signet import crypto, verify
+from signet import crypto
 from signet_agent import AgentSidecar
 from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_evidence import EvidenceStore
+from signet_gate import Gate, GateConfig
 from signet_registry import Registry, Store
 
 registry = Registry(
@@ -152,11 +181,24 @@ authority = Authority(
     config=AuthorityConfig(issuer_id="authority:acme"),
     registry_id="registry:acme",
 )
-sidecar = AgentSidecar()
-
-# Register the directory, then issue a grant and credential.
-# The CLI and the demo show the full sequence.
+evidence = EvidenceStore("evidence.db", gate_trust_store)
+gate = Gate(
+    registry,
+    authority_store=authority.trust_store,
+    registry_store=registry.trust_store,
+    key=gate_key,
+    config=GateConfig(gate_id="gate:acme"),
+    evidence=evidence,
+)
+decision = gate.authorize(
+    credential=credential_envelope,
+    proof=proof_envelope,
+    request={"action": "...", "resource": "...", "input_hash": "sha256:..."},
+    now=1_786_000_002,
+)
 ```
+
+The CLI and the demo show the full sequence.
 
 ## The profile
 
@@ -169,6 +211,7 @@ sidecar = AgentSidecar()
 - [Conformance suite](spec/06-conformance.md)
 - [Architecture](docs/architecture.md)
 - [Phase 1 report](docs/phase-1.md)
+- [Phase 2 report](docs/phase-2.md)
 
 The research space that produced this profile is
 [`tacoda/agent-registries`](../agent-registries). The profile here is the
@@ -186,12 +229,14 @@ product direction and open questions.
    a writer.
 5. The authority never holds mutable scope as its source of truth. It reads a
    fresh signed snapshot.
-6. The agent sidecar never exports its private key.
-7. The verifier runs outside the agent's write scope. That is a deployment
+6. The gate fails closed and emits a receipt for allow and deny.
+7. The evidence log is append-only. Trust anchors are pinned by the auditor,
+   not shipped in the bundle.
+8. The agent sidecar never exports its private key.
+9. The verifier runs outside the agent's write scope. That is a deployment
    property, not a file format.
-8. Fail closed. A missing dependency or an unverifiable claim is a denial.
-9. The spec is normative. If an implementation disagrees, the conformance suite
-   decides which is wrong.
+10. The spec is normative. If an implementation disagrees, the conformance suite
+    decides which is wrong.
 
 ## Naming
 

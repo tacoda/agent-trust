@@ -8,6 +8,8 @@ from pathlib import Path
 import signet_agent
 import signet_authority
 import signet_cli
+import signet_evidence
+import signet_gate
 import signet_registry
 
 import signet
@@ -19,6 +21,8 @@ CORE_SRC = PACKAGES / "signet-core" / "src" / "signet"
 REGISTRY_SRC = PACKAGES / "signet-registry" / "src" / "signet_registry"
 AUTHORITY_SRC = PACKAGES / "signet-authority" / "src" / "signet_authority"
 AGENT_SRC = PACKAGES / "signet-agent" / "src" / "signet_agent"
+GATE_SRC = PACKAGES / "signet-gate" / "src" / "signet_gate"
+EVIDENCE_SRC = PACKAGES / "signet-evidence" / "src" / "signet_evidence"
 CLI_SRC = PACKAGES / "signet-cli" / "src" / "signet_cli"
 CONFORMANCE_SRC = PACKAGES / "signet-conformance" / "src" / "signet_conformance"
 
@@ -26,6 +30,8 @@ PRODUCTS = {
     "signet_registry": REGISTRY_SRC,
     "signet_authority": AUTHORITY_SRC,
     "signet_agent": AGENT_SRC,
+    "signet_gate": GATE_SRC,
+    "signet_evidence": EVIDENCE_SRC,
 }
 
 FORBIDDEN_CORE_IMPORTS = {
@@ -77,6 +83,8 @@ def test_versions():
     assert signet_registry.__version__ == "0.1.0"
     assert signet_authority.__version__ == "0.1.0"
     assert signet_agent.__version__ == "0.1.0"
+    assert signet_gate.__version__ == "0.1.0"
+    assert signet_evidence.__version__ == "0.1.0"
     assert signet_cli.__version__ == "0.1.0"
     assert signet.SPEC_VERSION == "signet/v0.1"
 
@@ -85,6 +93,8 @@ def test_versions():
     assert pyproject("signet-registry")["project"]["version"] == signet_registry.__version__
     assert pyproject("signet-authority")["project"]["version"] == signet_authority.__version__
     assert pyproject("signet-agent")["project"]["version"] == signet_agent.__version__
+    assert pyproject("signet-gate")["project"]["version"] == signet_gate.__version__
+    assert pyproject("signet-evidence")["project"]["version"] == signet_evidence.__version__
     assert pyproject("signet-cli")["project"]["version"] == signet_cli.__version__
 
 
@@ -123,7 +133,13 @@ def test_cli_imports_products():
     imported = set()
     for path in CLI_SRC.glob("*.py"):
         imported |= {top_level(module) for module in imports_of(path)}
-    assert {"signet_registry", "signet_authority", "signet_agent"} <= imported
+    assert {
+        "signet_registry",
+        "signet_authority",
+        "signet_agent",
+        "signet_gate",
+        "signet_evidence",
+    } <= imported
     assert "signet_conformance" not in imported
 
 
@@ -155,11 +171,15 @@ def test_phase1_dependencies():
     assert dependency_names(pyproject("signet-registry")) == {"signet-core"}
     assert dependency_names(pyproject("signet-authority")) == {"signet-core"}
     assert dependency_names(pyproject("signet-agent")) == {"signet-core"}
+    assert dependency_names(pyproject("signet-gate")) == {"signet-core"}
+    assert dependency_names(pyproject("signet-evidence")) == {"signet-core"}
     assert dependency_names(pyproject("signet-cli")) == {
         "signet-core",
         "signet-registry",
         "signet-authority",
         "signet-agent",
+        "signet-gate",
+        "signet-evidence",
     }
     assert dependency_names(pyproject("signet-conformance")) == {"signet-core"}
 
@@ -172,6 +192,8 @@ def test_root_workspace_dependencies():
         "signet-registry",
         "signet-authority",
         "signet-agent",
+        "signet-gate",
+        "signet-evidence",
         "signet-cli",
         "signet-conformance",
     }
@@ -193,6 +215,8 @@ def test_package_layout():
         "signet-registry",
         "signet-authority",
         "signet-agent",
+        "signet-gate",
+        "signet-evidence",
         "signet-cli",
         "signet-conformance",
     ):
@@ -205,6 +229,8 @@ def test_package_layout():
     assert (REGISTRY_SRC / "py.typed").exists()
     assert (AUTHORITY_SRC / "py.typed").exists()
     assert (AGENT_SRC / "py.typed").exists()
+    assert (GATE_SRC / "py.typed").exists()
+    assert (EVIDENCE_SRC / "py.typed").exists()
     assert (CLI_SRC / "py.typed").exists()
     assert (CONFORMANCE_SRC / "py.typed").exists()
     assert len(list((ROOT / "spec" / "schemas").glob("*.json"))) >= 10

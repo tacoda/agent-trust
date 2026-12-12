@@ -24,11 +24,25 @@ cover:
 - The verifier runs outside the agent's write scope.
 - Trust anchors are pinned out of band.
 - Keys are not stored in the agent's filesystem or environment.
-- Registry and authority write APIs use mTLS or an operator token with a
-  separate role in network deployment.
+- Registry, authority, and gate keys are separate.
 - The gate has no inbound write path from the agent.
 - The evidence log is append-only.
-- A missing dependency is a denial, not a bypass.
+- A missing dependency, receipt sink, or connector is a denial, not a bypass.
+
+## Gate and evidence
+
+The gate signs a receipt for every allow and deny with its own key. The evidence
+store verifies that signature on append and exports a bundle without trust
+anchors. The auditor pins the gate key out of band.
+
+The gate's nonce cache and last-seen snapshot are in memory in Phase 2. A
+restart loses replay and rollback memory unless the deployment persists it. Do
+not rely on the reference gate as the only replay or rollback control in a
+high-assurance deployment.
+
+The object-state and policy adapters are protocols. Phase 2 ships no real
+connector or policy engine. A gate that requires object state without a
+connector denies.
 
 ## Phase 1 local socket
 

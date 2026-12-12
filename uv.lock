@@ -14,6 +14,8 @@ members = [
     "signet-cli",
     "signet-conformance",
     "signet-core",
+    "signet-evidence",
+    "signet-gate",
     "signet-registry",
     "signet-workspace",
 ]
@@ -891,6 +893,8 @@ dependencies = [
     { name = "signet-agent" },
     { name = "signet-authority" },
     { name = "signet-core" },
+    { name = "signet-evidence" },
+    { name = "signet-gate" },
     { name = "signet-registry" },
 ]
 
@@ -899,6 +903,8 @@ requires-dist = [
     { name = "signet-agent", editable = "packages/signet-agent" },
     { name = "signet-authority", editable = "packages/signet-authority" },
     { name = "signet-core", editable = "packages/signet-core" },
+    { name = "signet-evidence", editable = "packages/signet-evidence" },
+    { name = "signet-gate", editable = "packages/signet-gate" },
     { name = "signet-registry", editable = "packages/signet-registry" },
 ]
 
@@ -929,6 +935,28 @@ requires-dist = [
 ]
 
 [[package]]
+name = "signet-evidence"
+version = "0.1.0"
+source = { editable = "packages/signet-evidence" }
+dependencies = [
+    { name = "signet-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "signet-core", editable = "packages/signet-core" }]
+
+[[package]]
+name = "signet-gate"
+version = "0.1.0"
+source = { editable = "packages/signet-gate" }
+dependencies = [
+    { name = "signet-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "signet-core", editable = "packages/signet-core" }]
+
+[[package]]
 name = "signet-registry"
 version = "0.1.0"
 source = { editable = "packages/signet-registry" }
@@ -949,6 +977,8 @@ dependencies = [
     { name = "signet-cli" },
     { name = "signet-conformance" },
     { name = "signet-core" },
+    { name = "signet-evidence" },
+    { name = "signet-gate" },
     { name = "signet-registry" },
 ]
 
@@ -968,6 +998,8 @@ requires-dist = [
     { name = "signet-cli", editable = "packages/signet-cli" },
     { name = "signet-conformance", editable = "packages/signet-conformance" },
     { name = "signet-core", editable = "packages/signet-core" },
+    { name = "signet-evidence", editable = "packages/signet-evidence" },
+    { name = "signet-gate", editable = "packages/signet-gate" },
     { name = "signet-registry", editable = "packages/signet-registry" },
 ]
 

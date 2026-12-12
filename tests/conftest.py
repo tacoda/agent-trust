@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import pytest
 from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_evidence import EvidenceStore
+from signet_gate import Gate, GateConfig
 from signet_registry import Registry, Store
 
 from signet import crypto, models
@@ -206,4 +208,28 @@ def issued_credential_envelope(
         grant_id=grant_envelope["payload"]["id"],
         key=keys.instance.public_text,
         now=T0,
+    )
+
+
+@pytest.fixture
+def evidence_store(keys: Keys, tmp_path) -> EvidenceStore:
+    store = EvidenceStore(
+        tmp_path / "evidence.db",
+        crypto.TrustStore.from_public_keys(keys.gate.public_text),
+    )
+    try:
+        yield store
+    finally:
+        store.close()
+
+
+@pytest.fixture
+def gate(keys: Keys, registry: Registry, evidence_store: EvidenceStore) -> Gate:
+    return Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(gate_id="gate:acme", max_proof_ttl=60),
+        evidence=evidence_store,
     )

@@ -95,6 +95,7 @@ The strings are stable. A change is a breaking profile change.
 | `proof_not_yet_valid` | `iat > now` |
 | `proof_binding_mismatch` | Credential, action, resource, or input differs |
 | `proof_key_mismatch` | Proof key is not the credential key |
+| `proof_replay` | Proof nonce was already accepted |
 | `registry_signature_invalid` | Snapshot signature or key invalid |
 | `registry_rollback` | Version moved backwards |
 | `registry_equivocation` | Same version, different root |

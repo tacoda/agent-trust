@@ -12,6 +12,8 @@ dependencies = [
   "signet-registry",
   "signet-authority",
   "signet-agent",
+  "signet-gate",
+  "signet-evidence",
 ]
 
 [project.scripts]
@@ -26,6 +28,8 @@ signet-core = { workspace = true }
 signet-registry = { workspace = true }
 signet-authority = { workspace = true }
 signet-agent = { workspace = true }
+signet-gate = { workspace = true }
+signet-evidence = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/signet_cli"]
