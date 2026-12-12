@@ -12,7 +12,7 @@ evidence, a registry operator can serve different answers to different gates.
 
 ## Decision
 
-Every read returns a signed `signet.registry.snapshot.v1` containing
+Every read returns a signed `agentid.registry.snapshot.v1` containing
 `registry_id`, monotonic `version`, `prev_version`, `prev_root`, `issued_at`,
 `expires_at`, `entity_count`, the requested entities with hashes, a Merkle root
 over all `(id, entity_hash)` leaves, and `event_seq`/`event_hash`.

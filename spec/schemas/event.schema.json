@@ -1,15 +1,15 @@
 {
-  "$id": "urn:signet:schema:v0.1:event",
+  "$id": "urn:agentid:schema:v0.1:event",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "actor": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
     },
     "after_hash": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -17,12 +17,12 @@
       ]
     },
     "at": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "before_hash": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -30,10 +30,10 @@
       ]
     },
     "entity": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
     },
     "hash": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
     },
     "kind": {
       "const": "event"
@@ -46,7 +46,7 @@
     "prev_hash": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"

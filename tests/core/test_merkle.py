@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from signet import merkle
+from agentid import merkle
 
 
 def digest(byte: str, count: int = 32) -> str:

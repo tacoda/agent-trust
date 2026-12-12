@@ -1,15 +1,15 @@
 {
-  "$id": "urn:signet:schema:v0.1:attestation",
+  "$id": "urn:agentid:schema:v0.1:attestation",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "definition_digest": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
     },
     "environment_digest": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -17,12 +17,12 @@
       ]
     },
     "instance": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
     },
     "launcher": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         {
           "type": "null"
@@ -30,13 +30,13 @@
       ]
     },
     "measured_at": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "strength": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/attestation"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/attestation"
     },
     "type": {
-      "const": "signet.attestation.v1"
+      "const": "agentid.attestation.v1"
     }
   },
   "required": [

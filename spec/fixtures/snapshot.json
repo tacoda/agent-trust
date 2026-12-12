@@ -113,16 +113,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -214,16 +214,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "BGmF_-ZmWo6BcAxCrniwBfEq4c5ri70Le429ISfc2DFRz0CK7H7Xt6D2aWIqJzJHdWnMM8kCKk__kRIUK2zbCA"
+          "value": "UA7ogyrQqzbf0z85UfU6ntjcaZ5Mef0k1_2OELAogP6mBXKzrD61uo4rwdjXTt7yekF9KbVbwH9W_WMopMCpCQ"
         }
       },
       "expected": {
@@ -349,16 +349,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -484,16 +484,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -619,16 +619,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -755,16 +755,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -891,16 +891,16 @@
           "expires_at": 1786000120,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "bjcaMF6Qq-HoBgRpJYa2Z5_hCAT-fIwCQXC2epFHhWvg64V3CI2mmpacEXr4dCXZp4hd-KfmKM-lKiAn_v8mDg"
+          "value": "cG5IQYM9kWbEfj4VWy8FYOw48sZx7fsEqpuScddul9nlZsWbI1oyPBeLDE8cdmzjlkf3nd3Rv_OF2H7-SBCUBg"
         }
       },
       "expected": {
@@ -1027,16 +1027,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -1167,16 +1167,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -1307,16 +1307,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -1447,16 +1447,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "6UyvQ8Gr34LLmUPyFVlEoPUFfmE7gmkJtNMZl9fFTCiWbz34DPHZAsVNMXJTPE6lZLeEfHG8-Pkikpzd2XprAw"
+          "value": "k09BrF4r6kbEh1ITnBfSVLK19rRfY5kSWQTVT3sCgywufR6i_CmwBcz3uWuZfG2s_t0RACM-MrGgOlfraIw_Cg"
         }
       },
       "expected": {
@@ -1582,16 +1582,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:fef075fb497b995bcd6ac75c7a17d5ff61f5442c22290024b8dc5381cc4a2b80",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "YVtHpXe3pYGsmA8a-zlT2E3dQtJkQ8x_dtNzcgmAefPzayKIqoxK30u60isJdUQ4h0kueYQ6qAAtJS-fctGOAA"
+          "value": "KoSO0TEXotaKifsiUmUNz2IFl0QboxjmVSgNoajbFSSm7siKcH5hO3tww9y8nC_tZcdgm9sonSoKb26Al5VBDw"
         }
       },
       "expected": {
@@ -1717,16 +1717,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "-mfPlVjhQlwU5Iz_UE7US_gnOtclufUz1GS9oiGkvgOjJHmOTUexltHq0BkndxU66oPCOLjphKp3diBVBW7pBQ"
+          "value": "QIxaQgXBVbNBOuGcFkucFqqMlAeiGDvCMDEY_7HduuUN_IONrR8z7B2ulgOeoktmcefWyCeXJvJXWm8f6AgbAw"
         }
       },
       "expected": {
@@ -1792,16 +1792,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "WmRR96bI0oiQ0Llh7xGcwLZ_CQvLNf0_gX5VF00cb9ID9UzjIN1JwANCVF8f-e-s5ADzwYDdej0ag3qbStNWDQ"
+          "value": "Jci72zvKrxs_TXJc0KYleLikKo7sVTqztHFoMR1kU7RxRzp1ZOv6gvAZuVCudNC3mqmiIjj_UvLrr3XnYJujDQ"
         }
       },
       "expected": {
@@ -1893,16 +1893,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 1
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "JiyZhtyAv4By02ebq56mZGXSwD-sElvAwH0aFHDVZdb5jSa30HQhUhbFZPio44z6wOsvlxUEMwYzfDFZz2wZCw"
+          "value": "GaWo6-hchrOKi191EIJjBpgUNqnK07ixRrZIquBK8vUGdjAt7smYMp6RnWesybQldK1kdBmeLcBdFSMvelEdAA"
         }
       },
       "expected": {
@@ -2028,16 +2028,16 @@
           "expires_at": 1786000060,
           "issued_at": 1786000000,
           "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
-          "prev_root": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+          "prev_root": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
           "prev_version": 0,
           "registry_id": "registry:acme",
-          "type": "signet.registry.snapshot.v1",
+          "type": "agentid.registry.snapshot.v1",
           "version": 2
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
-          "value": "1Rgx-c-QW-9EhkppgsMtuWvriErAKXFWzYBXTjG95qujq7IfNJzHR1JV1MDdNVvjt5ZyUPdcYCcBX2LLMSneDg"
+          "value": "CQjYnMutGzbxqKxapXY-YSniCB_f-z9OKB-HSwOeyHN218NaLAJr7yIPZllJkCcTayTHLMRx-Xso3qbuJJW_DA"
         }
       },
       "expected": {
@@ -2051,5 +2051,5 @@
       ]
     }
   ],
-  "suite": "signet/v0.1"
+  "suite": "agentid/v0.1"
 }

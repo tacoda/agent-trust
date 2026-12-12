@@ -1,4 +1,4 @@
-# Signet profile v0.1
+# AgentId profile v0.1
 
 Status: pre-release. This is the normative profile for delegated agent
 authority. It defines the bytes, the payload shapes, the verification order, and
@@ -27,7 +27,8 @@ directory.
 
 ## What is normative
 
-- Signet Canonical JSON (SCJ) and the signed envelope.
+- AgentId Canonical JSON (SCJ) and the signed envelope.
+- The ML-DSA-65/ML-DSA-87 signature profile and the Ed25519 legacy rule.
 - The payload schemas in `schemas/`.
 - The capability scope grammar and attenuation rules.
 - Signed snapshot freshness, version, and Merkle rules.
@@ -47,7 +48,7 @@ directory.
 | Document | Covers |
 |---|---|
 | [01-canonical-json.md](01-canonical-json.md) | One byte representation for signed payloads |
-| [02-envelope.md](02-envelope.md) | Envelope, Ed25519, key ids, trust anchors |
+| [02-envelope.md](02-envelope.md) | Envelope, ML-DSA, key ids, trust anchors |
 | [03-scope.md](03-scope.md) | Capability grammar, coverage, attenuation |
 | [04-snapshots.md](04-snapshots.md) | Signed registry snapshots, Merkle trees, freshness |
 | [05-verification.md](05-verification.md) | Ordered checks and denial codes |
@@ -59,27 +60,40 @@ are the vectors.
 
 ## Versioning
 
-- The profile version is `signet/v0.1`.
+- The profile version is `agentid/v0.1`.
 - Signed payload types carry their own version, for example
-  `signet.credential.v1`.
+  `agentid.credential.v1`.
 - A breaking change is a new payload type or a new profile version. It is never
   a silent field change inside an existing type.
 - Additive fields travel in `ext`. Unknown fields in a signed payload are covered
   by the signature. Unknown `crit` entries are rejected.
 
+## Algorithm policy
+
+- New credentials, grants, snapshots, receipts, attestations, and object-state
+  records MUST use `ML-DSA-65` or `ML-DSA-87`.
+- `ML-DSA-65` is the default. `ML-DSA-87` is for high-assurance and CNSA 2.0
+  profiles.
+- `Ed25519` is verification-only for legacy migration. It MUST NOT sign a new
+  object. The legacy fixtures remain in the suite so an implementation can
+  demonstrate that it rejects Ed25519 under an ML-DSA policy and accepts it only
+  when an explicit legacy policy is set.
+- RSA, hybrid signatures, and multi-key keyset envelopes are not part of
+  `agentid/v0.1`.
+
 ## Conformance
 
-An implementation conforms to `signet/v0.1` when it can run the cases in
+An implementation conforms to `agentid/v0.1` when it can run the cases in
 `fixtures/` and produce the expected verdicts and values.
 
 ```bash
-uv run signet-conformance run
-uv run signet-conformance run --json
+uv run agentid-conformance run
+uv run agentid-conformance run --json
 ```
 
-The reference implementation in `packages/signet-core` passes all cases. A
-second implementation does not need to use this code; it needs to agree on the
-bytes and the verdicts.
+The reference implementation in [`src/agentid`](../src/agentid) passes all
+cases. A second implementation does not need to use this code; it needs to
+agree on the bytes and the verdicts.
 
 ## Non-goals
 
@@ -90,3 +104,16 @@ bytes and the verdicts.
 - A model-alignment or prompt-injection detector. Identity binds the definition,
   not the output.
 - A human identity provider. The principal comes from the organization's IdP.
+
+## Relationship to AAIF
+
+AgentId is proposed as the portable identity and dynamic trust layer for the
+AAIF Identity & Trust working group. It does not replace the AAIF protocols and
+runtimes. It supplies the signed object model that they can carry:
+
+- a portable identity credential;
+- a delegated grant with decidable attenuation;
+- a signed registry snapshot with freshness and rollback rules;
+- a gate decision and a signed receipt.
+
+See [`docs/aaif/proposal.md`](../docs/aaif/proposal.md).

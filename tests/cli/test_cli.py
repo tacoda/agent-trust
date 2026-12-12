@@ -6,11 +6,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from signet_cli import state as state_mod
-from signet_cli.cli import EXIT_DENIED, EXIT_UNAVAILABLE, main
-from signet_registry import serve
-
-from signet import verify
+from agentid import verify
+from agentid.cli import state as state_mod
+from agentid.cli.cli import EXIT_DENIED, EXIT_UNAVAILABLE, main
+from agentid.registry import serve
 
 
 def run(capsys, args: list[str]) -> tuple[int, dict]:
@@ -131,6 +130,27 @@ def test_init_and_full_flow(tmp_path, capsys):
         [
             "--state-dir",
             state,
+            "attest",
+            "measure",
+            "--definition-digest",
+            "sha256:" + "ab" * 32,
+            "--instance",
+            "instance:run-01",
+            "--strength",
+            "launcher",
+            "--launcher",
+            "launcher:test",
+        ],
+    )
+    assert code == 0
+    attestation_path = tmp_path / "attestation.json"
+    attestation_path.write_text(json.dumps(document["attestation"]), encoding="utf-8")
+
+    code, document = run(
+        capsys,
+        [
+            "--state-dir",
+            state,
             "authority",
             "issue-credential",
             "--account",
@@ -142,6 +162,8 @@ def test_init_and_full_flow(tmp_path, capsys):
             "--grant",
             grant_id,
             "--agent-key",
+            "--attestation-file",
+            str(attestation_path),
         ],
     )
     assert code == 0
@@ -184,7 +206,7 @@ def test_init_and_full_flow(tmp_path, capsys):
 
     state_dir = Path(state)
     config = json.loads((state_dir / "config.json").read_text())
-    from signet import crypto
+    from agentid import crypto
 
     authority_public = crypto.keypair_from_private_text(
         (state_dir / "authority.key").read_text().strip()
@@ -201,7 +223,12 @@ def test_init_and_full_flow(tmp_path, capsys):
     )
     assert verified.action == "github.issue.read"
     assert config["registry_id"] == "registry:acme"
-    assert authority_public.startswith("ed25519:")
+    assert authority_public.split(":", 1)[0] in {
+        "ed25519",
+        "rsa",
+        "ml-dsa-65",
+        "ml-dsa-87",
+    }
 
 
 def test_demo(capsys):
@@ -250,7 +277,12 @@ def test_rotate(tmp_path, capsys):
     assert code == 0
     new_key = (tmp_path / "agent.key").read_text()
     assert new_key != old_key
-    assert document["new_public_key"].startswith("ed25519:")
+    assert document["new_public_key"].split(":", 1)[0] in {
+        "ed25519",
+        "rsa",
+        "ml-dsa-65",
+        "ml-dsa-87",
+    }
     assert not (tmp_path / "agent.credential.json").exists()
 
 
@@ -267,7 +299,7 @@ def test_status_without_credential(tmp_path, capsys):
 def test_socket_backend(tmp_path, capsys):
     state = str(tmp_path)
     run(capsys, ["--state-dir", state, "init"])
-    base = Path(tempfile.mkdtemp(prefix="signet-cli-", dir="/tmp"))
+    base = Path(tempfile.mkdtemp(prefix="agentid-cli-", dir="/tmp"))
     socket_path = base / "r.sock"
     state_object = state_mod.load_state(state)
     registry = state_mod.open_registry(state_object)
@@ -306,3 +338,23 @@ def test_socket_backend(tmp_path, capsys):
     finally:
         registry.close()
         shutil.rmtree(base, ignore_errors=True)
+
+
+def test_demo_ml_dsa_87(capsys):
+    code, document = run(capsys, ["demo", "--crypto-mode", "ml-dsa-87"])
+    assert code == 0
+    assert document["ok"] is True
+    assert document["crypto_mode"] == "ML-DSA-87"
+    assert all(document["checks"].values())
+
+
+def test_init_ml_dsa_87(tmp_path, capsys):
+    code, document = run(
+        capsys,
+        ["--state-dir", str(tmp_path), "init", "--crypto-mode", "ml-dsa-87"],
+    )
+    assert code == 0
+    assert document["crypto_mode"] == "ML-DSA-87"
+    for kid in document["keys"].values():
+        assert kid.startswith("ml-dsa-87:")
+    assert "ml-dsa-87-secret:" in (tmp_path / "registry.key").read_text()

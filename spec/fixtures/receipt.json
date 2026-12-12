@@ -7,7 +7,7 @@
           "action": "github.issue.read",
           "at": 1786000002,
           "claims": {},
-          "credential_hash": "sha256:d29261195feec659ad9082889a69a5f836d31bcca28b45ed33f17c166eec0e51",
+          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
           "decision": "allow",
           "ext": {},
           "gate": "gate:acme",
@@ -18,12 +18,12 @@
           "registry_id": "registry:acme",
           "registry_version": 1,
           "resource": "repo:acme/widgets",
-          "type": "signet.receipt.v1"
+          "type": "agentid.receipt.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
-          "value": "O3N4Wynm94DJFEbW2JyzhSxWCFG_sfvBhPN_FEUo2v1GTNqwbYUbiXnW6h1uBPEBIILSq-R2_0mjeDN9lH1MBQ"
+          "value": "8a1kMOhCYUBJrITBLbtrNw9mbMHK6xnDCTzI6yqa19KArYCQsSq_FU-DjIEsKbb197x2yqF5umf6lXYIRHK6Aw"
         }
       },
       "expected": {
@@ -43,7 +43,7 @@
           "action": "github.issue.read",
           "at": 1786000002,
           "claims": {},
-          "credential_hash": "sha256:d29261195feec659ad9082889a69a5f836d31bcca28b45ed33f17c166eec0e51",
+          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
           "decision": "deny",
           "ext": {},
           "gate": "gate:acme",
@@ -54,12 +54,12 @@
           "registry_id": "registry:acme",
           "registry_version": 1,
           "resource": "repo:acme/widgets",
-          "type": "signet.receipt.v1"
+          "type": "agentid.receipt.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
-          "value": "O3N4Wynm94DJFEbW2JyzhSxWCFG_sfvBhPN_FEUo2v1GTNqwbYUbiXnW6h1uBPEBIILSq-R2_0mjeDN9lH1MBQ"
+          "value": "8a1kMOhCYUBJrITBLbtrNw9mbMHK6xnDCTzI6yqa19KArYCQsSq_FU-DjIEsKbb197x2yqF5umf6lXYIRHK6Aw"
         }
       },
       "expected": {
@@ -79,7 +79,7 @@
           "action": "github.issue.read",
           "at": 1786000002,
           "claims": {},
-          "credential_hash": "sha256:d29261195feec659ad9082889a69a5f836d31bcca28b45ed33f17c166eec0e51",
+          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
           "decision": "allow",
           "ext": {},
           "gate": "gate:acme",
@@ -90,12 +90,12 @@
           "registry_id": "registry:acme",
           "registry_version": 1,
           "resource": "repo:acme/widgets",
-          "type": "signet.receipt.v1"
+          "type": "agentid.receipt.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
-          "value": "O3N4Wynm94DJFEbW2JyzhSxWCFG_sfvBhPN_FEUo2v1GTNqwbYUbiXnW6h1uBPEBIILSq-R2_0mjeDN9lH1MBQ"
+          "value": "8a1kMOhCYUBJrITBLbtrNw9mbMHK6xnDCTzI6yqa19KArYCQsSq_FU-DjIEsKbb197x2yqF5umf6lXYIRHK6Aw"
         }
       },
       "expected": {
@@ -115,7 +115,7 @@
           "action": "github.issue.read",
           "at": 1786000100,
           "claims": {},
-          "credential_hash": "sha256:d29261195feec659ad9082889a69a5f836d31bcca28b45ed33f17c166eec0e51",
+          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
           "decision": "allow",
           "ext": {},
           "gate": "gate:acme",
@@ -126,12 +126,12 @@
           "registry_id": "registry:acme",
           "registry_version": 1,
           "resource": "repo:acme/widgets",
-          "type": "signet.receipt.v1"
+          "type": "agentid.receipt.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
-          "value": "-PNRy1NVvNnlWTK7yKeffuvka7CFX_7feXYon24Mr4IhtJUENdFdCEPpGBf2tr7JJEHk_Sackhu5wIp97gDvAQ"
+          "value": "7mzQK8U380y3vAYPQy6R4U5KGFE0Zv_qk468SUud7agpPNFvu_b3wyTjw2itFsW8ohJ9i_zT5AhDE4aSa62HDA"
         }
       },
       "expected": {
@@ -151,7 +151,7 @@
           "action": "github.issue.read",
           "at": 1786000002,
           "claims": {},
-          "credential_hash": "sha256:d29261195feec659ad9082889a69a5f836d31bcca28b45ed33f17c166eec0e51",
+          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
           "decision": "allow",
           "ext": {},
           "gate": "gate:acme",
@@ -162,12 +162,12 @@
           "registry_id": "registry:acme",
           "registry_version": 1,
           "resource": "repo:acme/widgets",
-          "type": "signet.receipt.v1"
+          "type": "agentid.receipt.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
-          "value": "O3N4Wynm94DJFEbW2JyzhSxWCFG_sfvBhPN_FEUo2v1GTNqwbYUbiXnW6h1uBPEBIILSq-R2_0mjeDN9lH1MBQ"
+          "value": "8a1kMOhCYUBJrITBLbtrNw9mbMHK6xnDCTzI6yqa19KArYCQsSq_FU-DjIEsKbb197x2yqF5umf6lXYIRHK6Aw"
         }
       },
       "expected": {
@@ -182,5 +182,5 @@
       ]
     }
   ],
-  "suite": "signet/v0.1"
+  "suite": "agentid/v0.1"
 }

@@ -7,11 +7,10 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from signet_attest import verify_evidence
-from signet_cli import state as state_mod
-from signet_cli.cli import EXIT_DENIED, main
-
-from signet import crypto, verify
+from agentid import crypto, verify
+from agentid.attest import verify_evidence
+from agentid.cli import state as state_mod
+from agentid.cli.cli import EXIT_DENIED, main
 
 T0 = 1_786_000_000
 
@@ -86,6 +85,8 @@ def setup_flow(tmp_path: Path):
             budget={"tokens": 1000},
             delegation_depth=2,
         )
+        attest = state_mod.open_attestation(state, strength="launcher", launcher="launcher:test")
+        attestation = attest.measure("sha256:" + "ab" * 32, "instance:run-01", now=now)
         credential = authority.issue_credential(
             account_id="account:deploy-bot",
             definition_id="definition:deploy-bot@1",
@@ -93,6 +94,7 @@ def setup_flow(tmp_path: Path):
             grant_id=grant["payload"]["id"],
             key=agent.public_key,
             now=now,
+            attestation_evidence=attestation,
         )
         agent.load_credential(credential, authority.trust_store, now=now)
         request = {
@@ -109,9 +111,11 @@ def setup_flow(tmp_path: Path):
         credential_path = tmp_path / "credential.json"
         proof_path = tmp_path / "proof.json"
         grant_path = tmp_path / "grant.json"
+        attestation_path = tmp_path / "attestation.json"
         credential_path.write_text(json.dumps(credential), encoding="utf-8")
         proof_path.write_text(json.dumps(proof), encoding="utf-8")
         grant_path.write_text(json.dumps(grant), encoding="utf-8")
+        attestation_path.write_text(json.dumps(attestation), encoding="utf-8")
         return state, request, now
     finally:
         registry.close()
@@ -148,6 +152,8 @@ def test_gate_check_verify_and_evidence(tmp_path, capsys):
             str(proof_path),
             "--grant-file",
             str(grant_path),
+            "--attestation-file",
+            str(tmp_path / "attestation.json"),
             "--action",
             request["action"],
             "--resource",
@@ -227,6 +233,8 @@ def test_verify_receipt_with_pinned_key_without_state(tmp_path, capsys):
             str(tmp_path / "proof.json"),
             "--grant-file",
             str(tmp_path / "grant.json"),
+            "--attestation-file",
+            str(tmp_path / "attestation.json"),
             "--action",
             request["action"],
             "--resource",
@@ -284,6 +292,8 @@ def test_gate_deny_and_tampered_receipt(tmp_path, capsys):
             str(tmp_path / "proof.json"),
             "--grant-file",
             str(tmp_path / "grant.json"),
+            "--attestation-file",
+            str(tmp_path / "attestation.json"),
             "--action",
             request["action"],
             "--resource",
@@ -373,7 +383,7 @@ def test_attest_measure(tmp_path, capsys):
     evidence = document["attestation"]
     payload = verify_evidence(
         evidence,
-        crypto.TrustStore.from_public_keys(state.attest_key.public_text),
+        crypto.TrustStore.from_public_key(state.attest_key),
         minimum="launcher",
         now=T0 + 1,
     )
@@ -404,7 +414,7 @@ def test_connect_check_http(tmp_path, capsys):
     statement = document["statement"]
     payload = verify.object_state(
         statement,
-        crypto.TrustStore.from_public_keys(state.connect_key.public_text),
+        crypto.TrustStore.from_public_key(state.connect_key),
         now=T0 + 1,
     )
     assert payload.state == "active"

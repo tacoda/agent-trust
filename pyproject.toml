@@ -1,42 +1,45 @@
 [project]
-name = "signet-workspace"
-version = "0.0.0"
-description = "Signet: an open profile and Python reference implementation for delegated agent authority."
+name = "agentidlib"
+version = "0.1.0"
+description = "AgentId: portable identity, delegation, and dynamic trust for autonomous agents."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Tacoda" }]
+keywords = ["agent-identity", "delegation", "dynamic-trust", "ml-dsa", "aaif"]
 dependencies = [
-  "signet-core",
-  "signet-registry",
-  "signet-authority",
-  "signet-agent",
-  "signet-gate",
-  "signet-evidence",
-  "signet-attest",
-  "signet-connect",
-  "signet-cli",
-  "signet-conformance",
+  "cryptography>=51",
+  "pydantic>=2.9",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+agentid = "agentid.cli.cli:main"
+agentid-conformance = "agentid.conformance.cli:main"
 
-[tool.uv.workspace]
-members = ["packages/*"]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.uv.sources]
-signet-core = { workspace = true }
-signet-registry = { workspace = true }
-signet-authority = { workspace = true }
-signet-agent = { workspace = true }
-signet-gate = { workspace = true }
-signet-evidence = { workspace = true }
-signet-attest = { workspace = true }
-signet-connect = { workspace = true }
-signet-cli = { workspace = true }
-signet-conformance = { workspace = true }
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentid"]
+include = [
+  "src/agentid/conformance/fixtures/*.json",
+  "src/agentid/conformance/fixtures/README.md",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/agentid",
+  "spec",
+  "docs",
+  "decisions",
+  "scripts",
+  "README.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "LICENSE",
+]
 
 [dependency-groups]
 dev = [
@@ -54,18 +57,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = [
-  "signet",
-  "signet_registry",
-  "signet_authority",
-  "signet_agent",
-  "signet_gate",
-  "signet_evidence",
-  "signet_attest",
-  "signet_connect",
-  "signet_cli",
-  "signet_conformance",
-]
+source = ["agentid"]
 
 [tool.ruff]
 line-length = 100
@@ -75,4 +67,4 @@ target-version = "py311"
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["signet", "signet_conformance"]
+known-first-party = ["agentid"]

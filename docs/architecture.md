@@ -1,57 +1,97 @@
 # Architecture
 
-Signet is a suite of small products with one wire contract. Each product answers
-one question, holds one key, and can be replaced by another implementation of the
-same contract. Products do not import each other. They compose over signed JSON.
-
-This document is the orientation map. The normative contract is in `spec/`.
+AgentId is a standard for portable identity, delegation, and dynamic trust. This
+document is the orientation map for the standard and the reference
+implementation. The normative contract is in [`spec/`](../spec/README.md).
 
 ## The problem
 
-The problem is delegated authority for untrusted, recursive, ephemeral actors,
-with evidence a third party can verify.
+An autonomous agent is an untrusted, recursive, ephemeral actor. It crosses
+organization, runtime, model, and tool boundaries. At each boundary, the
+receiving side must decide whether one action is authorized *now*, and it must
+be able to prove that decision later.
 
-Identity is the prerequisite. Authorization is the decision. The registry is the
-source of truth. The gate is the enforcement. The evidence is the receipt.
+Four questions must be answered together:
 
-Two axes matter:
+1. **Actor identity.** Which principal is accountable, which account owns the
+   agent, which definition and instance are running?
+2. **Authority.** What was delegated, by whom, with what scope, budget, expiry,
+   depth, and targets?
+3. **Current state.** Is the account, definition, instance, grant, and target
+   object still active at this moment?
+4. **Evidence.** What did the verifier decide, with which registry version and
+   root, and can a third party verify it?
 
-- **Actor vs object.** Who is acting, and what is the target's current state.
-- **Credential vs registry.** Immutable signed claims, and mutable directory
-  facts.
+AgentId separates the answers into signed objects with different lifetimes and
+different signers.
 
-A certificate authority covers the actor's key. It cannot cover mutable
-ownership, scope drift, or object state. That is the category error the profile
-is designed to avoid.
+## Conceptual layers
 
-## Seven concerns
+```text
++----------------------+     +----------------------+
+|  Principal / account |     |  Definition /        |
+|  (durable ownership) |     |  instance (runtime)  |
++----------+-----------+     +----------+-----------+
+           |                            |
+           v                            v
++----------------------+     +----------------------+
+|  Authority           |     |  Attestation         |
+|  credential, grant   |     |  what is running     |
++----------+-----------+     +----------+-----------+
+           |                            |
+           +-------------+--------------+
+                         |
+                         v
+              +----------------------+
+              |  Registry snapshot   |
+              |  current trust facts |
+              +----------+-----------+
+                         |
+                         v
++----------------------+     +----------------------+
+|  Agent instance      |---->|  Gate                |
+|  proof of possession |     |  allow / deny        |
++----------------------+     +----------+-----------+
+                                      |
+                                      v
+                           +----------------------+
+                           |  Receipt / evidence  |
+                           +----------------------+
+```
 
-| # | Concern | Owner |
-|---|---|---|
-| 1 | Actor identity | Authority and launcher |
-| 2 | Accountability | Directory and authority |
-| 3 | Authorization | Policy decision point and gate |
-| 4 | Provenance | Gate and evidence log |
-| 5 | Current state | Authority, directory, gate, object-state broker |
-| 6 | Delegation | Authority and gate |
-| 7 | Verifier position | Deployment and trust anchors |
+The credential is immutable and time-bounded. The registry is mutable and
+versioned. The gate joins them at the action boundary and fails closed.
+
+## Two source contracts
+
+| Source | Signs | Lifetime | Verifier position |
+|---|---|---|---|
+| Authority | Credentials, grants | Short, fixed window | Pinned issuer key |
+| Registry | Snapshots, entity records | Versioned, `max_age`, `max_ttl` | Pinned registry key |
+| Attestation | Launch or platform evidence | Short, definition-bound | Pinned attestation root |
+| Connector | Object-state statements | Very short | Pinned connector key |
+| Gate | Receipts | Fixed window | Pinned gate key |
+
+A certificate authority cannot be the mutable directory. Its signed fields are
+immutable by design. Revoke-and-reissue is correct CA behavior; it is not a
+directory. The registry must not issue credentials.
 
 ## Five identity layers
 
 | Layer | Answers | Lifetime | Issued by |
 |---|---|---|---|
 | Principal | Who is accountable? | Long | Organization IdP |
-| Account | Which agent is this? | Long | Control plane or registry |
-| Definition | What is running? | Versioned | Author or publisher |
+| Account | Which durable agent is this? | Long | Control plane or registry |
+| Definition | Which model, prompt, tools, harness? | Versioned | Author or publisher |
 | Instance | Which process, right now? | Minutes | Launcher or authority |
 | Grant | What may it do? | Short | Authority |
 
 The first four are identity. The fifth is authority. Keep them separate even
 when they travel together.
 
-## Products
+## Component responsibilities
 
-| Product | Question | Must not |
+| Component | Question | Must not |
 |---|---|---|
 | **Core** | What primitives does every implementation need? | Perform I/O or make trust decisions |
 | **Registry** | Who owns what, and what is true now? | Issue credentials or decide actions |
@@ -64,31 +104,22 @@ when they travel together.
 | **CLI** | Can an operator inspect and change state? | Hide a decision in a convenience command |
 | **Spec + conformance** | What are the bytes and verdicts? | Run in production |
 
-## Product map
+## One distribution, separate modules
 
-```text
-                    +----------------------+
-                    |     Signet Spec      |
-                    |  schemas, fixtures   |
-                    +----------+-----------+
-                               |
-                    +----------v-----------+
-                    |     Signet Core      |
-                    |  SCJ, crypto, scope  |
-                    |  models, verification|
-                    +----------+-----------+
-                               |
-       +---------+---------+---+-----+----------+
-       |         |         |         |          |
-  +----v---+ +---v----+ +--v-----+ +-v------+ +-v--------+
-  |Registry| |Authority| | Agent  | |  Gate  | | Evidence |
-  +--------+ +----+----+ +--------+ +---+----+ +----------+
-                  |                    |
-            +-----v-----+        +-----v-----+
-            | external  |        | policy /  |
-            | CA or KMS |        | object    |
-            +-----------+        +-----------+
-```
+The reference implementation is one Python distribution, `agentidlib`, with
+internal modules under `src/agentid/`. This is a packaging choice, not a trust
+claim.
+
+- A runtime boundary is a process, a key, and a contract. It is not a separate
+  distribution.
+- The modules keep dependency direction: `core` is pure; the runtime modules
+  depend on `core`; the CLI composes them.
+- The contract test enforces that runtime components do not import each other.
+- Splitting a module into a separate distribution later is a packaging change,
+  not a protocol change.
+
+A fragmented product suite would make the standard look like a vendor bundle.
+AgentId is a standard first; the reference implementation is a test aid.
 
 ## Key separation
 
@@ -98,70 +129,121 @@ when they travel together.
 | Authority key | Authority signer | Credentials, grants | Snapshots, receipts |
 | Instance key | Agent sidecar | Proofs | Credentials, grants, snapshots |
 | Gate key | Gate | Receipts | Credentials, snapshots |
-| Attest key | Attest adapter | Evidence | Credentials, receipts |
-| Connect key | Connect connector | Object-state statements | Credentials, receipts |
+| Attestation key | Attestation adapter or root | Evidence | Credentials, receipts |
+| Connector key | Connector | Object-state statements | Credentials, receipts |
 
-One process may host several products in development. Production mode rejects a
+One process may host several modules in development. Production mode rejects a
 shared key and a shared write scope.
 
 ## Trust positions
 
 - The registry holds mutable facts. It is trusted by the gate, authority, and
-  CLI.
-- The authority holds the issuer key. It is trusted by the agent and gate.
-- The agent holds the instance key. It is trusted by the gate for proofs.
-- The gate holds trust anchors and the receipt key. It is trusted by policy
-  enforcement points.
-- Evidence holds the receipt chain. It is trusted by auditors.
-- Attest measures the launch. It is trusted by the authority for a stated
-  strength.
-- Connect holds target credentials. It is trusted by the gate for object state.
+  CLI for the facts it signs.
+- The authority holds the issuer key. It is trusted by the agent and gate for
+  the credentials and grants it signs.
+- The agent holds the instance key. It is trusted by the gate only for proofs.
+- The gate holds trust anchors, the receipt key, and replay state. It is trusted
+  by the policy enforcement point.
+- Evidence holds receipts, not keys. It verifies the gate signature on append.
+- The verifier runs outside the agent's write scope. That is a deployment
+  property, not a file format.
 
-## The end-to-end property
+## Verification order
 
-The suite is complete for one action when all of these are true:
+The gate runs a fixed order and fails closed:
 
-1. A principal exists in the registry.
-2. An account is bound to that principal.
-3. A definition revision is published and has a digest.
-4. A grant covers the action and is active.
-5. An instance key is held by the agent sidecar and attested.
-6. A credential binds the key, definition, instance, and grant.
-7. A proof binds the action, resource, and input.
-8. The gate verifies all of it against a fresh signed snapshot.
-9. The target object state is clean, or the action does not require it.
-10. A signed receipt records the decision and the evidence used.
-11. A third party can verify the receipt without trusting the operator.
+1. credential signature and time window;
+2. credential issuer binding;
+3. proof of possession and binding to the action, resource, input hash, and
+   credential;
+4. proof nonce replay, using persistent state;
+5. snapshot signature, freshness, version, rollback, and equivocation;
+6. snapshot integrity and inclusion proof;
+7. principal, account, definition, instance, and grant bindings;
+8. attestation strength and evidence;
+9. delegation chain and attenuation;
+10. effective scope;
+11. object state, when required;
+12. policy;
+13. receipt and evidence append.
 
-If any item is missing, the flow is not end-to-end.
+The order matters. A later check must not rescue an earlier failure. A missing
+dependency, receipt sink, or connector is a denial.
 
-## Adoption paths
+## Cross-domain flow
 
-| Adopt | You get | You still need |
-|---|---|---|
-| Registry only | A signed, versioned directory | Credentials and enforcement |
-| Gate only | A fail-closed verifier | An issuer and a directory |
-| Authority + Agent | Short-lived identity and proofs | A gate and a directory |
-| Registry + Authority + Gate | The identity and authorization loop | Evidence and connectors for production |
-| Full suite | End-to-end identity, authority, enforcement, evidence | Policy engine and launcher |
+```text
+Domain A                                      Domain B
+--------                                      --------
+authority A signs credential A
+authority A signs grant A -> B
+agent A signs proof A
+        |
+        |  A2A / MCP / gateway message
+        v
+                                      gate B pins A's issuer and registry keys
+                                      gate B verifies credential, proof, grant
+                                      gate B resolves B's account and policy
+                                      gate B verifies object state
+                                      gate B emits receipt
+        <-------------------------------------+
+```
 
-## What is deliberately not a product
+The receiving domain does not need a global enrollment authority. It needs a
+local pin for each foreign anchor and a policy for the foreign domain. The
+receipt records the registry version and root that the decision used.
 
-- A general policy engine. Adopt OPA, Cedar, or the host's governance layer.
-- A certificate authority. Use FIPSign, step-ca, SPIRE, or a KMS.
-- A general launcher. Use Open Refinery, Bastion, Kubernetes, or the host.
-- A global authority registry. Authority data is organization-specific.
-- A model-alignment or prompt-injection detector. Identity binds the definition,
-  not the output.
-- A human identity provider. The principal comes from the organization's IdP.
+## Reference implementation
 
-## Where this repository is now
+| Module | Role |
+|---|---|
+| `agentid.core` | SCJ, ML-DSA crypto, models, scope, Merkle, verification |
+| `agentid.registry` | SQLite directory, events, signed snapshots, Unix socket |
+| `agentid.authority` | Credential and grant issuance |
+| `agentid.agent` | Instance key custody, credential cache, proofs |
+| `agentid.gate` | Ordered verification, decisions, receipts, persistent state |
+| `agentid.evidence` | Append-only receipts, hash chain, export |
+| `agentid.attest` | Definition measurement and signed evidence |
+| `agentid.connect` | Signed object-state statements |
+| `agentid.cli` | Operator CLI and local demo |
+| `agentid.conformance` | Fixture runner and CLI |
 
-Phase 3 is complete. The profile, core, conformance suite, registry, authority,
-agent sidecar, gate, evidence log, attestation adapters, object-state
-connectors, CLI, and the Unix-socket registry adapter are present. Open Refinery
-integration is next.
+The demo composes all modules in one process for local testing. That is not a
+production topology. Production separates the authority, registry, gate, agent,
+and evidence store by process and key custody.
 
-See `README.md` for the local loop, `docs/phase-1.md`, `docs/phase-2.md`, and
-`docs/phase-3.md` for the phase reports, and
-`agent-registries/docs/13-suite-roadmap.md` for the full roadmap.
+## Non-goals
+
+- A global agent registry or discovery service.
+- A certificate authority or public key infrastructure.
+- A transport protocol or gateway.
+- A model API or prompt format.
+- A sandbox or runtime isolation mechanism.
+- A general policy engine.
+- A content safety or prompt-injection classifier.
+- A human identity provider.
+- A hosted product.
+
+## Security boundaries
+
+- **Signature boundary.** ML-DSA-65/87 for new objects; Ed25519 verification-only
+  for legacy. No algorithm downgrade.
+- **Freshness boundary.** A snapshot older than `max_age`, a version below the
+  caller's minimum, a rollback, or an equivocation is a denial.
+- **Replay boundary.** Proof nonces and last-seen snapshot state persist across
+  restarts.
+- **Authority boundary.** The gate requires a signed grant and an issuer binding;
+  a registry record alone is not sufficient.
+- **Attestation boundary.** Evidence must bind the definition digest, instance,
+  and strength. A missing or mismatched evidence is a denial.
+- **Target boundary.** Object state is a signed, short-lived statement. An
+  outage is a denial.
+- **Evidence boundary.** Receipts are signed and chained. Trust anchors stay with
+  the auditor.
+- **Key custody boundary.** Production keys live outside the agent's write
+  scope. The agent key is never exported.
+- **Transport boundary.** Network transport requires TLS with peer
+  authentication. The local Unix socket is `0600`.
+
+See [`security-audit.md`](security-audit.md) for the threat model and residual
+risks.

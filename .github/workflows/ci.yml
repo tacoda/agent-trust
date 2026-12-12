@@ -8,13 +8,16 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install
-        run: uv sync --all-packages
+        run: uv sync
       - name: Format
         run: uv run ruff format --check .
       - name: Lint
@@ -22,8 +25,10 @@ jobs:
       - name: Test
         run: uv run pytest
       - name: Conformance
-        run: uv run signet-conformance run
-      - name: Local loop demo
-        run: uv run signet demo
+        run: uv run agentid-conformance run
+      - name: Local loop demo (ML-DSA-65)
+        run: uv run agentid demo
+      - name: Local loop demo (ML-DSA-87)
+        run: uv run agentid demo --crypto-mode ml-dsa-87
       - name: Build
-        run: uv build --all-packages
+        run: uv build

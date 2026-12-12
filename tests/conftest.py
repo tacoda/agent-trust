@@ -3,12 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pytest
-from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
-from signet_evidence import EvidenceStore
-from signet_gate import Gate, GateConfig
-from signet_registry import Registry, Store
 
-from signet import crypto, models
+from agentid import crypto, models
+from agentid.authority import Authority, AuthorityConfig, LocalEd25519Signer
+from agentid.evidence import EvidenceStore
+from agentid.gate import Gate, GateConfig
+from agentid.registry import Registry, Store
 
 T0 = 1_786_000_000
 
@@ -27,13 +27,13 @@ class Keys:
 @pytest.fixture(scope="session")
 def keys() -> Keys:
     return Keys(
-        issuer=crypto.keypair_from_seed(bytes(range(32))),
-        registry=crypto.keypair_from_seed(bytes(range(32, 64))),
-        instance=crypto.keypair_from_seed(bytes(range(1, 33))),
-        gate=crypto.keypair_from_seed(bytes(range(64, 96))),
-        connect=crypto.keypair_from_seed(bytes(range(160, 192))),
-        attest=crypto.keypair_from_seed(bytes(range(192, 224))),
-        attacker=crypto.keypair_from_seed(bytes(range(96, 128))),
+        issuer=crypto.keypair_from_seed(bytes(range(32)), "Ed25519"),
+        registry=crypto.keypair_from_seed(bytes(range(32, 64)), "Ed25519"),
+        instance=crypto.keypair_from_seed(bytes(range(1, 33)), "Ed25519"),
+        gate=crypto.keypair_from_seed(bytes(range(64, 96)), "Ed25519"),
+        connect=crypto.keypair_from_seed(bytes(range(160, 192)), "Ed25519"),
+        attest=crypto.keypair_from_seed(bytes(range(192, 224)), "Ed25519"),
+        attacker=crypto.keypair_from_seed(bytes(range(96, 128)), "Ed25519"),
     )
 
 
@@ -231,7 +231,12 @@ def gate(keys: Keys, registry: Registry, evidence_store: EvidenceStore) -> Gate:
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", max_proof_ttl=60),
+        config=GateConfig(
+            gate_id="gate:acme",
+            max_proof_ttl=60,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
         evidence=evidence_store,
     )

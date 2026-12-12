@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from signet import canonical, scope
-from signet.errors import ScopeError
+from agentid import canonical, scope
+from agentid.core.errors import ScopeError
 
 
 def cap(action: str, resource: str) -> scope.Capability:

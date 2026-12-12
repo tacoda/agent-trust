@@ -1,6 +1,6 @@
 {
-  "$id": "urn:signet:schema:v0.1:scope",
-  "$ref": "urn:signet:schema:v0.1:common#/$defs/scope",
+  "$id": "urn:agentid:schema:v0.1:scope",
+  "$ref": "urn:agentid:schema:v0.1:common#/$defs/scope",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Scope"
 }

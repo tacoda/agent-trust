@@ -1,14 +1,14 @@
 {
-  "$id": "urn:signet:schema:v0.1:grant",
+  "$id": "urn:agentid:schema:v0.1:grant",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "account": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
     },
     "budget": {
       "additionalProperties": {
-        "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+        "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
       },
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9_-]*$"
@@ -17,30 +17,30 @@
     },
     "delegable_to": {
       "items": {
-        "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+        "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
       },
       "type": "array",
       "uniqueItems": true
     },
     "delegation_depth": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
     },
     "exp": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "ext": {
       "type": "object"
     },
     "iat": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "id": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
     },
     "min_registry_version": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         },
         {
           "type": "null"
@@ -48,12 +48,12 @@
       ]
     },
     "nonce": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/nonce"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/nonce"
     },
     "parent": {
       "anyOf": [
         {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         {
           "type": "null"
@@ -61,10 +61,10 @@
       ]
     },
     "scope": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/scope"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/scope"
     },
     "type": {
-      "const": "signet.grant.v1"
+      "const": "agentid.grant.v1"
     }
   },
   "required": [

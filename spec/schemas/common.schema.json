@@ -92,8 +92,20 @@
       "type": "integer"
     },
     "keyId": {
-      "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
-      "type": "string"
+      "oneOf": [
+        {
+          "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^ml-dsa-65:[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^ml-dsa-87:[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        }
+      ]
     },
     "merkleStep": {
       "additionalProperties": false,
@@ -129,8 +141,20 @@
       ]
     },
     "publicKey": {
-      "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
-      "type": "string"
+      "oneOf": [
+        {
+          "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^ml-dsa-65:[A-Za-z0-9_-]{2603}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^ml-dsa-87:[A-Za-z0-9_-]{3456}$",
+          "type": "string"
+        }
+      ]
     },
     "resource": {
       "maxLength": 2048,
@@ -173,6 +197,6 @@
       "type": "integer"
     }
   },
-  "$id": "urn:signet:schema:v0.1:common",
+  "$id": "urn:agentid:schema:v0.1:common",
   "$schema": "https://json-schema.org/draft/2020-12/schema"
 }

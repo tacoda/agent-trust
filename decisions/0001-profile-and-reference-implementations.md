@@ -1,4 +1,4 @@
-# 0001 — Open profile plus reference implementations
+# 0001 — Open standard plus reference implementation
 
 **Status:** Accepted
 **Date:** 2026-12-11
@@ -8,8 +8,7 @@
 
 A library alone gives fast adoption but no interoperability guarantee. A
 contract that lives only in one implementation is not a contract. A formal
-standard alone gives neutrality but no executable proof; the Keystone thread
-published a registry source contract and the evidence stayed unbuilt.
+standard alone gives neutrality but no executable proof.
 
 ## Decision
 
@@ -18,10 +17,10 @@ Build three layers, in this order:
 1. a small normative profile: canonical JSON, envelope, schemas, scope grammar,
    snapshot freshness, proof and receipt rules, verification order, deny codes;
 2. an open conformance suite: fixed vectors, fixtures, and expected verdicts;
-3. reference implementations as products.
+3. a reference implementation and demonstration.
 
-The profile is not called a formal standard. It is an open specification, a
-profile, or a reference architecture until an SDO adopts it.
+The profile is proposed to the AAIF Identity & Trust working group. Until an SDO
+adopts it, AgentId is an open specification and profile, not a formal standard.
 
 ## Consequences
 

@@ -21,7 +21,7 @@ two.
 
 ```json
 {
-  "type": "signet.registry.snapshot.v1",
+  "type": "agentid.registry.snapshot.v1",
   "registry_id": "registry:acme",
   "version": 42,
   "prev_version": 41,
@@ -80,7 +80,7 @@ Leaves are ordered by entity id. The hash functions are domain-separated:
 ```text
 leaf = SHA-256(0x00 || id_utf8 || 0x00 || entity_digest_bytes)
 node = SHA-256(0x01 || left_bytes || right_bytes)
-empty_root = SHA-256(b"signet.merkle.v1.empty")
+empty_root = SHA-256(b"agentid.merkle.v1.empty")
 ```
 
 - A leaf input is the entity id and the 32 raw digest bytes, not the hex text.

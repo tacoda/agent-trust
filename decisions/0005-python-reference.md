@@ -15,7 +15,7 @@ the conformance runner.
 
 - Write the normative profile and fixtures first.
 - Write the reference implementation in Python 3.11+ as the import package
-  `signet`.
+  `agentid`, in one distribution `agentidlib`.
 - Keep every module free of FastAPI, SQLModel, and Open Refinery imports.
 - Provide a thin Go client after the Python implementation is stable.
 
@@ -30,5 +30,5 @@ the conformance runner.
 ## Constants
 
 - Python `>=3.11`.
-- Core runtime dependencies: `cryptography` and `pydantic`.
+- Runtime dependencies: `cryptography` and `pydantic`.
 - SQLite first; Postgres is an adapter, not a rewrite.

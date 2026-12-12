@@ -6,7 +6,8 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from signet_connect import (
+
+from agentid.connect import (
     ConnectorUnavailable,
     ConnectService,
     GitHubConnector,
@@ -14,9 +15,8 @@ from signet_connect import (
     StaticConnector,
     UnknownObject,
 )
-
-from signet.deny import DenyReason
-from signet.errors import VerificationError
+from agentid.core.deny import DenyReason
+from agentid.core.errors import VerificationError
 
 T0 = 1_786_000_000
 

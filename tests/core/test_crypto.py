@@ -4,8 +4,8 @@ import copy
 
 import pytest
 
-from signet import canonical, crypto
-from signet.errors import (
+from agentid import canonical, crypto
+from agentid.core.errors import (
     AlgorithmError,
     EnvelopeError,
     InvalidSignatureError,
@@ -14,8 +14,8 @@ from signet.errors import (
     UntrustedKeyError,
 )
 
-PAYLOAD = {"type": "signet.test.payload.v1", "value": 42}
-PAYLOAD_TYPE = "signet.test.payload.v1"
+PAYLOAD = {"type": "agentid.test.payload.v1", "value": 42}
+PAYLOAD_TYPE = "agentid.test.payload.v1"
 
 
 def test_key_encodings_roundtrip(keys):
@@ -46,13 +46,13 @@ def test_sign_and_verify(keys, issuer_store):
 
 def test_signed_bytes_include_domain_and_type():
     message = crypto.signed_bytes(PAYLOAD, PAYLOAD_TYPE)
-    assert message.startswith(b"signet.v1." + PAYLOAD_TYPE.encode() + b"\x00")
+    assert message.startswith(b"agentid.v1." + PAYLOAD_TYPE.encode() + b"\x00")
     assert message.endswith(canonical.encode(PAYLOAD))
 
 
 def test_sign_requires_matching_type(keys):
     with pytest.raises(PayloadTypeError):
-        crypto.sign({"type": "signet.other.v1"}, PAYLOAD_TYPE, keys.issuer)
+        crypto.sign({"type": "agentid.other.v1"}, PAYLOAD_TYPE, keys.issuer)
     with pytest.raises(PayloadTypeError):
         crypto.sign({"value": 1}, PAYLOAD_TYPE, keys.issuer)
 
@@ -60,7 +60,7 @@ def test_sign_requires_matching_type(keys):
 def test_verify_requires_matching_type(keys, issuer_store):
     envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
     with pytest.raises(PayloadTypeError):
-        crypto.verify(envelope, "signet.other.v1", issuer_store)
+        crypto.verify(envelope, "agentid.other.v1", issuer_store)
 
 
 def test_verify_rejects_untrusted_key(keys, issuer_store):
@@ -131,3 +131,102 @@ def test_deterministic_signature(keys):
     first = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
     second = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
     assert first == second
+
+
+def _sizes(pair: crypto.KeyPair) -> tuple[int, int]:
+    public = crypto.b64u_decode(pair.public_text.split(":", 1)[1])
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    signature = crypto.b64u_decode(envelope["sig"]["value"])
+    return len(public), len(signature)
+
+
+def test_default_keypair_is_ml_dsa_65():
+    pair = crypto.generate_keypair()
+    assert pair.alg == "ML-DSA-65"
+    assert pair.public_text.startswith("ml-dsa-65:")
+    assert pair.private_text.startswith("ml-dsa-65-secret:")
+
+
+def test_keypair_from_seed_defaults_to_ml_dsa_65():
+    pair = crypto.keypair_from_seed(bytes(range(32)))
+    assert pair.alg == "ML-DSA-65"
+
+
+def test_ml_dsa_65_roundtrip():
+    pair = crypto.generate_keypair("ML-DSA-65")
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    assert envelope["sig"]["alg"] == "ML-DSA-65"
+    assert envelope["sig"]["kid"] == pair.kid
+    public_len, signature_len = _sizes(pair)
+    assert public_len == 1952
+    assert signature_len == 3309
+    store = crypto.TrustStore.from_public_key(pair)
+    assert store.required_algs == frozenset({"ML-DSA-65"})
+    assert crypto.verify(envelope, PAYLOAD_TYPE, store) == PAYLOAD
+
+
+def test_ml_dsa_87_roundtrip():
+    pair = crypto.generate_keypair("ML-DSA-87")
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    public_len, signature_len = _sizes(pair)
+    assert public_len == 2592
+    assert signature_len == 4627
+    store = crypto.TrustStore.from_public_key(pair)
+    assert crypto.verify(envelope, PAYLOAD_TYPE, store) == PAYLOAD
+
+
+def test_ml_dsa_from_seed_is_deterministic():
+    seed = bytes(range(32))
+    first = crypto.keypair_from_seed(seed, "ML-DSA-65")
+    second = crypto.keypair_from_seed(seed, "ML-DSA-65")
+    assert first.public_text == second.public_text
+    assert first.kid == second.kid
+
+
+def test_ed25519_is_legacy_not_pq():
+    assert "Ed25519" not in crypto.PQ_ALGS
+    assert "Ed25519" in crypto.LEGACY_VERIFICATION_ALGS
+
+
+def test_pq_policy_rejects_ed25519(keys):
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
+    store = crypto.TrustStore.from_public_key(keys.issuer)
+    with pytest.raises(AlgorithmError):
+        crypto.verify(
+            envelope,
+            PAYLOAD_TYPE,
+            store,
+            required_algs={"ML-DSA-65", "ML-DSA-87"},
+        )
+
+
+def test_pq_policy_rejects_wrong_pq_alg(keys):
+    pair = crypto.generate_keypair("ML-DSA-65")
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    store = crypto.TrustStore.from_public_key(pair)
+    with pytest.raises(AlgorithmError):
+        crypto.verify(envelope, PAYLOAD_TYPE, store, required_algs={"ML-DSA-87"})
+
+
+def test_algorithm_confusion_is_rejected():
+    pair = crypto.generate_keypair("ML-DSA-65")
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    envelope["sig"]["alg"] = "ML-DSA-87"
+    store = crypto.TrustStore.from_public_key(pair)
+    with pytest.raises((AlgorithmError, UntrustedKeyError)):
+        crypto.verify(envelope, PAYLOAD_TYPE, store)
+
+
+def test_ml_dsa_tamper_is_rejected():
+    pair = crypto.generate_keypair("ML-DSA-65")
+    envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, pair)
+    envelope = copy.deepcopy(envelope)
+    envelope["payload"]["value"] = 43
+    store = crypto.TrustStore.from_public_key(pair)
+    with pytest.raises(InvalidSignatureError):
+        crypto.verify(envelope, PAYLOAD_TYPE, store)
+
+
+def test_unsupported_pq_algorithm_is_rejected():
+    with pytest.raises(AlgorithmError):
+        crypto.generate_keypair("ML-DSA-44")

@@ -16,15 +16,13 @@ import json
 import shutil
 from pathlib import Path
 
-from signet import crypto, merkle, models
-from signet.deny import DenyReason
+from agentid import crypto, merkle, models
+from agentid.core.deny import DenyReason
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "spec" / "fixtures"
-PACKAGE_FIXTURES = (
-    ROOT / "packages" / "signet-conformance" / "src" / "signet_conformance" / "fixtures"
-)
-SUITE = "signet/v0.1"
+PACKAGE_FIXTURES = ROOT / "src" / "agentid" / "conformance" / "fixtures"
+SUITE = "agentid/v0.1"
 
 T0 = 1_786_000_000
 CREDENTIAL_TTL = 900
@@ -43,7 +41,7 @@ SEEDS = {
     "attacker": bytes(range(96, 128)),
     "other_instance": bytes(range(128, 160)),
 }
-KEYS = {name: crypto.keypair_from_seed(seed) for name, seed in SEEDS.items()}
+KEYS = {name: crypto.keypair_from_seed(seed, "Ed25519") for name, seed in SEEDS.items()}
 
 
 def sign(payload: dict, payload_type: str, key_name: str) -> dict:
@@ -392,10 +390,10 @@ def merkle_cases() -> list[dict]:
 
 
 def envelope_cases() -> list[dict]:
-    payload = {"type": "signet.test.payload.v1", "value": 42}
-    envelope = sign(payload, "signet.test.payload.v1", "issuer")
+    payload = {"type": "agentid.test.payload.v1", "value": 42}
+    envelope = sign(payload, "agentid.test.payload.v1", "issuer")
 
-    untrusted = sign(payload, "signet.test.payload.v1", "attacker")
+    untrusted = sign(payload, "agentid.test.payload.v1", "attacker")
 
     from copy import deepcopy
 
@@ -416,7 +414,7 @@ def envelope_cases() -> list[dict]:
             "envelope/valid",
             "envelope.verify",
             envelope=envelope,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"ok": True},
         ),
@@ -424,7 +422,7 @@ def envelope_cases() -> list[dict]:
             "envelope/wrong-type",
             "envelope.verify",
             envelope=envelope,
-            payload_type="signet.test.other.v1",
+            payload_type="agentid.test.other.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.PAYLOAD_TYPE_MISMATCH)},
         ),
@@ -432,7 +430,7 @@ def envelope_cases() -> list[dict]:
             "envelope/untrusted-kid",
             "envelope.verify",
             envelope=untrusted,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.UNTRUSTED_KEY)},
         ),
@@ -440,7 +438,7 @@ def envelope_cases() -> list[dict]:
             "envelope/tampered",
             "envelope.verify",
             envelope=tampered,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.SIGNATURE_INVALID)},
         ),
@@ -448,7 +446,7 @@ def envelope_cases() -> list[dict]:
             "envelope/unknown-alg",
             "envelope.verify",
             envelope=wrong_alg,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.ALGORITHM_NOT_ALLOWED)},
         ),
@@ -456,7 +454,7 @@ def envelope_cases() -> list[dict]:
             "envelope/critical-extension",
             "envelope.verify",
             envelope=crit,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.UNSUPPORTED_CRITICAL_EXTENSION)},
         ),
@@ -464,7 +462,7 @@ def envelope_cases() -> list[dict]:
             "envelope/malformed",
             "envelope.verify",
             envelope=malformed,
-            payload_type="signet.test.payload.v1",
+            payload_type="agentid.test.payload.v1",
             trust=["issuer"],
             expected={"error": str(DenyReason.ENVELOPE_INVALID)},
         ),

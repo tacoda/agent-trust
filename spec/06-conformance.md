@@ -12,7 +12,8 @@ spec/fixtures/
   canonical.json     SCJ accept/reject cases
   scope.json         coverage, matching, subset, effective scope
   merkle.json        roots and inclusion proofs
-  envelope.json      signature, type, algorithm, critical extension
+  envelope.json      legacy Ed25519 signature, type, algorithm, critical extension
+  pq.json            ML-DSA-65/87 signature and algorithm policy
   credential.json    time window, trust, model
   snapshot.json      freshness, rollback, equivocation, Merkle
   proof.json         binding, key, lifetime
@@ -24,7 +25,7 @@ spec/fixtures/
 ```
 
 `keys.json` is not a case file. Every other `*.json` file contains a `suite`
-string and a `cases` array. The suite string is `signet/v0.1`.
+string and a `cases` array. The suite string is `agentid/v0.1`.
 
 ## Fixed keys
 
@@ -32,7 +33,7 @@ string and a `cases` array. The suite string is `signet/v0.1`.
 
 ```json
 {
-  "suite": "signet/v0.1",
+  "suite": "agentid/v0.1",
   "keys": {
     "issuer": {
       "seed": "000102...",
@@ -44,8 +45,10 @@ string and a `cases` array. The suite string is `signet/v0.1`.
 ```
 
 The seed is a 32-byte RFC 8032 seed in lowercase hex. The runner derives the key
-pair and checks the published public key and key id. The keys are public test
-material. Never use them outside tests.
+pair and checks the published public key and key id. These keys are the legacy
+Ed25519 verification vectors. The ML-DSA vectors in `pq.json` carry their public
+keys directly in each case. The keys are public test material. Never use them
+outside tests.
 
 ## Case shape
 
@@ -65,9 +68,14 @@ material. Never use them outside tests.
 - `expected` is a literal value, `{"ok": true}`, or `{"error": "code"}`.
 - `expect_error` is an alternative for value-shaped kinds that raise.
 - `trust` names one or more keys from `keys.json`.
+- `trust_keys` is an alternative that carries public key strings directly. It is
+  used by `pq.json`, where ML-DSA public keys are too large for the shared key
+  map.
+- `required_algs` restricts the verifier's accepted algorithms. Use it to prove
+  that an otherwise valid signature is rejected under the deployment policy.
 - `now` is an integer epoch second. The runner never reads the wall clock.
 
-For verify kinds, a raised `SignetError` with the expected `reason` is a pass.
+For verify kinds, a raised `AgentIdError` with the expected `reason` is a pass.
 An unexpected exception is a failure with the exception text.
 
 ## Kinds
@@ -87,7 +95,7 @@ An unexpected exception is a failure with the exception text.
 | `merkle.root` | `leaves` | digest |
 | `merkle.proof` | `leaves`, `index` | step list |
 | `merkle.verify` | `leaf`, `proof`, `root` | boolean |
-| `envelope.verify` | `envelope`, `payload_type`, `trust` | `{"ok": true}` |
+| `envelope.verify` | `envelope`, `payload_type`, `trust` or `trust_keys`, optional `required_algs` | `{"ok": true}` |
 | `credential.verify` | `envelope`, `trust`, `now`, optional `skew` | `{"ok": true}` |
 | `grant.verify` | same | `{"ok": true}` |
 | `snapshot.verify` | `envelope`, `trust`, `now`, optional `last_seen`, `min_version`, `max_age`, `max_ttl` | `{"ok": true}` |
@@ -103,10 +111,10 @@ Capability values may be objects or compact `action@resource` strings.
 ## Running
 
 ```bash
-uv run signet-conformance run
-uv run signet-conformance run --case 'snapshot/*'
-uv run signet-conformance run --json
-uv run signet-conformance list
+uv run agentid-conformance run
+uv run agentid-conformance run --case 'snapshot/*'
+uv run agentid-conformance run --json
+uv run agentid-conformance list
 ```
 
 Exit codes:
@@ -115,7 +123,7 @@ Exit codes:
 - `1`: at least one case failed.
 - `2`: usage or fixture error.
 
-The runner finds fixtures in this order: `SIGNET_FIXTURES`, the current
+The runner finds fixtures in this order: `AGENTID_FIXTURES`, the current
 directory's `spec/fixtures`, a source-tree ancestor's `spec/fixtures`, then the
 packaged fixture directory.
 
@@ -124,17 +132,20 @@ packaged fixture directory.
 A second implementation reads the same fixtures. It needs:
 
 1. a strict SCJ encoder and parser;
-2. an Ed25519 verifier;
-3. the payload models;
-4. the scope and Merkle rules;
-5. a clock supplied by the runner.
+2. an ML-DSA-65 and ML-DSA-87 verifier;
+3. an Ed25519 verifier for the legacy vectors;
+4. the payload models;
+5. the scope and Merkle rules;
+6. a clock supplied by the runner.
 
 It does not need the Python package, the registry, or the network. If it passes
 the fixtures and produces the same denial codes, it conforms to the byte-level
 contract.
 
-The signatures are deterministic Ed25519 values over fixed bytes. They do not
-depend on the reference implementation at verification time.
+The legacy Ed25519 signatures are deterministic over fixed bytes. The ML-DSA
+signatures are randomized, so `pq.json` is a fixed snapshot of valid signatures;
+verification does not depend on the reference implementation. Re-running
+`scripts/gen_pq_fixtures.py` produces new valid signatures and a new snapshot.
 
 ## Adding a case
 
@@ -142,7 +153,8 @@ depend on the reference implementation at verification time.
 2. Give it a stable `id`.
 3. State the expected value or denial code.
 4. Regenerate with `uv run python scripts/gen_fixtures.py` if the case needs a
-   signature.
+   legacy Ed25519 signature, or `scripts/gen_pq_fixtures.py` for a fixed
+   ML-DSA snapshot.
 5. Run the full suite and the property tests.
 
 A new case that an existing implementation fails is either a bug in the

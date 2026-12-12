@@ -5,19 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from signet_conformance import cli
-from signet_conformance.runner import FixtureError, load_fixtures, run_suite
+from agentid.conformance import cli
+from agentid.conformance.runner import FixtureError, load_fixtures, run_suite
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "spec" / "fixtures"
-PACKAGE_FIXTURES = (
-    ROOT / "packages" / "signet-conformance" / "src" / "signet_conformance" / "fixtures"
-)
+PACKAGE_FIXTURES = ROOT / "src" / "agentid" / "conformance" / "fixtures"
 
 
 def test_loads_every_fixture():
     fixtures = load_fixtures(FIXTURES)
-    assert fixtures.suite == "signet/v0.1"
+    assert fixtures.suite == "agentid/v0.1"
     assert set(fixtures.keys) == {
         "issuer",
         "registry",
@@ -57,7 +55,7 @@ def test_cli_run():
 def test_cli_list(capsys):
     assert cli.main(["list"]) == 0
     output = capsys.readouterr().out
-    assert "signet/v0.1" in output
+    assert "agentid/v0.1" in output
     assert "credential/valid" in output
 
 
@@ -74,7 +72,7 @@ def test_cli_missing_fixture_directory(tmp_path):
 
 def test_duplicate_case_id(tmp_path):
     (tmp_path / "keys.json").write_text(
-        json.dumps({"suite": "signet/v0.1", "keys": {}}),
+        json.dumps({"suite": "agentid/v0.1", "keys": {}}),
         encoding="utf-8",
     )
     case = {
@@ -84,7 +82,7 @@ def test_duplicate_case_id(tmp_path):
         "expected": "{}",
     }
     (tmp_path / "cases.json").write_text(
-        json.dumps({"suite": "signet/v0.1", "cases": [case, case]}),
+        json.dumps({"suite": "agentid/v0.1", "cases": [case, case]}),
         encoding="utf-8",
     )
     with pytest.raises(FixtureError):
@@ -93,13 +91,13 @@ def test_duplicate_case_id(tmp_path):
 
 def test_failing_case_is_reported(tmp_path):
     (tmp_path / "keys.json").write_text(
-        json.dumps({"suite": "signet/v0.1", "keys": {}}),
+        json.dumps({"suite": "agentid/v0.1", "keys": {}}),
         encoding="utf-8",
     )
     (tmp_path / "cases.json").write_text(
         json.dumps(
             {
-                "suite": "signet/v0.1",
+                "suite": "agentid/v0.1",
                 "cases": [
                     {
                         "id": "bad/expected",
@@ -120,13 +118,13 @@ def test_failing_case_is_reported(tmp_path):
 
 def test_fail_fast_stops_after_first_failure(tmp_path):
     (tmp_path / "keys.json").write_text(
-        json.dumps({"suite": "signet/v0.1", "keys": {}}),
+        json.dumps({"suite": "agentid/v0.1", "keys": {}}),
         encoding="utf-8",
     )
     (tmp_path / "cases.json").write_text(
         json.dumps(
             {
-                "suite": "signet/v0.1",
+                "suite": "agentid/v0.1",
                 "cases": [
                     {
                         "id": "bad/one",
@@ -152,13 +150,13 @@ def test_fail_fast_stops_after_first_failure(tmp_path):
 
 def test_unknown_kind_is_reported(tmp_path):
     (tmp_path / "keys.json").write_text(
-        json.dumps({"suite": "signet/v0.1", "keys": {}}),
+        json.dumps({"suite": "agentid/v0.1", "keys": {}}),
         encoding="utf-8",
     )
     (tmp_path / "cases.json").write_text(
         json.dumps(
             {
-                "suite": "signet/v0.1",
+                "suite": "agentid/v0.1",
                 "cases": [{"id": "bad/kind", "kind": "does.not.exist", "expected": True}],
             }
         ),

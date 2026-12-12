@@ -11,22 +11,22 @@
           "type": "string"
         },
         "id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "kind": {
           "const": "account"
         },
         "principal_id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "scope_ceiling": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/scope"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/scope"
         },
         "status": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityStatus"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityStatus"
         },
         "version": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         }
       },
       "required": [
@@ -45,10 +45,10 @@
       "additionalProperties": false,
       "properties": {
         "account_id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "digest": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
         },
         "ext": {
           "type": "object"
@@ -59,7 +59,7 @@
           "type": "string"
         },
         "id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "kind": {
           "const": "definition"
@@ -74,10 +74,10 @@
           "type": "integer"
         },
         "status": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/definitionStatus"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/definitionStatus"
         },
         "version": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         }
       },
       "required": [
@@ -98,11 +98,11 @@
       "additionalProperties": false,
       "properties": {
         "account_id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "budget": {
           "additionalProperties": {
-            "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+            "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
           },
           "propertyNames": {
             "pattern": "^[a-z][a-z0-9_-]*$"
@@ -111,25 +111,25 @@
         },
         "delegable_to": {
           "items": {
-            "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+            "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
           },
           "type": "array",
           "uniqueItems": true
         },
         "delegation_depth": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         },
         "exp": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
         },
         "ext": {
           "type": "object"
         },
         "iat": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
         },
         "id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "kind": {
           "const": "grant"
@@ -137,7 +137,7 @@
         "min_registry_version": {
           "anyOf": [
             {
-              "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+              "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
             },
             {
               "type": "null"
@@ -147,7 +147,7 @@
         "parent_id": {
           "anyOf": [
             {
-              "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+              "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
             },
             {
               "type": "null"
@@ -155,13 +155,13 @@
           ]
         },
         "scope": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/scope"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/scope"
         },
         "status": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/grantStatus"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/grantStatus"
         },
         "version": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         }
       },
       "required": [
@@ -184,34 +184,34 @@
       "additionalProperties": false,
       "properties": {
         "attestation": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/attestation"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/attestation"
         },
         "definition_id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "expires_at": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
         },
         "ext": {
           "type": "object"
         },
         "id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "key": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/publicKey"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/publicKey"
         },
         "kind": {
           "const": "instance"
         },
         "launched_at": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
         },
         "status": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/instanceStatus"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/instanceStatus"
         },
         "version": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         }
       },
       "required": [
@@ -235,7 +235,7 @@
           "type": "object"
         },
         "id": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
         },
         "kind": {
           "const": "principal"
@@ -246,10 +246,10 @@
           "type": "string"
         },
         "status": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityStatus"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityStatus"
         },
         "version": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
         }
       },
       "required": [
@@ -263,7 +263,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:signet:schema:v0.1:entity",
+  "$id": "urn:agentid:schema:v0.1:entity",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {

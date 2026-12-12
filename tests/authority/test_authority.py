@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import pytest
-from signet_attest import AttestationAdapter
-from signet_authority import (
+
+from agentid import crypto, models, verify
+from agentid.attest import AttestationAdapter
+from agentid.authority import (
     AttestationInvalid,
     Authority,
     AuthorityConfig,
@@ -13,10 +15,8 @@ from signet_authority import (
     LocalEd25519Signer,
     ScopeDenied,
 )
-
-from signet import crypto, models, verify
-from signet.deny import DenyReason
-from signet.errors import VerificationError
+from agentid.core.deny import DenyReason
+from agentid.core.errors import VerificationError
 
 T0 = 1_786_000_000
 SCOPE = {

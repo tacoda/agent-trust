@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from signet import canonical
-from signet.errors import CanonicalJSONError
+from agentid import canonical
+from agentid.core.errors import CanonicalJSONError
 
 
 @pytest.mark.parametrize(

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from signet_agent import AgentSidecar
-from signet_attest import AttestationAdapter
-from signet_connect import ConnectorUnavailable, ConnectService, StaticConnector
-from signet_gate import Gate, GateConfig, PolicyDecision
-
-from signet import crypto, models
+from agentid import crypto, models
+from agentid.agent import AgentSidecar
+from agentid.attest import AttestationAdapter
+from agentid.connect import ConnectorUnavailable, ConnectService, StaticConnector
+from agentid.gate import Gate, GateConfig, PolicyDecision
 
 T0 = 1_786_000_000
 INPUT_HASH = "sha256:" + "55" * 32
@@ -104,6 +103,8 @@ def test_attestation_too_weak(
         config=GateConfig(
             gate_id="gate:acme",
             min_attestation=models.AttestationStrength.PLATFORM,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
         ),
         evidence=evidence_store,
     )
@@ -147,7 +148,11 @@ def test_policy_denied(keys, authority, registry, issued_credential_envelope, ev
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme"),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         policy=DenyPolicy(),
         evidence=evidence_store,
     )
@@ -185,7 +190,12 @@ def test_object_state_suspended(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_object_state=True,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         object_state=Connect(),
         object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
         evidence=evidence_store,
@@ -208,7 +218,12 @@ def test_missing_evidence_sink_denies(keys, authority, registry, issued_credenti
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_receipts=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_receipts=True,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         evidence=None,
     )
     proof, _ = make_proof(keys, authority, issued_credential_envelope)
@@ -253,7 +268,12 @@ def test_registry_rollback_denied(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", snapshot_cache_ttl=0),
+        config=GateConfig(
+            gate_id="gate:acme",
+            snapshot_cache_ttl=0,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         evidence=evidence_store,
     )
     proof_one, _ = make_proof(keys, authority, issued_credential_envelope)
@@ -427,6 +447,7 @@ def test_self_evidence_below_launcher_minimum(
         config=GateConfig(
             gate_id="gate:acme",
             min_attestation=models.AttestationStrength.LAUNCHER,
+            require_signed_grant=False,
         ),
         attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
         evidence=evidence_store,
@@ -452,7 +473,11 @@ def test_attestation_evidence_required(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_attestation_evidence=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_attestation_evidence=True,
+            require_signed_grant=False,
+        ),
         attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
         evidence=evidence_store,
     )
@@ -476,7 +501,12 @@ def test_object_state_active_allows(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_object_state=True,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         object_state=connect,
         object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
         evidence=evidence_store,
@@ -508,7 +538,12 @@ def test_object_state_stale_denied(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_object_state=True,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         object_state=FixedConnect(),
         object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
         evidence=evidence_store,
@@ -537,7 +572,12 @@ def test_object_state_connector_outage_denied(
         authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
         registry_store=registry.trust_store,
         key=keys.gate,
-        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_object_state=True,
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+        ),
         object_state=connect,
         object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
         evidence=evidence_store,

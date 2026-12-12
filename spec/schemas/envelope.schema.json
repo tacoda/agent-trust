@@ -1,5 +1,5 @@
 {
-  "$id": "urn:signet:schema:v0.1:envelope",
+  "$id": "urn:agentid:schema:v0.1:envelope",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -10,7 +10,11 @@
       "additionalProperties": false,
       "properties": {
         "alg": {
-          "const": "Ed25519"
+          "enum": [
+            "Ed25519",
+            "ML-DSA-65",
+            "ML-DSA-87"
+          ]
         },
         "crit": {
           "items": {
@@ -20,7 +24,7 @@
           "type": "array"
         },
         "kid": {
-          "$ref": "urn:signet:schema:v0.1:common#/$defs/keyId"
+          "$ref": "urn:agentid:schema:v0.1:common#/$defs/keyId"
         },
         "value": {
           "pattern": "^[A-Za-z0-9_-]+$",

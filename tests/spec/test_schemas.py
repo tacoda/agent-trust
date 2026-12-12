@@ -28,7 +28,7 @@ for path in sorted(SCHEMAS_DIR.glob("*.json")):
 
 
 def schema(name: str) -> dict:
-    return SCHEMAS[f"urn:signet:schema:v0.1:{name}"]
+    return SCHEMAS[f"urn:agentid:schema:v0.1:{name}"]
 
 
 def validator(name: str) -> Draft202012Validator:

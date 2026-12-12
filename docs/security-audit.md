@@ -1,0 +1,418 @@
+# AgentId security audit
+
+**Scope:** `agentid/v0.1` profile, schemas, conformance fixtures, and the Python
+reference implementation in this repository.
+
+**Status:** pre-release. This audit is a design and implementation review, not a
+third-party penetration test or a formal certification.
+
+**Method:** threat modeling, manual review of the signed-object paths, review of
+the gate verification order, adversarial tests, the conformance suite, and the
+end-to-end demo.
+
+**Evidence at the time of this audit:**
+
+- `uv run pytest`: 332 passed.
+- `uv run agentid-conformance run`: 114 passed.
+- `uv run agentid demo`: 25 checks, `ML-DSA-65`, `ok: true`.
+- `uv run agentid demo --crypto-mode ml-dsa-87`: 25 checks, `ML-DSA-87`,
+  `ok: true`.
+- `uv build`: `agentidlib-0.1.0` source and wheel.
+
+## 1. What is being protected
+
+| Asset | Why it matters |
+|---|---|
+| Authority private key | Can issue any credential or grant |
+| Registry private key | Can sign false current facts |
+| Gate private key | Can sign false allow/deny receipts |
+| Agent instance private key | Can prove possession as the instance |
+| Attestation private key | Can claim a definition and strength |
+| Connector private key | Can claim target object state |
+| Gate state | Replay and rollback protection |
+| Evidence log | Audit trail for allow and deny |
+| Trust anchors | The roots of every verification |
+
+## 2. Threat model
+
+The audit assumes an attacker can:
+
+- control the agent process and everything it can write;
+- send arbitrary credential, grant, proof, snapshot, attestation, object-state,
+  and receipt bytes;
+- replay any previously valid object;
+- observe and modify network traffic;
+- compromise one or more signing keys, but not all of them;
+- operate a malicious registry, connector, or foreign issuer;
+- obtain read or write access to the evidence database;
+- cause denial of service by withholding a dependency or flooding the gate.
+
+The audit does **not** assume the attacker can:
+
+- break ML-DSA-65 or ML-DSA-87;
+- break SHA-256;
+- read keys held in an HSM, KMS, or a separate process that the attacker does
+  not control;
+- forge a signature without the key;
+- modify the verifier process or its pinned trust anchors.
+
+## 3. Trust boundaries
+
+```text
+agent process
+  |  proof, credential, grant (untrusted input)
+  v
+agent sidecar  -- private key, never exported
+  |
+  |  proof
+  v
+gate process  -- trust anchors, receipt key, persistent replay state
+  |  snapshot request
+  v
+registry process -- registry key
+  |
+  |  snapshot
+  v
+gate  -- verifies, decides, signs
+  |
+  +--> connector -- object-state key
+  |
+  +--> policy    -- PDP
+  |
+  +--> evidence  -- verifies gate receipt, append-only chain
+```
+
+The gate must run outside the agent's write scope. If the agent can write the
+gate binary, its trust anchors, its state database, or its evidence database,
+the trust claim fails. This is a deployment property; no file format can prove
+it.
+
+## 4. Signed object inventory
+
+| Object | Signer | Key | Freshness | Replay/rollback control |
+|---|---|---|---|---|
+| Credential | Authority | Issuer key | `iat`/`exp` | Time window |
+| Grant | Authority | Issuer key | `iat`/`exp` | Parent chain, current registry record |
+| Registry snapshot | Registry | Registry key | `iat`/`exp`, `max_age`, `max_ttl` | Version, root, persistent last-seen |
+| Proof | Instance | Instance key | `iat`/`exp`, nonce | Persistent nonce store |
+| Attestation | Attestation adapter/root | Attestation key | `iat`/`exp`, definition digest | Instance and strength binding |
+| Object state | Connector | Connector key | Short TTL | Object and time binding |
+| Receipt | Gate | Gate key | `iat`/`exp` | Evidence chain, expected gate id |
+
+## 5. Findings
+
+Severity uses a simple scale: **Critical** breaks the trust claim; **High**
+enables a realistic bypass or loss of auditability in a production deployment;
+**Medium** weakens defense in depth or requires a specific deployment mistake;
+**Low** is hardening.
+
+### 5.1 Fixed during this audit
+
+| ID | Severity | Finding | Resolution | Evidence |
+|---|---|---|---|---|
+| F-01 | Critical | Gate replay and rollback state was process-local. A restart reopened nonce replay and old-snapshot acceptance. | Added `GateStateStore` with SQLite nonce and last-seen tables. The CLI always configures it. The library keeps an in-memory fallback only for unit tests. | `tests/gate/test_state.py`, CLI integration tests |
+| F-02 | Critical | A signed grant was optional. The gate could derive effective scope from a mutable registry record alone. | `GateConfig.require_signed_grant` defaults to `True`. The CLI requires a signed grant and verifies it against the credential grant and account ceiling. | `tests/gate/test_gate.py`, `tests/cli/test_gate_cli.py` |
+| F-03 | High | The gate did not bind the credential issuer or the registry id. A key from another configured issuer or registry could pass. | Added `issuer_id` and `registry_id` to `GateConfig` and checks in the gate. The CLI sets both. | `src/agentid/gate/gate.py`, CLI config |
+| F-04 | High | The CLI authority and gate did not require attestation evidence. A credential could assert `launcher` without measured evidence. | `AuthorityConfig.require_attestation_evidence=True` and `GateConfig.require_attestation_evidence=True`; the CLI also sets `min_attestation=launcher`. | `tests/cli/test_cli.py`, `tests/cli/test_gate_cli.py` |
+| F-05 | High | The evidence store did not bind receipts to the expected gate. A receipt from another pinned gate could be appended. | `EvidenceStore(expected_gate_id=...)` checks on append and verify. The CLI sets it to the local gate id. | `tests/evidence/test_evidence.py`, `src/agentid/evidence/store.py` |
+| F-06 | High | Two evidence writers could read the same last hash and fork the chain. | `EvidenceStore.append` uses `BEGIN IMMEDIATE` and a `busy_timeout`, so the read of the last hash and the insert are one serialized transaction. | `src/agentid/evidence/store.py`, evidence tests |
+| F-07 | High | The initial core used Ed25519 only. | Added ML-DSA-65/87, `TrustStore.required_algs`, algorithm policy tests, and ML-DSA conformance vectors. Ed25519 is verification-only for legacy. | `tests/core/test_crypto.py`, `spec/fixtures/pq.json` |
+| F-08 | High | `set_last_seen` could overwrite a newer version with an older one under concurrent gate processes. | `set_last_seen` runs in `BEGIN IMMEDIATE`, rejects a lower version as `registry_rollback`, and rejects a different root at the same version as `registry_equivocation`. | `tests/gate/test_state.py` |
+
+### 5.2 Open findings
+
+#### F-09 — Definition publisher signatures are not verified (High)
+
+The registry is trusted for definition records. The registry signs the record,
+and the gate checks the definition digest against attestation evidence. But the
+registry operator can point a definition id at a different digest, and the
+attestation adapter can measure a different manifest if the adapter key is
+compromised or dishonest.
+
+**Impact:** A malicious or compromised registry can substitute a definition
+within the trust domain. Cross-domain verification inherits that trust.
+
+**Recommendation:** Add `publisher_key` and `publisher_signature` over the
+definition digest to the definition record, and require verification in the
+authority and gate for cross-domain or high-assurance deployments. This is
+planned for v0.2 and listed in the AAIF proposal.
+
+#### F-10 — Key custody in the reference CLI is local files (High for production)
+
+The CLI stores private keys as base64url text in `0600` files inside a `0700`
+state directory. The demo runs authority, registry, gate, agent, attestation,
+and connector keys in one process.
+
+**Impact:** An attacker who compromises the OS user or the state directory gets
+every key. The signatures are then valid; the chain cannot distinguish the
+attacker from the operator.
+
+**Recommendation:** Production deployments must use an HSM, KMS, keychain, or
+separate processes with distinct OS identities. The agent sidecar's private key
+must never be readable by the agent process. The reference CLI is a local
+demonstration, not a production key store.
+
+#### F-11 — Local socket has no transport security (High for network use)
+
+The registry Unix socket is mode `0600` and intended for a single local user.
+There is no TLS, peer authentication, or operator token. The reference
+implementation does not expose a network listener.
+
+**Impact:** If the socket is exposed to another user, a container network, or a
+network proxy, an attacker can read or write registry state.
+
+**Recommendation:** Do not expose the local socket. For network deployment, use
+TLS with peer authentication, an operator identity, and request authorization.
+This is a deployment requirement, not a change to the signed objects.
+
+#### F-12 — Attestation strength is an adapter assertion (High if used for hardware)
+
+`AttestationAdapter` signs a payload with a `strength` it is configured with. It
+does not verify a TPM quote, Secure Enclave attestation, or a platform root. A
+`hardware` or `platform` value is therefore a signed assertion by the adapter
+key, not proof of hardware.
+
+**Impact:** A deployment that treats `hardware` as hardware-backed without
+replacing the adapter overstates its assurance.
+
+**Recommendation:** Keep `self` and `launcher` for the reference adapter. For
+`platform` and `hardware`, use a verifier rooted in the platform or hardware
+vendor, pin the vendor root, and bind the nonce and environment. The evidence
+format already carries the fields.
+
+#### F-13 — The gate trusts the caller's input hash (High if the caller is the agent)
+
+The gate verifies that the proof binds the action, resource, and input hash in
+the request. It cannot verify that the input hash matches the bytes the target
+system will process. If the agent constructs the request, it can choose a hash
+that matches allowed input while sending different bytes.
+
+**Impact:** The receipt binds the wrong input; the audit trail is misleading.
+
+**Recommendation:** The policy enforcement point or gateway must compute the
+action, resource, and input hash from the actual request, outside the agent's
+write scope. The gate must not accept a request assembled by the agent. This is
+a deployment requirement and should be stated in every integration profile.
+
+#### F-14 — Evidence has no signed checkpoint or transparency anchor (High for auditability)
+
+Receipts are individually signed and chained. The chain is verified on export.
+But the checkpoint returned by `EvidenceStore.checkpoint()` is unsigned. An
+attacker with write access to the database can delete the tail; the remaining
+receipts still verify. A deletion of the whole database is also invisible unless
+an external anchor exists.
+
+**Impact:** Truncation or selective deletion is not detectable from the local
+store alone.
+
+**Recommendation:** Add a signed checkpoint (gate key or a separate auditor key)
+and publish it to a durable external anchor, a transparency log, or a customer
+audit system. This is planned for v0.2.
+
+#### F-15 — Policy context is not hashed into the receipt (Medium)
+
+The gate passes `request`, verified claims, and `policy_context` to the policy
+adapter. The receipt records the decision, reason, and obligations, but not a
+hash of the policy context or the PDP identity/version.
+
+**Impact:** An auditor cannot reconstruct exactly what the PDP saw.
+
+**Recommendation:** Add `policy_context_hash`, `pdp_id`, and `pdp_version` to the
+receipt, or log them alongside the receipt in a signed deployment record.
+
+#### F-16 — Trust-anchor rotation and revocation are manual (Medium)
+
+A trust store can hold multiple keys. Pinning and unpinning are explicit
+operations. There is no signed rotation metadata, no key revocation list, and no
+automatic overlap window.
+
+**Impact:** Rotation is an operational risk; a stale pin can outlive a
+compromised key.
+
+**Recommendation:** Define a signed trust-anchor metadata object with
+`not_before`, `not_after`, `successor`, and `revoked` fields. Keep the current
+manual pin as the root of trust.
+
+#### F-17 — Hash profile is SHA-256 (Medium for CNSA profiles)
+
+Key ids, entity hashes, Merkle nodes, and the evidence chain use SHA-256.
+ML-DSA-87 and CNSA 2.0 deployments may require SHA-384 or SHA-512.
+
+**Impact:** A high-assurance profile may not meet its hash requirement.
+
+**Recommendation:** Add a profile that uses SHA-384/512 for hashes and domain
+separation, while keeping the v0.1 vectors for interoperability. Do not silently
+change the hash inside an existing payload type.
+
+#### F-18 — Parent grants in a chain are registry records, not signed envelopes (Medium)
+
+The gate verifies the child signed grant. For parent links, it reads the parent
+record from the signed registry snapshot and re-checks the delegation rules.
+This is intentional: the registry is the current source of truth. But it means
+the chain relies on the registry operator for parent facts.
+
+**Impact:** A compromised registry can misstate a parent's current scope or
+status. The child signed grant still proves the original delegation from the
+issuer.
+
+**Recommendation:** For cross-domain chains, carry the signed parent grant
+envelopes and verify them in addition to the registry records. Treat the
+registry record as current state and the signed envelope as original authority.
+
+#### F-19 — Object state is one object and one connector (Medium)
+
+The gate checks one `object_ref` per action. The connector is trusted for the
+target's state within the statement TTL. There is no batch check, no inclusion
+proof across objects, and no transparency for connector statements.
+
+**Impact:** Multi-object actions need multiple gate calls or a composite object
+ref. A compromised connector can lie within its TTL.
+
+**Recommendation:** Define a batch object-state statement or a Merkle root over
+a target set. Pin connector keys per target domain. Keep the TTL short.
+
+#### F-20 — The caller supplies the clock (Medium)
+
+Core never reads a clock. The CLI and socket adapter read the wall clock at the
+edge. A deployment must supply a trusted, monotonic-enough clock.
+
+**Impact:** A skewed or attacker-controlled clock can widen or narrow time
+windows.
+
+**Recommendation:** Run the gate with a trusted time source and bound clock
+skew. Record the gate's `now` in the receipt, which it already does.
+
+#### F-21 — Resource names are not normalized by the standard (Medium)
+
+Scope matching uses string patterns. The target system and the grant must agree
+on the resource name. A mismatch in case, encoding, or path normalization can
+produce a wrong allow or deny.
+
+**Impact:** A resource alias can bypass or over-block a scope.
+
+**Recommendation:** Define canonical resource names per connector and test them
+in conformance. Normalize before matching, but never normalize in a way that
+changes the target identity.
+
+#### F-22 — The receipt does not contain the full input (Low)
+
+The receipt contains the input hash, not the input. This is intentional to avoid
+leaking data. An auditor needs the input or a separately protected log to
+reconstruct the action.
+
+**Recommendation:** Keep the hash. Provide a protected request log or a
+confidential evidence bundle for auditors who need the bytes.
+
+#### F-23 — SQLite is local and not replicated (Low for integrity, Medium for availability)
+
+Gate state and evidence are SQLite databases. The hash chain protects integrity;
+the database file is a single point of availability. There is no replication or
+backup protocol in v0.1.
+
+**Impact:** Disk loss loses evidence and replay state.
+
+**Recommendation:** Back up the gate state and evidence with the same rigor as
+the audit log. Use the store interface for a replicated backend in production.
+
+#### F-24 — Python memory and key zeroization (Low)
+
+Python does not guarantee memory zeroization. Key material can live in process
+memory longer than expected.
+
+**Recommendation:** Keep keys in an HSM/KMS or a separate process. Do not log or
+serialize key material. Treat process memory as untrusted after a compromise.
+
+#### F-25 — Dependency and algorithm validation (Medium)
+
+The implementation uses `cryptography` for ML-DSA. FIPS validation and vendor
+implementation assurance depend on the deployment's library and provider.
+
+**Impact:** A non-validated implementation may not meet a regulatory profile.
+
+**Recommendation:** For FIPS/CNSA deployments, use a validated provider and
+document the module version. Add an allowlist of algorithms and providers.
+
+#### F-26 — Denial-of-service surface (Low)
+
+The gate has no rate limit. A flood of invalid proofs or snapshots can consume
+CPU or fill the nonce table. SQLite has a `busy_timeout`, but a sustained flood
+can still deny service.
+
+**Recommendation:** Put the gate behind a rate limiter and a request size limit.
+Expire nonces aggressively and monitor the state store.
+
+## 6. Adversarial tests
+
+The repository includes tests for the main bypass classes:
+
+| Test area | Examples |
+|---|---|
+| Envelope | Tampered payload, wrong key, unknown algorithm, algorithm swap, wrong payload type, non-empty `crit`, malformed envelopes |
+| ML-DSA policy | ML-DSA-65/87 roundtrip, Ed25519 rejected under PQ policy, wrong PQ algorithm, algorithm confusion |
+| Credential | Expired, not yet valid, wrong issuer, wrong definition digest |
+| Proof | Wrong key, wrong action/resource/input hash, replay, expired |
+| Snapshot | Stale, rollback, equivocation, wrong registry, bad Merkle proof |
+| Delegation | Scope widen, depth exceeded, expiry exceeded, parent revocation |
+| Attestation | Missing evidence, digest mismatch, instance mismatch, strength mismatch, below minimum |
+| Object state | Suspended, revoked, unknown, stale, connector outage, wrong object |
+| Receipt | Tampered receipt, wrong gate, chain break, bundle tamper, duplicate id |
+| Gate state | Nonce persistence, nonce expiry, last-seen persistence, rollback race, equivocation race |
+
+## 7. Residual risk summary
+
+| Risk | Severity | Status | Required action |
+|---|---|---|---|
+| Definition publisher substitution | High | Open | Publisher signature and gate verification |
+| Local key files / single process | High | Open | HSM/KMS/separate processes |
+| Local socket without TLS | High | Open | Do not expose; add TLS/mTLS for network |
+| Attestation strength is not hardware-backed | High | Open | Real platform/hardware verifier |
+| Caller controls input hash | High | Open | PEP/gateway computes the request |
+| Evidence truncation | High | Open | Signed checkpoint / transparency anchor |
+| Policy context not recorded | Medium | Open | Hash and PDP identity in receipt |
+| Trust-anchor rotation | Medium | Open | Signed rotation metadata |
+| SHA-256 only | Medium | Open | SHA-384/512 profile |
+| Parent chain relies on registry | Medium | Open | Carry signed parent grants for cross-domain |
+| Object-state single object | Medium | Open | Batch/root statement |
+| Clock source | Medium | Open | Trusted time, bounded skew |
+| Resource normalization | Medium | Open | Canonical resource rules per connector |
+| SQLite availability | Low/Medium | Open | Backup/replication |
+| Python memory | Low | Open | External key custody |
+| Dependency validation | Medium | Open | Validated provider profile |
+| DoS surface | Low | Open | Rate limit, size limit, monitoring |
+
+Fixed during the audit: F-01 through F-08 in section 5.1.
+
+## 8. Deployment requirements
+
+A production deployment is not conformant with this audit unless all of these
+are true:
+
+1. New objects use ML-DSA-65 or ML-DSA-87; Ed25519 is disabled.
+2. Authority, registry, gate, agent, attestation, and connector keys are separate
+   and held outside the agent's write scope.
+3. The gate runs outside the agent's write scope and accepts no request built by
+   the agent.
+4. The policy enforcement point computes the action, resource, and input hash
+   from the real request.
+5. The gate uses persistent state on durable, access-controlled storage.
+6. The evidence store is append-only, backed up, and anchored by a signed
+   checkpoint or an external log.
+7. Every network hop uses TLS with peer authentication.
+8. Trust anchors are pinned out of band and have a rotation and revocation
+   runbook.
+9. Attestation strength is backed by a real measurement root; `hardware` is not
+   a label.
+10. The deployment is monitored for replay, rollback, equivocation, evidence
+    chain breaks, and dependency outages.
+
+## 9. Conclusion
+
+AgentId's core chain is coherent: immutable credentials, mutable signed
+snapshots, a fail-closed gate, persistent replay state, and signed receipts. The
+critical state and grant findings found during this audit are fixed and tested.
+
+It is **not production-ready** as a standalone security boundary. The open High
+findings are deployment and protocol extensions: publisher-signed definitions,
+external key custody, transport security, real hardware attestation, a
+PEP-controlled input hash, and evidence anchoring. Each is listed in the AAIF
+proposal and the v0.2 roadmap.

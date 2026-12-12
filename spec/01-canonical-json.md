@@ -1,4 +1,4 @@
-# 01 — Signet Canonical JSON (SCJ)
+# 01 — AgentId Canonical JSON (SCJ)
 
 Every signed object has exactly one byte representation. Two implementations
 that disagree about those bytes will disagree about every signature.

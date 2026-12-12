@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "expected": "sha256:ebbc6dad662935362914e93b1001964ba51832dc8f814034b4c1eefec6646838",
+      "expected": "sha256:67b10bec0c4f7d292b38aaa0ef6f9ae779e08d87bfce4450a495fdf7052047f9",
       "id": "merkle/root-empty",
       "kind": "merkle.root",
       "leaves": []
@@ -158,5 +158,5 @@
       "root": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
     }
   ],
-  "suite": "signet/v0.1"
+  "suite": "agentid/v0.1"
 }

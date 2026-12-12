@@ -3,7 +3,9 @@ from __future__ import annotations
 import copy
 
 import pytest
-from signet_attest import (
+
+from agentid import crypto, models
+from agentid.attest import (
     AttestationAdapter,
     DefinitionManifest,
     MissingLauncher,
@@ -12,10 +14,8 @@ from signet_attest import (
     self_adapter,
     verify_evidence,
 )
-
-from signet import crypto, models
-from signet.deny import DenyReason
-from signet.errors import InvalidSignatureError, VerificationError
+from agentid.core.deny import DenyReason
+from agentid.core.errors import InvalidSignatureError, VerificationError
 
 T0 = 1_786_000_000
 

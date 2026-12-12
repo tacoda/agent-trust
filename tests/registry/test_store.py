@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from signet_registry import IdempotencyConflict, RegistryError, Store
 
-from signet import models
+from agentid import models
+from agentid.registry import IdempotencyConflict, RegistryError, Store
 
 T0 = 1_786_000_000
 

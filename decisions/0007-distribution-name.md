@@ -1,27 +1,27 @@
-# 0007 — Repository `signet`, distribution `signetlib`
+# 0007 — Repository and distribution names
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-11
-**Ported from:** `agent-registries/decisions/0007-distribution-name.md`
+**Updated:** 2026-12-12 after the repository rename.
 
 ## Context
 
-`signet` on PyPI is already used by an unrelated package. The repository and
-remote are `tacoda/signet`. The name fits the three modules: a signet is a seal
-that authenticates a document and a ring worn by the principal.
+`agentid` on PyPI is already used by an unrelated package. The repository and
+remote are `tacoda/agentid`. The name fits the standard: an agent identity that
+authenticates a definition and a delegation.
 
 ## Decision
 
-- Repository and project name: **Signet**.
-- Python import package: `signet`.
-- PyPI distribution name: `signetlib` until a better free name is chosen.
-- CLI command: `signet` (planned); `signet-conformance` (present).
+- Repository and project name: **AgentId**.
+- Profile version: `agentid/v0.1`.
+- Python import package: `agentid`.
+- PyPI distribution name: `agentidlib`.
+- CLI commands: `agentid` and `agentid-conformance`.
 - If the project is published under another name later, the import package and
-  the profile stay `signet`.
+  the profile stay `agentid`.
 
 ## Consequences
 
-- No rename of the repository or the docs.
-- `pip install signetlib` then `import signet` is unambiguous.
+- `pip install agentidlib` then `import agentid` is unambiguous.
 - A distribution name that differs from the import name is a small surprise.
 - The PyPI name is not final.

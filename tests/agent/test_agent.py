@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from signet_agent import (
+
+from agentid import models, scope, verify
+from agentid.agent import (
     AgentSidecar,
     AllowlistDenied,
     CredentialExpired,
@@ -9,8 +11,6 @@ from signet_agent import (
     NoCredential,
     TTLExceeded,
 )
-
-from signet import models, scope, verify
 
 T0 = 1_786_000_000
 INPUT_HASH = "sha256:" + "55" * 32

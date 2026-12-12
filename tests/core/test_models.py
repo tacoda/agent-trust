@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from signet import canonical, models
+from agentid import canonical, models
 
 
 def principal() -> dict:
@@ -147,7 +147,7 @@ def test_credential_requires_positive_window(credential_payload):
 
 def test_grant_requires_positive_window():
     payload = {
-        "type": "signet.grant.v1",
+        "type": "agentid.grant.v1",
         "id": "grant:g1",
         "account": "account:a",
         "scope": {"capabilities": []},

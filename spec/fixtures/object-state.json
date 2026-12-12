@@ -11,12 +11,12 @@
           "object": "github:acme/widgets",
           "source": "github",
           "state": "active",
-          "type": "signet.object_state.v1"
+          "type": "agentid.object_state.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
-          "value": "S2GDhtXTlACbXoLwbJP5EswSiga6fysU2VuhGsRBRanoGxW29n_T6PKFPwHR8L3zdg4-wA799J4UnzJDvbHdDg"
+          "value": "RclvBj0YiyYQ8oWuqosmhr8fyYFwSmKXWf3oFaPIfbgSs26gSpWdyUaMaZAEjnauGTyQEZbpOXujCCK7w1lUDg"
         }
       },
       "expected": {
@@ -40,12 +40,12 @@
           "object": "github:acme/widgets",
           "source": "github",
           "state": "active",
-          "type": "signet.object_state.v1"
+          "type": "agentid.object_state.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
-          "value": "S2GDhtXTlACbXoLwbJP5EswSiga6fysU2VuhGsRBRanoGxW29n_T6PKFPwHR8L3zdg4-wA799J4UnzJDvbHdDg"
+          "value": "RclvBj0YiyYQ8oWuqosmhr8fyYFwSmKXWf3oFaPIfbgSs26gSpWdyUaMaZAEjnauGTyQEZbpOXujCCK7w1lUDg"
         }
       },
       "expected": {
@@ -69,12 +69,12 @@
           "object": "github:acme/widgets",
           "source": "github",
           "state": "active",
-          "type": "signet.object_state.v1"
+          "type": "agentid.object_state.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
-          "value": "ZNxoLIL4geWIMGpYtugCbFRxEzD8sjA8Ppvoh6Xfc93H6xH3osdvoeJuXDVSQpZ7kc-0fWUGOCXQ9EMP-4SMBg"
+          "value": "p5nVf3A6EGVfsrPRUtBr00XTSiXGQ7tsYhRgo-7TO7mcDxs3eDogZ2aKsONr4EkpIHzNDWk0JPt0ZJVGYmZ2Dg"
         }
       },
       "expected": {
@@ -98,12 +98,12 @@
           "object": "github:acme/widgets",
           "source": "github",
           "state": "suspended",
-          "type": "signet.object_state.v1"
+          "type": "agentid.object_state.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
-          "value": "S2GDhtXTlACbXoLwbJP5EswSiga6fysU2VuhGsRBRanoGxW29n_T6PKFPwHR8L3zdg4-wA799J4UnzJDvbHdDg"
+          "value": "RclvBj0YiyYQ8oWuqosmhr8fyYFwSmKXWf3oFaPIfbgSs26gSpWdyUaMaZAEjnauGTyQEZbpOXujCCK7w1lUDg"
         }
       },
       "expected": {
@@ -127,12 +127,12 @@
           "object": "github:acme/widgets",
           "source": "github",
           "state": "active",
-          "type": "signet.object_state.v1"
+          "type": "agentid.object_state.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
-          "value": "S2GDhtXTlACbXoLwbJP5EswSiga6fysU2VuhGsRBRanoGxW29n_T6PKFPwHR8L3zdg4-wA799J4UnzJDvbHdDg"
+          "value": "RclvBj0YiyYQ8oWuqosmhr8fyYFwSmKXWf3oFaPIfbgSs26gSpWdyUaMaZAEjnauGTyQEZbpOXujCCK7w1lUDg"
         }
       },
       "expected": {
@@ -146,5 +146,5 @@
       ]
     }
   ],
-  "suite": "signet/v0.1"
+  "suite": "agentid/v0.1"
 }

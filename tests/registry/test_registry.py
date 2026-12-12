@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import pytest
-from signet_registry import (
+
+from agentid import verify
+from agentid.core.deny import DenyReason
+from agentid.core.errors import VerificationError
+from agentid.registry import (
     ActorNotAllowed,
     Conflict,
     IdempotencyConflict,
@@ -11,10 +15,6 @@ from signet_registry import (
     SnapshotTooOld,
     VersionConflict,
 )
-
-from signet import verify
-from signet.deny import DenyReason
-from signet.errors import VerificationError
 
 T0 = 1_786_000_000
 

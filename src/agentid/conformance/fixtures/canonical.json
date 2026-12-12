@@ -1,0 +1,127 @@
+{
+  "cases": [
+    {
+      "expected": "{\"a\":2,\"b\":1}",
+      "id": "canonical/sorted-keys",
+      "kind": "canonical.encode",
+      "value": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    {
+      "expected": "{\"a\":[true,false],\"n\":{\"x\":1,\"y\":2},\"z\":null}",
+      "id": "canonical/nested",
+      "kind": "canonical.encode",
+      "value": {
+        "a": [
+          true,
+          false
+        ],
+        "n": {
+          "x": 1,
+          "y": 2
+        },
+        "z": null
+      }
+    },
+    {
+      "expected": "{\"café\":\"café\"}",
+      "id": "canonical/nfc",
+      "kind": "canonical.encode",
+      "value": {
+        "café": "café"
+      }
+    },
+    {
+      "expected": "{\"text\":\"quote\\\"slash\\\\tab\\tnewline\\n\"}",
+      "id": "canonical/escapes",
+      "kind": "canonical.encode",
+      "value": {
+        "text": "quote\"slash\\tab\tnewline\n"
+      }
+    },
+    {
+      "expected": {
+        "a": 2,
+        "b": 1
+      },
+      "id": "canonical/decode",
+      "input": "{\"b\": 1, \"a\": 2}",
+      "kind": "canonical.decode"
+    },
+    {
+      "expected": "{\"a\":2,\"b\":1}",
+      "id": "canonical/reencode",
+      "input": " { \"b\" : 1, \"a\" : 2 } ",
+      "kind": "canonical.reencode"
+    },
+    {
+      "expected": true,
+      "id": "canonical/is-canonical-true",
+      "input": "{\"a\":2,\"b\":1}",
+      "kind": "canonical.is_canonical"
+    },
+    {
+      "expected": false,
+      "id": "canonical/is-canonical-false",
+      "input": "{\"b\":1,\"a\":2}",
+      "kind": "canonical.is_canonical"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-float",
+      "input": "1.5",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-duplicate-key",
+      "input": "{\"a\":1,\"a\":2}",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-non-nfc",
+      "input": "\"é\"",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-unsafe-int",
+      "input": "9007199254740992",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-nan",
+      "input": "NaN",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-bom",
+      "input": "﻿{}",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-lone-surrogate",
+      "input": "\"\\ud800\"",
+      "kind": "canonical.decode"
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-encode-float",
+      "kind": "canonical.encode",
+      "value": 1.0
+    },
+    {
+      "expect_error": "canonical_json_invalid",
+      "id": "canonical/reject-encode-non-nfc",
+      "kind": "canonical.encode",
+      "value": "é"
+    }
+  ],
+  "suite": "agentid/v0.1"
+}

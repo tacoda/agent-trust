@@ -6,11 +6,20 @@ runs the checks below in order and fails closed at every step.
 Core provides the primitives. The gate owns state: trust anchors, snapshot
 cache, last-seen versions, nonce cache, receipt key, and policy adapter.
 
+Gate state that affects a deny decision MUST survive a restart. The nonce cache,
+last-seen snapshot version, and last-seen root are replay and rollback defenses;
+an in-memory cache that is empty after a restart is not sufficient for
+`agentid/v0.1`.
+
+Algorithm policy is part of trusted configuration. A verifier accepts
+`ML-DSA-65` and `ML-DSA-87` for new objects. It accepts `Ed25519` only when an
+explicit legacy policy and a pinned legacy key are both present.
+
 ## Ordered checks
 
 1. **Credential signature.** Verify the credential envelope against a pinned
-   issuer key. Reject unknown keys, bad signatures, unknown algorithms, and
-   critical extensions.
+   issuer key. Reject unknown keys, bad signatures, algorithms outside the
+   policy, and critical extensions.
 2. **Credential window.** `iat <= now < exp`. Apply a configured clock skew, but
    do not widen the window by default.
 3. **Credential model.** Validate the payload. The definition field is a digest;
@@ -81,7 +90,7 @@ The strings are stable. A change is a breaking profile change.
 | `envelope_invalid` | Envelope shape or field type |
 | `untrusted_key` | Key id is not pinned |
 | `signature_invalid` | Signature does not verify |
-| `algorithm_not_allowed` | Unknown `alg` |
+| `algorithm_not_allowed` | `alg` is outside the verifier's policy |
 | `payload_type_mismatch` | Payload type differs from the expected type |
 | `unsupported_critical_extension` | Non-empty `crit` |
 | `canonical_json_invalid` | SCJ value rules violated |

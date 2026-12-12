@@ -1,284 +1,332 @@
-# Signet
+# AgentId
 
-Signet is an open profile, a conformance suite, and a Python reference
-implementation for delegated agent authority. It separates four things that are
-usually collapsed:
+**Portable identity, delegation, and dynamic trust for autonomous agents.**
 
-- **Identity**: a short-lived credential that binds a process key to a
-  principal, an account, and a definition.
-- **Authority**: mutable facts about who owns what, what a grant covers now, and
-  whether an entity is still active.
-- **Enforcement**: a gate that decides one action and fails closed.
-- **Evidence**: a signed receipt that a third party can verify.
+AgentId is a proposed open standard for agent identity and authority. It defines
+the signed objects, the byte representation, the delegation rules, the
+verification order, and the conformance vectors that let independent
+implementations agree.
 
-The central rule is that a signature proves origin, not current truth. A
-credential is immutable. The registry is mutable and signs versioned snapshots.
-The gate re-derives current state at the action boundary and records a receipt.
+Status: public draft `agentid/v0.1`. This repository contains the specification,
+JSON schemas, conformance fixtures, and a Python reference implementation. It is
+not production software. It is intended for review by the
+[AAIF Identity & Trust working group](https://aaif.io).
 
-## Status
+## The problem
 
-Phases 0, 1, 2, and 3 are implemented. The profile, core, conformance suite,
-registry, authority, agent sidecar, gate, evidence log, attestation adapters,
-object-state connectors, and CLI are present. Open Refinery integration is next.
-This is not production software.
+An autonomous agent crosses organization, runtime, model, and tool boundaries.
+At each boundary it must answer four questions without asking the agent to
+describe itself:
 
-## What is in this repository
+1. **Who is this agent?** Which principal is accountable, which account owns it,
+   and which definition and instance are running?
+2. **What may it do now?** Which actions, resources, budgets, and targets are
+   currently allowed?
+3. **Who authorized that?** Which signed grant, delegation chain, and account
+   ceiling produced the authority?
+4. **Why should this verifier believe it?** Which signature, snapshot version,
+   attestation, object state, and receipt support the claim?
 
-```text
-spec/                         Normative profile, schemas, vectors, fixtures
-packages/
-  signet-core/                Pure primitives: SCJ, Ed25519, scopes, models
-  signet-registry/            SQLite directory, events, signed snapshots, Unix socket
-  signet-authority/           Credential and grant issuance over the registry
-  signet-agent/               Instance key custody, credential cache, proofs
-  signet-gate/                Ordered verification, one decision, receipts
-  signet-evidence/            Append-only receipts, hash chain, verify, export
-  signet-attest/              Definition measurement and launch evidence
-  signet-connect/             Signed object-state statements from target systems
-  signet-cli/                 Operator CLI and end-to-end demo
-  signet-conformance/         Fixture runner and CLI
-decisions/                    Durable design decisions
-docs/                         Architecture and phase notes
-tests/                        Unit, property, contract, conformance, and integration tests
+Most agent systems answer these with a static API key, a capability string, or
+the agent's own description. Those answers collapse identity, authority, and
+evidence into one mutable value. They cannot express delegation, revocation,
+cross-domain trust, or a defensible audit trail.
+
+AgentId separates them:
+
+| Object | Question | Signed by | Mutable? |
+|---|---|---|---|
+| Credential | Who holds this key? | Authority | No |
+| Grant | What was delegated? | Authority | No |
+| Registry snapshot | Who owns what, and what is true now? | Registry | Yes, versioned |
+| Proof | Is the agent present for this action? | Agent instance key | No |
+| Attestation | What is actually running? | Launcher, platform, or hardware | No |
+| Object state | Is the target still active? | Connector | Yes, short-lived |
+| Receipt | What did the gate decide, and why? | Gate | No |
+
+The central rule is: **a signature proves origin, not current truth.** A
+credential is immutable. A registry is mutable and signs versioned snapshots.
+A gate re-derives current state at the action boundary and records a receipt.
+
+## What AgentId defines
+
+- **Canonical bytes.** AgentId Canonical JSON (SCJ) and a signed envelope with
+  a payload type and a key id.
+- **Post-quantum signatures.** ML-DSA-65 (default) and ML-DSA-87 (high
+  assurance). Ed25519 is verification-only for legacy migration. No RSA, no
+  hybrid, no keyset envelopes.
+- **Five identity layers.** Principal, account, definition, instance, and grant.
+- **Two source contracts.** Immutable credentials from an authority; mutable
+  signed snapshots from a registry.
+- **Delegation.** A capability scope grammar with decidable coverage, subset,
+  and attenuation rules; parent chains with expiry, depth, budget, and
+  `delegable_to` bindings; cascade revocation.
+- **A gate.** An ordered, fail-closed verification sequence that binds the
+  credential, proof, snapshot, attestation, delegation chain, object state, and
+  policy decision to one action.
+- **Evidence.** Signed allow and deny receipts, an append-only hash chain,
+  verification, and export.
+- **Conformance.** Fixed bytes and expected verdicts, including ML-DSA policy
+  and legacy rejection cases.
+
+## AAIF Identity & Trust fit
+
+The AAIF Identity & Trust working group describes its work as:
+
+> Defining portable identity and dynamic trust for autonomous agents —
+> delegation protocols, cross-domain identity, and how permissions flow across
+> agent-to-agent interactions.
+
+AgentId is designed for that scope.
+
+| WG priority | AgentId mechanism |
+|---|---|
+| Portable identity | A signed credential binds a process key to a principal, account, definition, and instance. It is canonical JSON, not a runtime object, so any runtime, gateway, or agent can carry and verify it. |
+| Dynamic trust | A registry signs versioned snapshots with freshness, rollback, and equivocation rules. The gate re-derives current state at action time instead of trusting a cached allow. |
+| Delegation protocols | Signed grants have a capability scope, attenuation rules, parent chains, depth and budget limits, expiry, and cascade revocation. A child cannot exceed its parent. |
+| Cross-domain identity | Registries are organization-specific. Verifiers pin trust anchors for foreign issuers, registries, gates, attestation roots, and connectors. No global registry is required. |
+| Permissions flow across agent-to-agent interactions | A gate sits at each action boundary. The agent proves possession; the gate resolves the registry, verifies attestation and object state, calls policy, and emits a signed receipt. The next agent or tool can verify the receipt without re-running the agent. |
+
+### Relationship to AAIF projects
+
+AgentId is a layer, not another protocol. It supplies signed identity and
+authority objects that AAIF projects can carry or enforce.
+
+| AAIF project | How AgentId fits |
+|---|---|
+| Model Context Protocol (MCP) | Bind a tool call to an agent credential, proof, grant, and receipt. MCP carries the call; AgentId answers who is calling and whether the call is authorized. |
+| Agent2Agent (A2A) | A delegating agent sends a signed grant and its credential chain. The receiving agent verifies the chain at its own gate instead of trusting an asserted caller identity. |
+| Agent Skills | A skill declares required actions and resources. The grant and gate enforce them. The definition digest binds the skill bundle that is actually running. |
+| AGENTS.md | Project instructions describe behavior. AgentId binds the definition that carries those instructions to a signed digest; it does not treat prose as authority. |
+| Open Responses | Model responses are output. AgentId binds the model definition and runtime instance; it does not validate response content. |
+| OpenEnv | Environment actions can be gated with the same credential, proof, grant, and receipt chain. |
+| OpenSandbox | A sandbox is an enforcement point. AgentId supplies the identity and authority context; the sandbox supplies isolation. |
+| Agent Router | A router can route on verified claims (principal, account, definition, assurance) instead of self-asserted labels. |
+| agentgateway | A gateway can call the same gate contract, emit receipts, and enforce object state at the network edge. |
+| Goose | An agent runtime can use the AgentId sidecar for key custody and proofs and place the gate at tool boundaries. |
+
+AgentId is **not** a certificate authority, an identity provider, an agent
+gateway, a transport protocol, a model API, a sandbox, a policy engine, or a
+discovery service. It defines the signed object model and the verification
+contract that those components use.
+
+See [`docs/aaif/proposal.md`](docs/aaif/proposal.md) for the full proposal.
+
+## Identity layers
+
+| Layer | Identity | Question answered |
+|---|---|---|
+| Principal | `principal:ian@acme` | Who is accountable? |
+| Account | `account:deploy-bot@acme` | Which durable agent account is acting? |
+| Definition | `definition:deploy-bot@1` | Which model, prompt, tools, and harness? |
+| Instance | `instance:run-01` | Which running process holds this key? |
+| Grant | `grant:...` | What authority was delegated, by whom, and until when? |
+
+A credential binds the instance key to the principal, account, definition, and
+grant at a point in time. A registry snapshot records the mutable facts about
+all five layers. A gate joins them for one action.
+
+## Trust model
+
+There are two source contracts, and they must not be collapsed.
+
+| Source | Object | Signer | Freshness |
+|---|---|---|---|
+| Authority | Credential, grant | Issuer key | Time window in the object |
+| Registry | Snapshot, entity records | Registry key | `max_age`, `max_ttl`, version, root |
+| Attestation | Launch or platform evidence | Attestation key | Time window and definition digest |
+| Connector | Object state | Connector key | Short TTL, object binding |
+| Gate | Receipt | Gate key | Time window; append-only log |
+
+A certificate authority cannot be the mutable directory. Its signed fields are
+immutable by design. Revoke-and-reissue is correct CA behavior; it is not a
+directory.
+
+## Gate verification
+
+The gate answers one question: allow or deny this action now, with evidence. It
+fails closed and emits a receipt for both outcomes.
+
+1. Credential signature and time window.
+2. Credential model and trust anchor.
+3. Proof of possession and binding to the action, resource, input hash, and
+   credential.
+4. Proof nonce replay, using state that survives a restart.
+5. Signed registry snapshot signature, freshness, version, rollback, and
+   equivocation.
+6. Snapshot integrity and inclusion proof.
+7. Principal, account, definition, instance, and grant bindings.
+8. Attestation strength and attestation evidence.
+9. Delegation chain and attenuation.
+10. Effective scope: signed grant ∩ registry grant ∩ account ceiling.
+11. Object state, when policy requires it.
+12. Policy decision.
+13. Signed receipt and evidence append.
+
+The verifier runs outside the agent's write scope. That is a deployment
+property; the profile states it because no signature can prove where the
+verifier runs.
+
+## Delegation
+
+A grant carries a signed scope:
+
+```json
+{
+  "capabilities": [
+    {"action": "github.issue.read", "resource": "repo:acme/**"}
+  ],
+  "constraints": {"tokens": 1000}
+}
 ```
 
-The product phases:
+- Actions are hierarchical, dot-separated names.
+- Resources are URI-shaped with single-level `*` and multi-level `**`.
+- A wildcard action requires a wildcard resource at the same or higher level.
+- A child scope must be a subset of its parent. Attenuation is decidable.
+- A chain checks parent link, expiry, depth, budget, `delegable_to`, and
+  minimum registry version on every action.
+- A revoked, suspended, expired, or narrowed parent invalidates the child
+  without a second revocation call.
 
-| Phase | Products | Status |
-|---|---|---|
-| 0 | Spec, core, conformance | Complete |
-| 1 | Registry, authority, agent, CLI | Complete |
-| 2 | Gate, evidence, CLI verification | Complete |
-| 3 | Attest, connect | Complete |
-| 4 | Open Refinery integration | Next |
+## Evidence
+
+Every decision produces a signed receipt with the credential hash, action,
+resource, input hash, registry version and root, decision, reason, and
+timestamp. Receipts are appended to an append-only hash chain. An auditor can
+verify individual receipts, verify the chain, and export a self-contained
+bundle. Trust anchors stay with the auditor; the bundle does not ship them.
+
+## Security posture
+
+- **Signatures.** ML-DSA-65/87 only for new objects. Ed25519 is verification-only
+  for legacy migration. No RSA, hybrid, or keyset envelopes.
+- **Gate state.** Nonces and last-seen snapshot versions/roots persist across
+  restarts. An in-memory replay cache is not sufficient.
+- **Strict defaults.** The reference CLI requires a signed grant, attestation
+  evidence, an issuer binding, and a registry binding at the gate.
+- **Key custody.** The reference CLI stores keys as `0600` files in one state
+  directory for local demonstration. Production deployments must use an HSM,
+  KMS, keychain, or separate processes. The agent sidecar never exports its
+  private key.
+- **Transport.** The local Unix socket is `0600`. Production network transport
+  requires TLS with peer authentication.
+- **Audit.** The full threat model, signed-object inventory, findings, and
+  residual risks are in [`docs/security-audit.md`](docs/security-audit.md).
 
 ## Quickstart
 
 ```bash
 uv sync
 uv run pytest
-uv run signet demo
-uv run signet-conformance run
+uv run agentid-conformance run
+uv run agentid demo
+uv run agentid demo --crypto-mode ml-dsa-87
 ```
 
-`signet demo` runs the local loop in a temporary directory and prints a JSON
-report with twenty-five checks. All checks must be `true`.
+`agentid demo` runs the full local loop in a temporary directory and prints a
+JSON report. `agentid-conformance run` executes 114 cases, including ML-DSA and
+legacy policy vectors.
 
-## Local loop
+## Key generation and client experience
 
-```bash
-signet init
-signet registry register-principal --id principal:ian@acme --org acme
-signet registry register-account   --id account:deploy-bot   --principal principal:ian@acme   --handle deploy-bot@open-refinery.agent   --scope '{"capabilities":[{"action":"github.issue.read","resource":"repo:acme/**"}],"constraints":{"tokens":1000}}'
-signet registry publish-definition   --id definition:deploy-bot@1   --account account:deploy-bot   --name deploy-bot   --harness open-refinery   --digest sha256:abababababababababababababababababababababababababababababababab
-signet registry register-instance   --id instance:run-01   --definition definition:deploy-bot@1   --agent-key   --attestation launcher
-signet authority issue-grant   --account account:deploy-bot   --scope '{"capabilities":[{"action":"github.issue.read","resource":"repo:acme/**"}],"constraints":{"tokens":1000}}'   --budget '{"tokens":1000}'   --depth 2   --delegable-to account:child-bot
+ML-DSA key generation is fast. On the reference machine (Apple Silicon,
+`cryptography 51.0.1`, CPython 3.11), 500 iterations give:
+
+| Operation | Median | p95 |
+|---|---:|---:|
+| ML-DSA-65 key generation | 0.067 ms | 0.074 ms |
+| ML-DSA-87 key generation | 0.088 ms | 0.094 ms |
+| ML-DSA-65 sign | 0.192 ms | 0.529 ms |
+| ML-DSA-65 verify | 0.063 ms | 0.066 ms |
+| ML-DSA-87 sign | 0.223 ms | 0.578 ms |
+| ML-DSA-87 verify | 0.096 ms | 0.102 ms |
+| Ed25519 key generation (legacy) | 0.018 ms | 0.019 ms |
+| Ed25519 sign (legacy) | 0.021 ms | 0.021 ms |
+| Ed25519 verify (legacy) | 0.043 ms | 0.043 ms |
+
+The numbers are order-of-magnitude guidance, not a service-level guarantee.
+They depend on the CPU, the provider, and the process overhead. On a smaller
+container or a busy host, expect a few times these values. Inside an HSM or
+KMS, the network or device call dominates.
+
+What this means in practice:
+
+- **One-time operator setup.** `agentid init` creates the authority, registry,
+  gate, agent, attestation, and connector keys, writes `config.json`, and
+  creates the registry database. The command takes about **0.5 s** wall time,
+  almost all of it Python and `uv` startup; the six key generations together are
+  under **1 ms**. There is no interactive step and no network call.
+- **Agent startup.** An agent instance key generated at process start adds
+  **under 0.1 ms** to startup. The private key stays in the sidecar or key
+  store; the public key travels in the credential.
+- **Per action.** A proof signature costs about **0.2 ms**. A gate verifies the
+  credential, proof, snapshot, grant, attestation, and receipt signatures in the
+  **low milliseconds**, plus registry and policy work. A cached snapshot avoids
+  a registry round trip. Network latency, not ML-DSA math, is the dominant cost.
+- **Relying party.** The first interaction needs pinned trust anchors and a
+  snapshot. Later checks use the local trust store and persistent gate state.
+  The client sees a normal JSON request/response, not a key ceremony.
+- **Payload size.** ML-DSA public keys are about 2.6 KB (65) and 3.5 KB (87).
+  A signed envelope is about 3.4 KB (65) and 4.7 KB (87), compared with a few
+  hundred bytes for Ed25519. This is the main visible cost: larger credential,
+  proof, snapshot, and receipt bodies. Plan transport limits and avoid resending
+  proofs. The secret seed encoding is still small (about 61 bytes of text).
+- **No RSA-style delay.** There is no multi-second RSA key generation, and no
+  hybrid or keyset envelope. ML-DSA key generation is effectively instant.
+- **HSM and KMS.** Production keys should be generated inside the HSM, KMS, or
+  keychain, not in the agent process. Provisioning is a one-time operational
+  step; signing and verification then add the device or network call.
+- **Signing is randomized.** ML-DSA signatures are not deterministic. Do not
+  cache a signature and expect the same bytes. Replay protection is the proof
+  nonce and the gate's persistent nonce store.
+
+## Repository layout
+
+```text
+spec/                         Normative profile, schemas, vectors, fixtures
+src/agentid/
+  core/                       SCJ, ML-DSA crypto, models, scope, Merkle
+  registry/                   SQLite directory, events, signed snapshots
+  authority/                  Credential and grant issuance
+  agent/                      Instance key custody, credential cache, proofs
+  gate/                       Ordered verification, decisions, receipts
+  evidence/                   Append-only receipts, hash chain, export
+  attest/                     Definition measurement and launch evidence
+  connect/                    Signed object-state statements
+  cli/                        Operator CLI and end-to-end demo
+  conformance/                Fixture runner and CLI
+tests/                        Unit, property, contract, conformance, integration
+docs/                         Architecture, AAIF proposal, security audit
+scripts/                      Fixture generators
 ```
 
-Create launch evidence for the definition digest, then issue a credential:
+This is one Python distribution (`agentidlib`) with internal modules. The
+runtime trust boundaries remain separate modules; they are not separate
+distributions or products.
 
-```bash
-signet attest measure   --definition-digest sha256:abababababababababababababababababababababababababababababababab   --instance instance:run-01   --strength launcher   --launcher launcher:open-refinery > attestation.json
-signet authority issue-credential   --account account:deploy-bot   --definition definition:deploy-bot@1   --instance instance:run-01   --grant grant:<id>   --agent-key   --attestation-file attestation.json
-```
-
-Save the credential envelope, load it into the sidecar, and get a proof:
-
-```bash
-signet agent load-credential --file credential.json
-signet agent proof   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555 > proof.json
-```
-
-Run the gate, then verify the receipt and the evidence chain:
-
-```bash
-signet gate check   --credential-file credential.json   --proof-file proof.json   --attestation-file attestation.json   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
-signet evidence verify
-signet evidence export --output bundle.json
-```
-
-Add a target-state check when the action needs it:
-
-```bash
-signet connect check --object github:acme/widgets > object.json
-signet gate check   --credential-file credential.json   --proof-file proof.json   --attestation-file attestation.json   --object-ref github:acme/widgets   --require-object-state   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
-```
-
-Every command writes JSON. Global flags (`--state-dir`, `--json`, `--now`,
-`--actor`, `--socket`) go before the command. Exit codes: `0` success, `2`
-usage, `3` denied, `4` unavailable, `5` verification failed.
-
-## Gate and evidence
-
-The gate verifies, in order:
-
-1. credential signature and time window;
-2. proof of possession and its binding to the request;
-3. proof nonce replay;
-4. signed registry snapshot freshness, rollback, and equivocation;
-5. principal, account, definition, instance, and grant bindings;
-6. attestation strength and optional attestation evidence;
-7. delegation chain and attenuation;
-8. effective scope;
-9. object state, when required;
-10. policy;
-11. receipt emission.
-
-Attestation evidence must bind the current definition digest and instance. The
-gate rejects a mismatch even when the credential is valid. Object-state
-statements are short-lived and signed by a connect key. A suspended, revoked,
-unknown, stale, or unreachable target is a denial.
-
-The gate fails closed at every step and emits a receipt for allow and deny. The
-receipt is signed by the gate key and appended to the evidence log. The evidence
-log is an append-only SQLite table with a hash chain. `signet evidence verify`
-checks the signatures and the chain. `signet evidence export` writes a
-self-contained bundle; trust anchors stay with the auditor.
-
-## Two-process Unix socket
-
-The registry can serve the same contract over a Unix socket:
-
-```bash
-# terminal 1
-signet init
-signet registry serve --socket /tmp/signet.sock
-
-# terminal 2, same state directory
-signet --socket /tmp/signet.sock registry snapshot
-signet --socket /tmp/signet.sock registry register-principal   --id principal:remote@acme --org acme
-```
-
-The socket is mode `0600`. The local adapter uses HTTP/JSON; mTLS and operator
-tokens are Phase 5 work. The authority and gate accept either the local registry
-or the socket client because both implement the same `snapshot` and `register`
-surface.
-
-## Library use
-
-### Core
-
-```python
-from signet import canonical, crypto
-
-payload = {"a": 2, "b": 1}
-assert canonical.encode(payload) == b'{"a":2,"b":1}'
-
-pair = crypto.generate_keypair()
-envelope = crypto.sign(
-    {"type": "signet.test.payload.v1", "value": 42},
-    "signet.test.payload.v1",
-    pair,
-)
-verified = crypto.verify(
-    envelope,
-    "signet.test.payload.v1",
-    crypto.TrustStore.from_public_keys(pair.public_text),
-)
-```
-
-A verifier always receives the clock. Core never reads one implicitly.
-
-### Registry, authority, agent, gate, evidence, attest, connect
-
-```python
-from signet import crypto
-from signet_agent import AgentSidecar
-from signet_attest import AttestationAdapter, DefinitionManifest
-from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
-from signet_connect import ConnectService, GitHubConnector
-from signet_evidence import EvidenceStore
-from signet_gate import Gate, GateConfig
-from signet_registry import Registry, Store
-
-registry = Registry(
-    Store("registry.db"),
-    crypto.generate_keypair(),
-    registry_id="registry:acme",
-)
-authority = Authority(
-    LocalEd25519Signer(crypto.generate_keypair()),
-    registry,
-    registry.trust_store,
-    config=AuthorityConfig(issuer_id="authority:acme"),
-    registry_id="registry:acme",
-    attestation_store=attest_trust_store,
-)
-manifest = DefinitionManifest(
-    model="gpt-5",
-    prompt="You are a release bot.",
-    tools=("github.issue.read",),
-    config={"temperature": 0},
-    harness="open-refinery",
-)
-attest = AttestationAdapter(attest_key, strength="launcher", launcher="launcher:open-refinery")
-evidence = attest.measure(manifest, "instance:run-01", now=1_786_000_000)
-gate = Gate(
-    registry,
-    authority_store=authority.trust_store,
-    registry_store=registry.trust_store,
-    key=gate_key,
-    config=GateConfig(gate_id="gate:acme"),
-    evidence=EvidenceStore("evidence.db", gate_trust_store),
-    attestation_store=attest_trust_store,
-    object_state=ConnectService(connect_key, {"github": GitHubConnector(token=github_token)}),
-    object_state_store=connect_trust_store,
-)
-```
-
-The CLI and the demo show the full sequence.
-
-## The profile
+## Read next
 
 - [Specification overview](spec/README.md)
 - [Canonical JSON](spec/01-canonical-json.md)
-- [Envelope and keys](spec/02-envelope.md)
+- [Envelope and ML-DSA](spec/02-envelope.md)
 - [Scope grammar](spec/03-scope.md)
 - [Signed snapshots](spec/04-snapshots.md)
 - [Verification order and deny codes](spec/05-verification.md)
 - [Conformance suite](spec/06-conformance.md)
 - [Architecture](docs/architecture.md)
-- [Phase 1 report](docs/phase-1.md)
-- [Phase 2 report](docs/phase-2.md)
-- [Phase 3 report](docs/phase-3.md)
-
-The research space that produced this profile is
-[`tacoda/agent-registries`](../agent-registries). The profile here is the
-durable, implementation-facing part; the research space remains the place for
-product direction and open questions.
-
-## Design rules
-
-1. One product, one question. Products compose over signed JSON, not by
-   importing each other.
-2. Core is pure. No network, database, key store, clock, or policy.
-3. Products take `now` from the caller. Only the CLI and the Unix-socket server
-   read a clock at the edge.
-4. The registry never signs a credential and never accepts an agent account as
-   a writer.
-5. The authority never holds mutable scope as its source of truth. It reads a
-   fresh signed snapshot.
-6. The gate fails closed and emits a receipt for allow and deny.
-7. Attestation evidence binds the measured definition digest, instance, and
-   strength. A mismatch is a denial.
-8. Connectors hold target credentials. The gate holds only their public keys.
-   A connector failure is a denial, not a clean state.
-9. The evidence log is append-only. Trust anchors are pinned by the auditor,
-   not shipped in the bundle.
-10. The agent sidecar never exports its private key.
-11. The verifier runs outside the agent's write scope. That is a deployment
-    property, not a file format.
-12. The spec is normative. If an implementation disagrees, the conformance suite
-    decides which is wrong.
+- [AAIF proposal](docs/aaif/proposal.md)
+- [Security audit](docs/security-audit.md)
 
 ## Naming
 
-- Repository and project: **Signet**
-- Python import package: `signet`
-- PyPI distribution: `signetlib` (proposed; `signet` is taken)
-- CLI: `signet`, `signet-conformance`
+- Standard and project: **AgentId**
+- Profile version: `agentid/v0.1`
+- Python import package: `agentid`
+- PyPI distribution: `agentidlib` (`agentid` is taken)
+- CLI: `agentid`, `agentid-conformance`
 
 ## License
 
-Apache-2.0. Documentation and schemas are intended to be contributed under
-CC-BY-4.0 when the profile moves to a neutral home.
+Apache-2.0 for code. Documentation and schemas are intended to be contributed
+under CC-BY-4.0 when the profile moves to a neutral home.

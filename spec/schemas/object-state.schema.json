@@ -1,5 +1,5 @@
 {
-  "$id": "urn:signet:schema:v0.1:object-state",
+  "$id": "urn:agentid:schema:v0.1:object-state",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -7,10 +7,10 @@
       "type": "object"
     },
     "expires_at": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "issued_at": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
     },
     "object": {
       "maxLength": 512,
@@ -23,10 +23,10 @@
       "type": "string"
     },
     "state": {
-      "$ref": "urn:signet:schema:v0.1:common#/$defs/objectState"
+      "$ref": "urn:agentid:schema:v0.1:common#/$defs/objectState"
     },
     "type": {
-      "const": "signet.object_state.v1"
+      "const": "agentid.object_state.v1"
     }
   },
   "required": [

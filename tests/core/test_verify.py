@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from signet import crypto, merkle, models, verify
-from signet.deny import DenyReason
-from signet.errors import VerificationError
+from agentid import crypto, merkle, models, verify
+from agentid.core.deny import DenyReason
+from agentid.core.errors import VerificationError
 
 T0 = 1_786_000_000
 
