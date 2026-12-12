@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "action": {
+      "maxLength": 256,
+      "pattern": "^(\\*|[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*)$",
+      "type": "string"
+    },
+    "attestation": {
+      "enum": [
+        "self",
+        "launcher",
+        "platform",
+        "hardware"
+      ]
+    },
+    "capability": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "resource": {
+          "$ref": "#/$defs/resource"
+        }
+      },
+      "required": [
+        "action",
+        "resource"
+      ],
+      "title": "Capability",
+      "type": "object"
+    },
+    "concreteAction": {
+      "maxLength": 256,
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*$",
+      "type": "string"
+    },
+    "concreteResource": {
+      "maxLength": 2048,
+      "pattern": "^[a-z][a-z0-9+.-]*:[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*$",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "definitionStatus": {
+      "enum": [
+        "published",
+        "deprecated",
+        "retired"
+      ]
+    },
+    "digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "entityId": {
+      "maxLength": 512,
+      "pattern": "^[a-z][a-z0-9+.-]*:[^\\s]+$",
+      "type": "string"
+    },
+    "entityStatus": {
+      "enum": [
+        "active",
+        "suspended",
+        "revoked",
+        "retired"
+      ]
+    },
+    "grantStatus": {
+      "enum": [
+        "active",
+        "narrowed",
+        "suspended",
+        "revoked",
+        "expired"
+      ]
+    },
+    "instanceStatus": {
+      "enum": [
+        "active",
+        "expired",
+        "revoked"
+      ]
+    },
+    "int53": {
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991,
+      "type": "integer"
+    },
+    "keyId": {
+      "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
+      "type": "string"
+    },
+    "merkleStep": {
+      "additionalProperties": false,
+      "properties": {
+        "hash": {
+          "$ref": "#/$defs/digest"
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "side",
+        "hash"
+      ],
+      "title": "MerkleStep",
+      "type": "object"
+    },
+    "nonce": {
+      "maxLength": 256,
+      "minLength": 8,
+      "type": "string"
+    },
+    "objectState": {
+      "enum": [
+        "active",
+        "suspended",
+        "revoked",
+        "unknown"
+      ]
+    },
+    "publicKey": {
+      "pattern": "^ed25519:[A-Za-z0-9_-]{43}$",
+      "type": "string"
+    },
+    "resource": {
+      "maxLength": 2048,
+      "pattern": "^[a-z][a-z0-9+.-]*:[A-Za-z0-9._~*-]+(/[A-Za-z0-9._~*-]+)*$",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "capabilities": {
+          "items": {
+            "$ref": "#/$defs/capability"
+          },
+          "maxItems": 256,
+          "type": "array"
+        },
+        "constraints": {
+          "additionalProperties": {
+            "$ref": "#/$defs/uint53"
+          },
+          "maxProperties": 32,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "capabilities"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "timestamp": {
+      "$ref": "#/$defs/uint53"
+    },
+    "uint53": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$id": "urn:signet:schema:v0.1:common",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

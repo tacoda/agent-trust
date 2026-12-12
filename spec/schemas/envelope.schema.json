@@ -1,0 +1,44 @@
+{
+  "$id": "urn:signet:schema:v0.1:envelope",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "payload": {
+      "type": "object"
+    },
+    "sig": {
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "Ed25519"
+        },
+        "crit": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0,
+          "type": "array"
+        },
+        "kid": {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/keyId"
+        },
+        "value": {
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alg",
+        "kid",
+        "value"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "payload",
+    "sig"
+  ],
+  "title": "Envelope",
+  "type": "object"
+}

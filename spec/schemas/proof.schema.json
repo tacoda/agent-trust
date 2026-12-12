@@ -1,0 +1,46 @@
+{
+  "$id": "urn:signet:schema:v0.1:proof",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/concreteAction"
+    },
+    "credential_hash": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+    },
+    "exp": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "ext": {
+      "type": "object"
+    },
+    "iat": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "input_hash": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+    },
+    "nonce": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/nonce"
+    },
+    "resource": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/concreteResource"
+    },
+    "type": {
+      "const": "signet.proof.v1"
+    }
+  },
+  "required": [
+    "type",
+    "credential_hash",
+    "action",
+    "resource",
+    "input_hash",
+    "nonce",
+    "iat",
+    "exp"
+  ],
+  "title": "ProofPayload",
+  "type": "object"
+}

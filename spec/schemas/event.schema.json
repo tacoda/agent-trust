@@ -1,0 +1,72 @@
+{
+  "$id": "urn:signet:schema:v0.1:event",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+    },
+    "after_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "at": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "before_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "entity": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+    },
+    "hash": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+    },
+    "kind": {
+      "const": "event"
+    },
+    "operation": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prev_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "seq": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind",
+    "seq",
+    "entity",
+    "operation",
+    "actor",
+    "at",
+    "hash"
+  ],
+  "title": "Event",
+  "type": "object"
+}

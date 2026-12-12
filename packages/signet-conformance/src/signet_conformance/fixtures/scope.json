@@ -1,0 +1,285 @@
+{
+  "cases": [
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets"
+      },
+      "expected": true,
+      "id": "scope/covers-single-star",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/*"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets/comments"
+      },
+      "expected": true,
+      "id": "scope/covers-double-star",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/**"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme"
+      },
+      "expected": true,
+      "id": "scope/double-star-matches-zero-segments",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/**"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets/comments"
+      },
+      "expected": false,
+      "id": "scope/single-star-does-not-cross-segments",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/*"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/**"
+      },
+      "expected": false,
+      "id": "scope/single-star-does-not-cover-double-star",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/*"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets"
+      },
+      "expected": true,
+      "id": "scope/action-wildcard",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "*",
+        "resource": "repo:acme/**"
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "issue:acme/widgets"
+      },
+      "expected": false,
+      "id": "scope/scheme-mismatch",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/*"
+      }
+    },
+    {
+      "action": "github.issue.read",
+      "capability": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/**"
+      },
+      "expected": true,
+      "id": "scope/matches-concrete",
+      "kind": "scope.matches",
+      "resource": "repo:acme/widgets"
+    },
+    {
+      "action": "github.issue.write",
+      "capability": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/**"
+      },
+      "expected": false,
+      "id": "scope/matches-wrong-action",
+      "kind": "scope.matches",
+      "resource": "repo:acme/widgets"
+    },
+    {
+      "child": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/*"
+          }
+        ],
+        "constraints": {
+          "tokens": 500
+        }
+      },
+      "expected": true,
+      "id": "scope/subset-valid",
+      "kind": "scope.subset",
+      "parent": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/**"
+          }
+        ],
+        "constraints": {
+          "tokens": 1000
+        }
+      }
+    },
+    {
+      "child": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:**"
+          }
+        ],
+        "constraints": {
+          "tokens": 500
+        }
+      },
+      "expected": false,
+      "id": "scope/subset-widen",
+      "kind": "scope.subset",
+      "parent": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/*"
+          }
+        ],
+        "constraints": {
+          "tokens": 1000
+        }
+      }
+    },
+    {
+      "child": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/*"
+          }
+        ],
+        "constraints": {
+          "tokens": 1500
+        }
+      },
+      "expected": false,
+      "id": "scope/subset-constraint-widen",
+      "kind": "scope.subset",
+      "parent": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/**"
+          }
+        ],
+        "constraints": {
+          "tokens": 1000
+        }
+      }
+    },
+    {
+      "child": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/*"
+          }
+        ],
+        "constraints": {}
+      },
+      "expected": false,
+      "id": "scope/subset-missing-constraint",
+      "kind": "scope.subset",
+      "parent": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/**"
+          }
+        ],
+        "constraints": {
+          "tokens": 1000
+        }
+      }
+    },
+    {
+      "ceiling": {
+        "capabilities": [
+          {
+            "action": "*",
+            "resource": "repo:**"
+          }
+        ],
+        "constraints": {
+          "tokens": 2000
+        }
+      },
+      "expected": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/widgets"
+          }
+        ],
+        "constraints": {
+          "tokens": 500
+        }
+      },
+      "id": "scope/effective",
+      "kind": "scope.effective",
+      "registry": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/widgets"
+          }
+        ],
+        "constraints": {
+          "tokens": 500
+        }
+      },
+      "signed": {
+        "capabilities": [
+          {
+            "action": "github.issue.read",
+            "resource": "repo:acme/**"
+          }
+        ],
+        "constraints": {
+          "tokens": 1000
+        }
+      }
+    },
+    {
+      "child": {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets"
+      },
+      "expect_error": "scope_invalid",
+      "id": "scope/reject-double-star-not-final",
+      "kind": "scope.covers",
+      "parent": {
+        "action": "github.issue.read",
+        "resource": "repo:**/widgets"
+      }
+    }
+  ],
+  "suite": "signet/v0.1"
+}

@@ -1,0 +1,45 @@
+{
+  "keys": {
+    "attacker": {
+      "kid": "ed25519:aIlNWPGPLDTUnrL0sRDgQs0PMVCk3DkkPX9jvVmMB4M",
+      "public_key": "ed25519:F0VTtFbd38aQjsqxwQH-arIeK6oGF3lbfUOmNIKZP9U",
+      "seed": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+    },
+    "attest": {
+      "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+      "public_key": "ed25519:3eO8zsfzpmoRFfRdcg9NwTXDrnxOItyjj9se_WpJX_g",
+      "seed": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf"
+    },
+    "connect": {
+      "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+      "public_key": "ed25519:T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ",
+      "seed": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    },
+    "gate": {
+      "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+      "public_key": "ed25519:JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0",
+      "seed": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    "instance": {
+      "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+      "public_key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+      "seed": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+    },
+    "issuer": {
+      "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+      "public_key": "ed25519:A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    "other_instance": {
+      "kid": "ed25519:UZyuk-k60BHXhTVYlEBe2PqBYsblStoTO7ttu5Mt9Xs",
+      "public_key": "ed25519:zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o",
+      "seed": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"
+    },
+    "registry": {
+      "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+      "public_key": "ed25519:Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+      "seed": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    }
+  },
+  "suite": "signet/v0.1"
+}

@@ -1,0 +1,36 @@
+[project]
+name = "signet-conformance"
+version = "0.1.0"
+description = "Signet conformance runner: executes the normative fixtures against an implementation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Tacoda" }]
+dependencies = [
+  "signet-core",
+]
+
+[project.scripts]
+signet-conformance = "signet_conformance.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+signet-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/signet_conformance"]
+include = [
+  "src/signet_conformance/fixtures/*.json",
+  "src/signet_conformance/fixtures/README.md",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/signet_conformance",
+  "src/signet_conformance/fixtures",
+  "README.md",
+]

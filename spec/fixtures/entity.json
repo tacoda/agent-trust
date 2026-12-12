@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "id": "principal:ian@acme",
+        "kind": "principal"
+      },
+      "id": "entity/parse-principal",
+      "kind": "entity.parse",
+      "value": {
+        "ext": {},
+        "id": "principal:ian@acme",
+        "kind": "principal",
+        "org": "acme",
+        "status": "active",
+        "version": 1
+      }
+    },
+    {
+      "expect_error": "model_invalid",
+      "id": "entity/reject-unknown-kind",
+      "kind": "entity.parse",
+      "value": {
+        "id": "robot:x",
+        "kind": "robot"
+      }
+    },
+    {
+      "expected": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+      "id": "entity/hash",
+      "kind": "models.entity_hash",
+      "value": {
+        "ext": {},
+        "id": "principal:ian@acme",
+        "kind": "principal",
+        "org": "acme",
+        "status": "active",
+        "version": 1
+      }
+    }
+  ],
+  "suite": "signet/v0.1"
+}

@@ -1,0 +1,118 @@
+{
+  "$id": "urn:signet:schema:v0.1:receipt",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "account": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "action": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/concreteAction"
+    },
+    "at": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "claims": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credential_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decision": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/decision"
+    },
+    "ext": {
+      "type": "object"
+    },
+    "gate": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+    },
+    "id": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+    },
+    "input_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "merkle_root": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "registry_id": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "registry_version": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resource": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/concreteResource"
+    },
+    "type": {
+      "const": "signet.receipt.v1"
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "decision",
+    "reason",
+    "action",
+    "resource",
+    "at",
+    "gate"
+  ],
+  "title": "ReceiptPayload",
+  "type": "object"
+}

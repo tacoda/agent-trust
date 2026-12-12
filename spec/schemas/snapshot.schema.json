@@ -1,0 +1,104 @@
+{
+  "$id": "urn:signet:schema:v0.1:snapshot",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "entities": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "entity": {
+            "type": "object"
+          },
+          "hash": {
+            "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+          },
+          "id": {
+            "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "urn:signet:schema:v0.1:common#/$defs/merkleStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "hash"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "entity_count": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+    },
+    "event_hash": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+    },
+    "event_seq": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+    },
+    "expires_at": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "issued_at": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/timestamp"
+    },
+    "merkle_root": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+    },
+    "prev_root": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prev_version": {
+      "anyOf": [
+        {
+          "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "registry_id": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/entityId"
+    },
+    "type": {
+      "const": "signet.registry.snapshot.v1"
+    },
+    "version": {
+      "$ref": "urn:signet:schema:v0.1:common#/$defs/uint53"
+    }
+  },
+  "required": [
+    "type",
+    "registry_id",
+    "version",
+    "issued_at",
+    "expires_at",
+    "entity_count",
+    "entities",
+    "merkle_root",
+    "event_seq",
+    "event_hash"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}
