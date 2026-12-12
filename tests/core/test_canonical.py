@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import canonical
-from agentid.core.errors import CanonicalJSONError
+from agent_trust import canonical
+from agent_trust.core.errors import CanonicalJSONError
 
 
 @pytest.mark.parametrize(

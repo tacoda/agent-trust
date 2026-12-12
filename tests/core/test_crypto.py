@@ -4,8 +4,8 @@ import copy
 
 import pytest
 
-from agentid import canonical, crypto
-from agentid.core.errors import (
+from agent_trust import canonical, crypto
+from agent_trust.core.errors import (
     AlgorithmError,
     EnvelopeError,
     InvalidSignatureError,
@@ -14,8 +14,8 @@ from agentid.core.errors import (
     UntrustedKeyError,
 )
 
-PAYLOAD = {"type": "agentid.test.payload.v1", "value": 42}
-PAYLOAD_TYPE = "agentid.test.payload.v1"
+PAYLOAD = {"type": "agent-trust.test.payload.v1", "value": 42}
+PAYLOAD_TYPE = "agent-trust.test.payload.v1"
 
 
 def test_key_encodings_roundtrip(keys):
@@ -46,13 +46,13 @@ def test_sign_and_verify(keys, issuer_store):
 
 def test_signed_bytes_include_domain_and_type():
     message = crypto.signed_bytes(PAYLOAD, PAYLOAD_TYPE)
-    assert message.startswith(b"agentid.v1." + PAYLOAD_TYPE.encode() + b"\x00")
+    assert message.startswith(b"agent-trust.v1." + PAYLOAD_TYPE.encode() + b"\x00")
     assert message.endswith(canonical.encode(PAYLOAD))
 
 
 def test_sign_requires_matching_type(keys):
     with pytest.raises(PayloadTypeError):
-        crypto.sign({"type": "agentid.other.v1"}, PAYLOAD_TYPE, keys.issuer)
+        crypto.sign({"type": "agent-trust.other.v1"}, PAYLOAD_TYPE, keys.issuer)
     with pytest.raises(PayloadTypeError):
         crypto.sign({"value": 1}, PAYLOAD_TYPE, keys.issuer)
 
@@ -60,7 +60,7 @@ def test_sign_requires_matching_type(keys):
 def test_verify_requires_matching_type(keys, issuer_store):
     envelope = crypto.sign(PAYLOAD, PAYLOAD_TYPE, keys.issuer)
     with pytest.raises(PayloadTypeError):
-        crypto.verify(envelope, "agentid.other.v1", issuer_store)
+        crypto.verify(envelope, "agent-trust.other.v1", issuer_store)
 
 
 def test_verify_rejects_untrusted_key(keys, issuer_store):

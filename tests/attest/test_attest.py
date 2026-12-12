@@ -4,8 +4,8 @@ import copy
 
 import pytest
 
-from agentid import crypto, models
-from agentid.attest import (
+from agent_trust import crypto, models
+from agent_trust.attest import (
     AttestationAdapter,
     DefinitionManifest,
     MissingLauncher,
@@ -14,8 +14,8 @@ from agentid.attest import (
     self_adapter,
     verify_evidence,
 )
-from agentid.core.deny import DenyReason
-from agentid.core.errors import InvalidSignatureError, VerificationError
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import InvalidSignatureError, VerificationError
 
 T0 = 1_786_000_000
 

@@ -1,4 +1,4 @@
-# AgentId profile v0.1
+# Agent Trust profile v0.1
 
 Status: pre-release. This is the normative profile for delegated agent
 authority. It defines the bytes, the payload shapes, the verification order, and
@@ -27,8 +27,9 @@ directory.
 
 ## What is normative
 
-- AgentId Canonical JSON (SCJ) and the signed envelope.
+- Agent Trust Canonical JSON (AT-CJ) and the signed envelope.
 - The ML-DSA-65/ML-DSA-87 signature profile and the Ed25519 legacy rule.
+- The definition publisher signature and its pinned-key policy.
 - The payload schemas in `schemas/`.
 - The capability scope grammar and attenuation rules.
 - Signed snapshot freshness, version, and Merkle rules.
@@ -60,9 +61,9 @@ are the vectors.
 
 ## Versioning
 
-- The profile version is `agentid/v0.1`.
+- The profile version is `agent-trust/v0.1`.
 - Signed payload types carry their own version, for example
-  `agentid.credential.v1`.
+  `agent-trust.credential.v1`.
 - A breaking change is a new payload type or a new profile version. It is never
   a silent field change inside an existing type.
 - Additive fields travel in `ext`. Unknown fields in a signed payload are covered
@@ -79,19 +80,19 @@ are the vectors.
   demonstrate that it rejects Ed25519 under an ML-DSA policy and accepts it only
   when an explicit legacy policy is set.
 - RSA, hybrid signatures, and multi-key keyset envelopes are not part of
-  `agentid/v0.1`.
+  `agent-trust/v0.1`.
 
 ## Conformance
 
-An implementation conforms to `agentid/v0.1` when it can run the cases in
+An implementation conforms to `agent-trust/v0.1` when it can run the cases in
 `fixtures/` and produce the expected verdicts and values.
 
 ```bash
-uv run agentid-conformance run
-uv run agentid-conformance run --json
+uv run agent-trust-conformance run
+uv run agent-trust-conformance run --json
 ```
 
-The reference implementation in [`src/agentid`](../src/agentid) passes all
+The reference implementation in [`src/agent_trust`](../src/agent_trust) passes all
 cases. A second implementation does not need to use this code; it needs to
 agree on the bytes and the verdicts.
 
@@ -101,17 +102,18 @@ agree on the bytes and the verdicts.
 - A certificate authority. The authority is a credential service over a signer.
 - A launcher. Attestation adapters measure what a launcher started.
 - A global authority registry. Authority data is organization-specific.
-- A model-alignment or prompt-injection detector. Identity binds the definition,
-  not the output.
+- A model-alignment or prompt-injection detector. The credential binds the
+  definition, not the output.
 - A human identity provider. The principal comes from the organization's IdP.
 
 ## Relationship to AAIF
 
-AgentId is proposed as the portable identity and dynamic trust layer for the
-AAIF Identity & Trust working group. It does not replace the AAIF protocols and
-runtimes. It supplies the signed object model that they can carry:
+Agent Trust is proposed as the authority and dynamic-trust layer for the AAIF
+Identity & Trust working group. Identity is an input from an identity provider;
+Agent Trust does not replace the identity provider. It supplies the signed object
+model that AAIF protocols and runtimes can carry:
 
-- a portable identity credential;
+- a portable identity credential as input;
 - a delegated grant with decidable attenuation;
 - a signed registry snapshot with freshness and rollback rules;
 - a gate decision and a signed receipt.

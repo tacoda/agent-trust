@@ -6,22 +6,30 @@
 
 ## Context
 
-`agentid` on PyPI is already used by an unrelated package. The repository and
-remote are `tacoda/agentid`. The name fits the standard: an agent identity that
-authenticates a definition and a delegation.
+The working name was AgentId, with distribution `agentidlib`. `agentid` is
+already taken on PyPI by a service that covers the identity piece. A standard
+focused on authority, delegation, and dynamic trust needs a name that does not
+compete with the identity provider.
+
+`agent-trust` is free on PyPI and matches the AAIF “Identity & Trust” framing:
+the identity provider answers who; Agent Trust answers whether to trust the
+authority now.
 
 ## Decision
 
-- Repository and project name: **AgentId**.
-- Profile version: `agentid/v0.1`.
-- Python import package: `agentid`.
-- PyPI distribution name: `agentidlib`.
-- CLI commands: `agentid` and `agentid-conformance`.
+- Repository and project name: **Agent Trust**.
+- Profile version: `agent-trust/v0.1`.
+- Python import package: `agent_trust`.
+- PyPI distribution name: `agent-trust`.
+- CLI commands: `agent-trust` and `agent-trust-conformance`.
 - If the project is published under another name later, the import package and
-  the profile stay `agentid`.
+  the profile stay `agent-trust` / `agent_trust`.
 
 ## Consequences
 
-- `pip install agentidlib` then `import agentid` is unambiguous.
-- A distribution name that differs from the import name is a small surprise.
-- The PyPI name is not final.
+- `pip install agent-trust` then `import agent_trust` is unambiguous.
+- The wire namespace uses the hyphenated name: `agent-trust/v0.1`,
+  `agent-trust.credential.v1`, and `urn:agent-trust:schema`.
+- The Python namespace uses the underscore name: `agent_trust`.
+- Identity providers remain the source of identity. Agent Trust consumes their
+  credentials and does not replace them.

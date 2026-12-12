@@ -3,7 +3,7 @@ from __future__ import annotations
 from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 
-from agentid import canonical, scope
+from agent_trust import canonical, scope
 
 action_segment = st.from_regex(r"[a-z][a-z0-9_-]{0,7}", fullmatch=True)
 action = st.one_of(st.just("*"), st.lists(action_segment, min_size=1, max_size=3).map(".".join))

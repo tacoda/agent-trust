@@ -16,11 +16,11 @@ distribution.
 
 ## Decision
 
-Ship one Python distribution, `agentidlib`, with internal modules under
-`src/agentid/`:
+Ship one Python distribution, `agent-trust`, with internal modules under
+`src/agent_trust/`:
 
 ```text
-src/agentid/
+src/agent_trust/
   core/  registry/  authority/  agent/  gate/
   evidence/  attest/  connect/  cli/  conformance/
 ```

@@ -25,10 +25,10 @@ jobs:
       - name: Test
         run: uv run pytest
       - name: Conformance
-        run: uv run agentid-conformance run
+        run: uv run agent-trust-conformance run
       - name: Local loop demo (ML-DSA-65)
-        run: uv run agentid demo
+        run: uv run agent-trust demo
       - name: Local loop demo (ML-DSA-87)
-        run: uv run agentid demo --crypto-mode ml-dsa-87
+        run: uv run agent-trust demo --crypto-mode ml-dsa-87
       - name: Build
         run: uv build

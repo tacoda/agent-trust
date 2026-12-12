@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from agentid import crypto, models
-from agentid.core.errors import AgentIdError
-from agentid.evidence import DuplicateReceipt, EvidenceStore, verify_bundle
+from agent_trust import crypto, models
+from agent_trust.core.errors import AgentTrustError
+from agent_trust.evidence import DuplicateReceipt, EvidenceStore, verify_bundle
 
 T0 = 1_786_000_000
 
@@ -63,7 +63,7 @@ def test_append_get_verify_export(keys, tmp_path):
         assert report.ok, report.errors
         assert report.count == 1
         bundle = evidence.export(now=T0 + 2)
-        assert bundle["format"] == "agentid.evidence.bundle.v1"
+        assert bundle["format"] == "agent-trust.evidence.bundle.v1"
         assert "keys" not in bundle
         assert verify_bundle(
             bundle,
@@ -102,7 +102,7 @@ def test_tampered_receipt_is_rejected_on_append(keys, tmp_path):
         envelope = make_envelope(keys)
         tampered = copy.deepcopy(envelope)
         tampered["payload"]["decision"] = "deny"
-        with pytest.raises(AgentIdError):
+        with pytest.raises(AgentTrustError):
             evidence.append(tampered, now=T0 + 1)
         assert evidence.checkpoint()["seq"] == 0
     finally:

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from agentid import crypto, models
-from agentid.agent import AgentSidecar
-from agentid.attest import AttestationAdapter
-from agentid.connect import ConnectorUnavailable, ConnectService, StaticConnector
-from agentid.gate import Gate, GateConfig, PolicyDecision
+from agent_trust import crypto, models
+from agent_trust.agent import AgentSidecar
+from agent_trust.attest import AttestationAdapter
+from agent_trust.connect import ConnectorUnavailable, ConnectService, StaticConnector
+from agent_trust.gate import Gate, GateConfig, PolicyDecision
 
 T0 = 1_786_000_000
 INPUT_HASH = "sha256:" + "55" * 32
@@ -77,6 +77,33 @@ def test_revoked_grant_denied(
     assert not decision.allowed
     assert decision.reason == "entity_not_active"
     assert decision.receipt["payload"]["reason"] == "entity_not_active"
+
+
+def test_publisher_signature_required(
+    gate, keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    strict = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(
+            gate_id="gate:acme",
+            require_signed_grant=False,
+            require_attestation_evidence=False,
+            require_publisher_signature=True,
+        ),
+        evidence=evidence_store,
+    )
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = strict.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=REQUEST,
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "definition_publisher_missing"
 
 
 def test_scope_denied(gate, keys, authority, issued_credential_envelope):

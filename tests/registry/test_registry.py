@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import verify
-from agentid.core.deny import DenyReason
-from agentid.core.errors import VerificationError
-from agentid.registry import (
+from agent_trust import verify
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import VerificationError
+from agent_trust.registry import (
     ActorNotAllowed,
     Conflict,
     IdempotencyConflict,

@@ -1,12 +1,12 @@
 {
-  "$id": "urn:agentid:schema:v0.1:receipt",
+  "$id": "urn:agent-trust:schema:v0.1:receipt",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "account": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
         },
         {
           "type": "null"
@@ -14,10 +14,10 @@
       ]
     },
     "action": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/concreteAction"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/concreteAction"
     },
     "at": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/timestamp"
     },
     "claims": {
       "anyOf": [
@@ -32,7 +32,7 @@
     "credential_hash": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -40,21 +40,21 @@
       ]
     },
     "decision": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/decision"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/decision"
     },
     "ext": {
       "type": "object"
     },
     "gate": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
     },
     "id": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
     },
     "input_hash": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -64,7 +64,7 @@
     "merkle_root": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
         },
         {
           "type": "null"
@@ -79,7 +79,7 @@
     "registry_id": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/entityId"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
         },
         {
           "type": "null"
@@ -89,7 +89,7 @@
     "registry_version": {
       "anyOf": [
         {
-          "$ref": "urn:agentid:schema:v0.1:common#/$defs/uint53"
+          "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/uint53"
         },
         {
           "type": "null"
@@ -97,10 +97,10 @@
       ]
     },
     "resource": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/concreteResource"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/concreteResource"
     },
     "type": {
-      "const": "agentid.receipt.v1"
+      "const": "agent-trust.receipt.v1"
     }
   },
   "required": [

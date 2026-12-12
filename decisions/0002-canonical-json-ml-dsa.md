@@ -17,7 +17,7 @@ long-lived principals and definitions.
 
 ## Decision
 
-Define AgentId Canonical JSON (SCJ):
+Define Agent Trust Canonical JSON (AT-CJ):
 
 - UTF-8, no BOM, NFC strings, no lone surrogates.
 - Object keys sorted by Unicode code point, no insignificant whitespace.
@@ -30,7 +30,7 @@ Sign new objects with **ML-DSA-65** (default) or **ML-DSA-87** (high assurance
 and CNSA 2.0 profiles) over:
 
 ```text
-b"agentid.v1." + payload_type + b"\x00" + SCJ(payload)
+b"agent-trust.v1." + payload_type + b"\x00" + AT-CJ(payload)
 ```
 
 Use an envelope with `payload` and `sig` (`alg`, `kid`, `value`, optional empty
@@ -45,7 +45,7 @@ object. RSA, hybrid, and multi-key keyset envelopes are out of scope.
 - No JOSE dependency and no algorithm-confusion surface.
 - Post-quantum signatures are a new `alg`, not a new format.
 - Envelopes are larger (about 3.4 KB for ML-DSA-65 and 4.7 KB for ML-DSA-87).
-- Implementers must implement SCJ correctly; the fixtures are mandatory.
+- Implementers must implement AT-CJ correctly; the fixtures are mandatory.
 - Legacy Ed25519 vectors remain in the suite to prove verifier policy.
 
 ## Alternatives

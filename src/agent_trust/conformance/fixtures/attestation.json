@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000000,
+          "strength": "launcher",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "attestation/launcher-meets-launcher",
+      "kind": "attestation.verify",
+      "minimum": "launcher",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000000,
+          "strength": "self",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "kKZKE2CqrDB3HNElMQNzpjrct6jzI95_Yg6GhHn5ywWG2W8NMSC5DCartxZyKC0Aqlue9YCeD7JZxvurmBW1CQ"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "attestation/self-meets-self",
+      "kind": "attestation.verify",
+      "minimum": "self",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000000,
+          "strength": "self",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "kKZKE2CqrDB3HNElMQNzpjrct6jzI95_Yg6GhHn5ywWG2W8NMSC5DCartxZyKC0Aqlue9YCeD7JZxvurmBW1CQ"
+        }
+      },
+      "expected": {
+        "error": "attestation_too_weak"
+      },
+      "id": "attestation/self-below-launcher",
+      "kind": "attestation.verify",
+      "minimum": "launcher",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000000,
+          "strength": "launcher",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
+        }
+      },
+      "expected": {
+        "error": "attestation_too_weak"
+      },
+      "id": "attestation/launcher-below-platform",
+      "kind": "attestation.verify",
+      "minimum": "platform",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000100,
+          "strength": "launcher",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "MUVSOYHfYAmxPnBdk5kZgr1TY1QQGn_c6qkZ8-JbWGm1y5bOlQk4h-5y5yDOLvrU21QU9uDbGZwk7iaaR9-XBg"
+        }
+      },
+      "expected": {
+        "error": "attestation_invalid"
+      },
+      "id": "attestation/future",
+      "kind": "attestation.verify",
+      "minimum": "launcher",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "definition_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "environment_digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "instance": "instance:run-01",
+          "launcher": "launcher:open-refinery",
+          "measured_at": 1786000000,
+          "strength": "self",
+          "type": "agent-trust.attestation.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
+        }
+      },
+      "expected": {
+        "error": "signature_invalid"
+      },
+      "id": "attestation/tampered",
+      "kind": "attestation.verify",
+      "minimum": "launcher",
+      "now": 1786000001,
+      "trust": [
+        "attest"
+      ]
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

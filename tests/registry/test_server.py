@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from agentid import verify
-from agentid.authority import Authority, AuthorityConfig, LocalEd25519Signer
-from agentid.registry import RegistryClient, RegistryClientError, serve
+from agent_trust import verify
+from agent_trust.authority import Authority, AuthorityConfig, LocalEd25519Signer
+from agent_trust.registry import RegistryClient, RegistryClientError, serve
 
 T0 = 1_786_000_000
 
@@ -23,7 +23,7 @@ pytestmark = pytest.mark.skipif(
 @pytest.fixture
 def socket_path():
     base = "/tmp" if Path("/tmp").is_dir() else None
-    directory = Path(tempfile.mkdtemp(prefix="agentid-", dir=base))
+    directory = Path(tempfile.mkdtemp(prefix="agent_trust-", dir=base))
     try:
         yield directory / "r.sock"
     finally:
@@ -35,7 +35,7 @@ def test_server_health_and_snapshot(registry, directory, socket_path):
         client = RegistryClient(socket_path)
         assert client.health()["ok"] is True
         assert client.ready()["ok"] is True
-        assert client.well_known()["product"] == "agentid-registry"
+        assert client.well_known()["product"] == "agent-trust-registry"
         envelope = client.snapshot(now=T0 + 1)
         snapshot = verify.snapshot(envelope, registry.trust_store, now=T0 + 1)
         assert snapshot.version == 5

@@ -1,36 +1,36 @@
 [project]
-name = "agentidlib"
+name = "agent-trust"
 version = "0.1.0"
-description = "AgentId: portable identity, delegation, and dynamic trust for autonomous agents."
+description = "Agent Trust: verifiable authority, delegation, and dynamic trust for autonomous agents."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Tacoda" }]
-keywords = ["agent-identity", "delegation", "dynamic-trust", "ml-dsa", "aaif"]
+keywords = ["agent-trust", "authority", "delegation", "dynamic-trust", "ml-dsa", "aaif"]
 dependencies = [
   "cryptography>=51",
   "pydantic>=2.9",
 ]
 
 [project.scripts]
-agentid = "agentid.cli.cli:main"
-agentid-conformance = "agentid.conformance.cli:main"
+agent-trust = "agent_trust.cli.cli:main"
+agent-trust-conformance = "agent_trust.conformance.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentid"]
+packages = ["src/agent_trust"]
 include = [
-  "src/agentid/conformance/fixtures/*.json",
-  "src/agentid/conformance/fixtures/README.md",
+  "src/agent_trust/conformance/fixtures/*.json",
+  "src/agent_trust/conformance/fixtures/README.md",
 ]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "src/agentid",
+  "src/agent_trust",
   "spec",
   "docs",
   "decisions",
@@ -57,7 +57,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["agentid"]
+source = ["agent_trust"]
 
 [tool.ruff]
 line-length = 100
@@ -67,4 +67,4 @@ target-version = "py311"
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["agentid"]
+known-first-party = ["agent_trust"]

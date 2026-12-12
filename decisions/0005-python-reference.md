@@ -15,7 +15,7 @@ the conformance runner.
 
 - Write the normative profile and fixtures first.
 - Write the reference implementation in Python 3.11+ as the import package
-  `agentid`, in one distribution `agentidlib`.
+  `agent-trust`, in one distribution `agent-trust`.
 - Keep every module free of FastAPI, SQLModel, and Open Refinery imports.
 - Provide a thin Go client after the Python implementation is stable.
 

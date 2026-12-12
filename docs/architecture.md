@@ -1,8 +1,9 @@
 # Architecture
 
-AgentId is a standard for portable identity, delegation, and dynamic trust. This
-document is the orientation map for the standard and the reference
-implementation. The normative contract is in [`spec/`](../spec/README.md).
+Agent Trust is a standard for verifiable authority, delegation, and dynamic
+trust. Identity is an input from an identity provider; the standard makes the
+trust decision at the action boundary. This document is the orientation map for
+the standard and the reference implementation. The normative contract is in [`spec/`](../spec/README.md).
 
 ## The problem
 
@@ -14,7 +15,8 @@ be able to prove that decision later.
 Four questions must be answered together:
 
 1. **Actor identity.** Which principal is accountable, which account owns the
-   agent, which definition and instance are running?
+   agent, which definition and instance are running? An identity provider
+   answers this part; Agent Trust consumes it.
 2. **Authority.** What was delegated, by whom, with what scope, budget, expiry,
    depth, and targets?
 3. **Current state.** Is the account, definition, instance, grant, and target
@@ -22,8 +24,9 @@ Four questions must be answered together:
 4. **Evidence.** What did the verifier decide, with which registry version and
    root, and can a third party verify it?
 
-AgentId separates the answers into signed objects with different lifetimes and
-different signers.
+Agent Trust separates the answers into signed objects with different lifetimes
+and different signers. It does not issue the identity; it binds that identity to
+delegated authority and current trust.
 
 ## Conceptual layers
 
@@ -76,7 +79,7 @@ A certificate authority cannot be the mutable directory. Its signed fields are
 immutable by design. Revoke-and-reissue is correct CA behavior; it is not a
 directory. The registry must not issue credentials.
 
-## Five identity layers
+## Five layers
 
 | Layer | Answers | Lifetime | Issued by |
 |---|---|---|---|
@@ -106,8 +109,8 @@ when they travel together.
 
 ## One distribution, separate modules
 
-The reference implementation is one Python distribution, `agentidlib`, with
-internal modules under `src/agentid/`. This is a packaging choice, not a trust
+The reference implementation is one Python distribution, `agent-trust`, with
+internal modules under `src/agent_trust/`. This is a packaging choice, not a trust
 claim.
 
 - A runtime boundary is a process, a key, and a contract. It is not a separate
@@ -119,13 +122,14 @@ claim.
   not a protocol change.
 
 A fragmented product suite would make the standard look like a vendor bundle.
-AgentId is a standard first; the reference implementation is a test aid.
+Agent Trust is a standard first; the reference implementation is a test aid.
 
 ## Key separation
 
 | Key | Holder | Signs | Must not sign |
 |---|---|---|---|
 | Registry key | Registry | Snapshots, events | Credentials, grants, receipts |
+| Publisher key | Definition publisher | Definition id and digest | Credentials, snapshots, receipts |
 | Authority key | Authority signer | Credentials, grants | Snapshots, receipts |
 | Instance key | Agent sidecar | Proofs | Credentials, grants, snapshots |
 | Gate key | Gate | Receipts | Credentials, snapshots |
@@ -159,7 +163,8 @@ The gate runs a fixed order and fails closed:
 4. proof nonce replay, using persistent state;
 5. snapshot signature, freshness, version, rollback, and equivocation;
 6. snapshot integrity and inclusion proof;
-7. principal, account, definition, instance, and grant bindings;
+7. principal, account, definition, instance, and grant bindings, plus the
+   definition publisher signature when policy requires it;
 8. attestation strength and evidence;
 9. delegation chain and attenuation;
 10. effective scope;
@@ -197,16 +202,16 @@ receipt records the registry version and root that the decision used.
 
 | Module | Role |
 |---|---|
-| `agentid.core` | SCJ, ML-DSA crypto, models, scope, Merkle, verification |
-| `agentid.registry` | SQLite directory, events, signed snapshots, Unix socket |
-| `agentid.authority` | Credential and grant issuance |
-| `agentid.agent` | Instance key custody, credential cache, proofs |
-| `agentid.gate` | Ordered verification, decisions, receipts, persistent state |
-| `agentid.evidence` | Append-only receipts, hash chain, export |
-| `agentid.attest` | Definition measurement and signed evidence |
-| `agentid.connect` | Signed object-state statements |
-| `agentid.cli` | Operator CLI and local demo |
-| `agentid.conformance` | Fixture runner and CLI |
+| `agent_trust.core` | AT-CJ, ML-DSA crypto, models, publisher signatures, scope, Merkle, verification |
+| `agent_trust.registry` | SQLite directory, events, signed snapshots, Unix socket |
+| `agent_trust.authority` | Credential and grant issuance |
+| `agent_trust.agent` | Instance key custody, credential cache, proofs |
+| `agent_trust.gate` | Ordered verification, decisions, receipts, persistent state |
+| `agent_trust.evidence` | Append-only receipts, hash chain, export |
+| `agent_trust.attest` | Definition measurement and signed evidence |
+| `agent_trust.connect` | Signed object-state statements |
+| `agent_trust.cli` | Operator CLI and local demo |
+| `agent_trust.conformance` | Fixture runner and CLI |
 
 The demo composes all modules in one process for local testing. That is not a
 production topology. Production separates the authority, registry, gate, agent,
@@ -234,6 +239,9 @@ and evidence store by process and key custody.
   restarts.
 - **Authority boundary.** The gate requires a signed grant and an issuer binding;
   a registry record alone is not sufficient.
+- **Publisher boundary.** The gate verifies a publisher signature over the
+  definition id and digest; a registry record alone is not sufficient when the
+  deployment requires publisher accountability.
 - **Attestation boundary.** Evidence must bind the definition digest, instance,
   and strength. A missing or mismatched evidence is a denial.
 - **Target boundary.** Object state is a signed, short-lived statement. An

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import models, scope, verify
-from agentid.agent import (
+from agent_trust import models, scope, verify
+from agent_trust.agent import (
     AgentSidecar,
     AllowlistDenied,
     CredentialExpired,

@@ -1,13 +1,15 @@
-# AgentId
+# Agent Trust
 
-**Portable identity, delegation, and dynamic trust for autonomous agents.**
+**Verifiable authority, delegation, and dynamic trust for autonomous agents.**
 
-AgentId is a proposed open standard for agent identity and authority. It defines
-the signed objects, the byte representation, the delegation rules, the
+Agent Trust is a proposed open standard for the trust decision an autonomous
+agent faces at an action boundary. It consumes identity credentials from an
+identity provider; it does not replace the identity provider. It defines the
+signed authority objects, the current-state rules, the delegation grammar, the
 verification order, and the conformance vectors that let independent
-implementations agree.
+implementations agree on whether to trust an action now.
 
-Status: public draft `agentid/v0.1`. This repository contains the specification,
+Status: public draft `agent-trust/v0.1`. This repository contains the specification,
 JSON schemas, conformance fixtures, and a Python reference implementation. It is
 not production software. It is intended for review by the
 [AAIF Identity & Trust working group](https://aaif.io).
@@ -19,7 +21,8 @@ At each boundary it must answer four questions without asking the agent to
 describe itself:
 
 1. **Who is this agent?** Which principal is accountable, which account owns it,
-   and which definition and instance are running?
+   and which definition and instance are running? An identity provider answers
+   this part.
 2. **What may it do now?** Which actions, resources, budgets, and targets are
    currently allowed?
 3. **Who authorized that?** Which signed grant, delegation chain, and account
@@ -27,12 +30,15 @@ describe itself:
 4. **Why should this verifier believe it?** Which signature, snapshot version,
    attestation, object state, and receipt support the claim?
 
-Most agent systems answer these with a static API key, a capability string, or
+Identity providers answer the first question. Agent Trust makes the remaining
+three decidable at the action boundary.
+
+Most agent systems answer all four with a static API key, a capability string, or
 the agent's own description. Those answers collapse identity, authority, and
 evidence into one mutable value. They cannot express delegation, revocation,
 cross-domain trust, or a defensible audit trail.
 
-AgentId separates them:
+Agent Trust separates them:
 
 | Object | Question | Signed by | Mutable? |
 |---|---|---|---|
@@ -42,22 +48,25 @@ AgentId separates them:
 | Proof | Is the agent present for this action? | Agent instance key | No |
 | Attestation | What is actually running? | Launcher, platform, or hardware | No |
 | Object state | Is the target still active? | Connector | Yes, short-lived |
+| Definition publisher | Which publisher approved this definition digest? | Publisher | No |
 | Receipt | What did the gate decide, and why? | Gate | No |
 
 The central rule is: **a signature proves origin, not current truth.** A
 credential is immutable. A registry is mutable and signs versioned snapshots.
 A gate re-derives current state at the action boundary and records a receipt.
 
-## What AgentId defines
+## What Agent Trust defines
 
-- **Canonical bytes.** AgentId Canonical JSON (SCJ) and a signed envelope with
+- **Canonical bytes.** Agent Trust Canonical JSON (AT-CJ) and a signed envelope with
   a payload type and a key id.
 - **Post-quantum signatures.** ML-DSA-65 (default) and ML-DSA-87 (high
   assurance). Ed25519 is verification-only for legacy migration. No RSA, no
   hybrid, no keyset envelopes.
-- **Five identity layers.** Principal, account, definition, instance, and grant.
+- **Five layers.** Principal, account, definition, instance, and grant.
 - **Two source contracts.** Immutable credentials from an authority; mutable
   signed snapshots from a registry.
+- **Publisher-bound definitions.** A publisher signs the definition id and
+  digest; the authority and gate verify it before trusting the definition.
 - **Delegation.** A capability scope grammar with decidable coverage, subset,
   and attenuation rules; parent chains with expiry, depth, budget, and
   `delegable_to` bindings; cascade revocation.
@@ -77,11 +86,11 @@ The AAIF Identity & Trust working group describes its work as:
 > delegation protocols, cross-domain identity, and how permissions flow across
 > agent-to-agent interactions.
 
-AgentId is designed for that scope.
+Agent Trust is designed for that scope.
 
-| WG priority | AgentId mechanism |
+| WG priority | Agent Trust mechanism |
 |---|---|
-| Portable identity | A signed credential binds a process key to a principal, account, definition, and instance. It is canonical JSON, not a runtime object, so any runtime, gateway, or agent can carry and verify it. |
+| Portable identity (input) | Consume a signed credential that binds a process key to a principal, account, definition, and instance. Agent Trust does not issue the identity; it binds that identity to delegated authority and current trust. |
 | Dynamic trust | A registry signs versioned snapshots with freshness, rollback, and equivocation rules. The gate re-derives current state at action time instead of trusting a cached allow. |
 | Delegation protocols | Signed grants have a capability scope, attenuation rules, parent chains, depth and budget limits, expiry, and cascade revocation. A child cannot exceed its parent. |
 | Cross-domain identity | Registries are organization-specific. Verifiers pin trust anchors for foreign issuers, registries, gates, attestation roots, and connectors. No global registry is required. |
@@ -89,30 +98,31 @@ AgentId is designed for that scope.
 
 ### Relationship to AAIF projects
 
-AgentId is a layer, not another protocol. It supplies signed identity and
-authority objects that AAIF projects can carry or enforce.
+Agent Trust is a layer, not another protocol. It supplies signed authority and
+trust objects that AAIF projects can carry or enforce. Identity credentials are
+an input, not the product.
 
-| AAIF project | How AgentId fits |
+| AAIF project | How Agent Trust fits |
 |---|---|
-| Model Context Protocol (MCP) | Bind a tool call to an agent credential, proof, grant, and receipt. MCP carries the call; AgentId answers who is calling and whether the call is authorized. |
+| Model Context Protocol (MCP) | Bind a tool call to an agent credential, proof, grant, and receipt. MCP carries the call; Agent Trust answers who is calling and whether the call is authorized. |
 | Agent2Agent (A2A) | A delegating agent sends a signed grant and its credential chain. The receiving agent verifies the chain at its own gate instead of trusting an asserted caller identity. |
 | Agent Skills | A skill declares required actions and resources. The grant and gate enforce them. The definition digest binds the skill bundle that is actually running. |
-| AGENTS.md | Project instructions describe behavior. AgentId binds the definition that carries those instructions to a signed digest; it does not treat prose as authority. |
-| Open Responses | Model responses are output. AgentId binds the model definition and runtime instance; it does not validate response content. |
+| AGENTS.md | Project instructions describe behavior. Agent Trust binds the definition that carries those instructions to a signed digest; it does not treat prose as authority. |
+| Open Responses | Model responses are output. Agent Trust binds the model definition and runtime instance; it does not validate response content. |
 | OpenEnv | Environment actions can be gated with the same credential, proof, grant, and receipt chain. |
-| OpenSandbox | A sandbox is an enforcement point. AgentId supplies the identity and authority context; the sandbox supplies isolation. |
+| OpenSandbox | A sandbox is an enforcement point. Agent Trust supplies the authority and trust context; the sandbox supplies isolation. |
 | Agent Router | A router can route on verified claims (principal, account, definition, assurance) instead of self-asserted labels. |
 | agentgateway | A gateway can call the same gate contract, emit receipts, and enforce object state at the network edge. |
-| Goose | An agent runtime can use the AgentId sidecar for key custody and proofs and place the gate at tool boundaries. |
+| Goose | An agent runtime can use the Agent Trust sidecar for key custody and proofs and place the gate at tool boundaries. |
 
-AgentId is **not** a certificate authority, an identity provider, an agent
+Agent Trust is **not** a certificate authority, an identity provider, an agent
 gateway, a transport protocol, a model API, a sandbox, a policy engine, or a
 discovery service. It defines the signed object model and the verification
 contract that those components use.
 
 See [`docs/aaif/proposal.md`](docs/aaif/proposal.md) for the full proposal.
 
-## Identity layers
+## Five layers
 
 | Layer | Identity | Question answered |
 |---|---|---|
@@ -124,7 +134,8 @@ See [`docs/aaif/proposal.md`](docs/aaif/proposal.md) for the full proposal.
 
 A credential binds the instance key to the principal, account, definition, and
 grant at a point in time. A registry snapshot records the mutable facts about
-all five layers. A gate joins them for one action.
+all five layers. A gate joins them, re-derives current state, and decides whether
+the authority is trustworthy for one action now.
 
 ## Trust model
 
@@ -204,7 +215,8 @@ bundle. Trust anchors stay with the auditor; the bundle does not ship them.
 - **Gate state.** Nonces and last-seen snapshot versions/roots persist across
   restarts. An in-memory replay cache is not sufficient.
 - **Strict defaults.** The reference CLI requires a signed grant, attestation
-  evidence, an issuer binding, and a registry binding at the gate.
+  evidence, an issuer binding, a registry binding, and a definition publisher
+  signature at the gate. The publisher key is pinned in the local state.
 - **Key custody.** The reference CLI stores keys as `0600` files in one state
   directory for local demonstration. Production deployments must use an HSM,
   KMS, keychain, or separate processes. The agent sidecar never exports its
@@ -219,14 +231,14 @@ bundle. Trust anchors stay with the auditor; the bundle does not ship them.
 ```bash
 uv sync
 uv run pytest
-uv run agentid-conformance run
-uv run agentid demo
-uv run agentid demo --crypto-mode ml-dsa-87
+uv run agent-trust-conformance run
+uv run agent-trust demo
+uv run agent-trust demo --crypto-mode ml-dsa-87
 ```
 
-`agentid demo` runs the full local loop in a temporary directory and prints a
-JSON report. `agentid-conformance run` executes 114 cases, including ML-DSA and
-legacy policy vectors.
+`agent-trust demo` runs the full local loop in a temporary directory and prints a
+JSON report. `agent-trust-conformance run` executes 135 cases, including ML-DSA, publisher
+signature, and legacy policy vectors.
 
 ## Key generation and client experience
 
@@ -252,7 +264,7 @@ KMS, the network or device call dominates.
 
 What this means in practice:
 
-- **One-time operator setup.** `agentid init` creates the authority, registry,
+- **One-time operator setup.** `agent-trust init` creates the authority, registry,
   gate, agent, attestation, and connector keys, writes `config.json`, and
   creates the registry database. The command takes about **0.5 s** wall time,
   almost all of it Python and `uv` startup; the six key generations together are
@@ -285,8 +297,8 @@ What this means in practice:
 
 ```text
 spec/                         Normative profile, schemas, vectors, fixtures
-src/agentid/
-  core/                       SCJ, ML-DSA crypto, models, scope, Merkle
+src/agent_trust/
+  core/                       AT-CJ, ML-DSA crypto, models, scope, Merkle
   registry/                   SQLite directory, events, signed snapshots
   authority/                  Credential and grant issuance
   agent/                      Instance key custody, credential cache, proofs
@@ -301,7 +313,7 @@ docs/                         Architecture, AAIF proposal, security audit
 scripts/                      Fixture generators
 ```
 
-This is one Python distribution (`agentidlib`) with internal modules. The
+This is one Python distribution (`agent-trust`) with internal modules. The
 runtime trust boundaries remain separate modules; they are not separate
 distributions or products.
 
@@ -320,11 +332,11 @@ distributions or products.
 
 ## Naming
 
-- Standard and project: **AgentId**
-- Profile version: `agentid/v0.1`
-- Python import package: `agentid`
-- PyPI distribution: `agentidlib` (`agentid` is taken)
-- CLI: `agentid`, `agentid-conformance`
+- Standard and project: **Agent Trust**
+- Profile version: `agent-trust/v0.1`
+- Python import package: `agent-trust`
+- PyPI distribution: `agent-trust` (`agent-trust` is taken)
+- CLI: `agent-trust`, `agent-trust-conformance`
 
 ## License
 

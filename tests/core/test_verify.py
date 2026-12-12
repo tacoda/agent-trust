@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import crypto, merkle, models, verify
-from agentid.core.deny import DenyReason
-from agentid.core.errors import VerificationError
+from agent_trust import crypto, merkle, models, verify
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import VerificationError
 
 T0 = 1_786_000_000
 

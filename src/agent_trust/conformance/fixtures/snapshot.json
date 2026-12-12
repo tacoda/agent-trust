@@ -1,0 +1,2055 @@
+{
+  "cases": [
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "snapshot/valid-full",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot",
+              "proof": [
+                {
+                  "hash": "sha256:0f09c03ee73d18d7076d19e314ea48ccd0d93c825f38225fe2827c39995d815d",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:a096ac7752d4ea46ecbd138d9c4ab956c99fe22fab60f220bb7aebd880ec7ba4",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:ec4011377c41f4e77002538b1fcdd085f7d833c4e2dce75e28b728ba3e9a4139",
+                  "side": "right"
+                }
+              ]
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1",
+              "proof": [
+                {
+                  "hash": "sha256:023fc815a61fff92538c577305df7486dc577ddcdee99571fc422956412309a1",
+                  "side": "left"
+                },
+                {
+                  "hash": "sha256:a096ac7752d4ea46ecbd138d9c4ab956c99fe22fab60f220bb7aebd880ec7ba4",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:ec4011377c41f4e77002538b1fcdd085f7d833c4e2dce75e28b728ba3e9a4139",
+                  "side": "right"
+                }
+              ]
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "poHfd7Shlm9P58FAoa0P0jskH3Ti_aHd-u0bBQHbFXWHWXgBpFxdq3LucEUIBfLVzrxfcoy9tF64jsfG3hAoDQ"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "snapshot/valid-partial",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "snapshot_stale"
+      },
+      "id": "snapshot/expired",
+      "kind": "snapshot.verify",
+      "now": 1786000060,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "snapshot_not_yet_valid"
+      },
+      "id": "snapshot/not-yet-valid",
+      "kind": "snapshot.verify",
+      "now": 1785999999,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "snapshot_too_old"
+      },
+      "id": "snapshot/min-version",
+      "kind": "snapshot.verify",
+      "min_version": 2,
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "snapshot_stale"
+      },
+      "id": "snapshot/max-age",
+      "kind": "snapshot.verify",
+      "max_age": 30,
+      "now": 1786000031,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000120,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "y1RNmQwpolBofma9reEyAEP69zXWEzCF3CxeuOo70awYMZ4oZ0q26NnuJmOHN5Ex6wtXXKgf6-8qWxH3YFgPAA"
+        }
+      },
+      "expected": {
+        "error": "snapshot_ttl_too_long"
+      },
+      "id": "snapshot/max-ttl",
+      "kind": "snapshot.verify",
+      "max_ttl": 30,
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "registry_rollback"
+      },
+      "id": "snapshot/rollback",
+      "kind": "snapshot.verify",
+      "last_seen": {
+        "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+        "registry_id": "registry:acme",
+        "version": 2
+      },
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "registry_equivocation"
+      },
+      "id": "snapshot/equivocation",
+      "kind": "snapshot.verify",
+      "last_seen": {
+        "merkle_root": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "registry_id": "registry:acme",
+        "version": 1
+      },
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "registry_mismatch"
+      },
+      "id": "snapshot/registry-mismatch",
+      "kind": "snapshot.verify",
+      "last_seen": {
+        "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+        "registry_id": "registry:other",
+        "version": 1
+      },
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "OA_I0wsiZGNIwQnJ2VZjpB4LU-HjMEXcSLThCCSSpKCw12qwhSty2ES6DZrmjKQN7AzeM8vlE1pQUzLcEdpHCA"
+        }
+      },
+      "expected": {
+        "error": "registry_signature_invalid"
+      },
+      "id": "snapshot/wrong-key",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:fef075fb497b995bcd6ac75c7a17d5ff61f5442c22290024b8dc5381cc4a2b80",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "bdJRIYu9N7xTsl39nTpiudYpj8PKBr-t_03HSCgQtjBTSxWTeOVCCqr6s6VePnUaK9qoxI-kitmMQDovy6ZGDg"
+        }
+      },
+      "expected": {
+        "error": "entity_hash_mismatch"
+      },
+      "id": "snapshot/entity-hash-mismatch",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "aegMRQBdEVSVk7IRJbyHYDylkdtF4GEL6yVcqz8tX5IDxCKKurznQMlJ59yVFpDOtwyI2Ew5-U3FuNcPiCB4CA"
+        }
+      },
+      "expected": {
+        "error": "merkle_root_mismatch"
+      },
+      "id": "snapshot/root-mismatch",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot",
+              "proof": null
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1",
+              "proof": null
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "meHKNr8ePDP1RHv_HHP3FIiapLm-qkWnMinN-aWe1AvRiSFdDZkn8a26ugQqoHCx4PN6kI7q-7ZcIj5ZEsFVDw"
+        }
+      },
+      "expected": {
+        "error": "merkle_proof_invalid"
+      },
+      "id": "snapshot/missing-proof",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot",
+              "proof": [
+                {
+                  "hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:a096ac7752d4ea46ecbd138d9c4ab956c99fe22fab60f220bb7aebd880ec7ba4",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:ec4011377c41f4e77002538b1fcdd085f7d833c4e2dce75e28b728ba3e9a4139",
+                  "side": "right"
+                }
+              ]
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1",
+              "proof": [
+                {
+                  "hash": "sha256:023fc815a61fff92538c577305df7486dc577ddcdee99571fc422956412309a1",
+                  "side": "left"
+                },
+                {
+                  "hash": "sha256:a096ac7752d4ea46ecbd138d9c4ab956c99fe22fab60f220bb7aebd880ec7ba4",
+                  "side": "right"
+                },
+                {
+                  "hash": "sha256:ec4011377c41f4e77002538b1fcdd085f7d833c4e2dce75e28b728ba3e9a4139",
+                  "side": "right"
+                }
+              ]
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 1
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "uEUSrv1Bw5Wy4S-W-bjC5bWhPPfOoRbw_u25qieJoVa1W8RExu2laLwHyycXg5gYxxkv8e9QyDkT04ubMvUWAw"
+        }
+      },
+      "expected": {
+        "error": "merkle_proof_invalid"
+      },
+      "id": "snapshot/bad-proof",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "entities": [
+            {
+              "entity": {
+                "ext": {},
+                "handle": "deploy-bot@open-refinery.agent",
+                "id": "account:deploy-bot",
+                "kind": "account",
+                "principal_id": "principal:ian@acme",
+                "scope_ceiling": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:a0a72138295256da66c4a4f4bdf1dda47c3a98ca0cdad1aab8102e76a2d212a4",
+              "id": "account:deploy-bot"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "ext": {},
+                "harness": "open-refinery",
+                "id": "definition:deploy-bot@1",
+                "kind": "definition",
+                "name": "deploy-bot",
+                "revision": 1,
+                "status": "published",
+                "version": 1
+              },
+              "hash": "sha256:00fb9b9cd84730aa31995996baeea13541314744e81c61e76a193f42058f414e",
+              "id": "definition:deploy-bot@1"
+            },
+            {
+              "entity": {
+                "account_id": "account:deploy-bot",
+                "budget": {
+                  "tokens": 1000
+                },
+                "delegable_to": [
+                  "account:child-bot"
+                ],
+                "delegation_depth": 2,
+                "exp": 1786003600,
+                "ext": {},
+                "iat": 1786000000,
+                "id": "grant:g1",
+                "kind": "grant",
+                "min_registry_version": 1,
+                "parent_id": null,
+                "scope": {
+                  "capabilities": [
+                    {
+                      "action": "github.issue.read",
+                      "resource": "repo:acme/**"
+                    }
+                  ],
+                  "constraints": {
+                    "tokens": 1000
+                  }
+                },
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:e3ef9c7c0fe3169c59baa5a52a7d2caeb69c14d4c9760d69598342d62dec9641",
+              "id": "grant:g1"
+            },
+            {
+              "entity": {
+                "attestation": "launcher",
+                "definition_id": "definition:deploy-bot@1",
+                "expires_at": 1786086400,
+                "ext": {},
+                "id": "instance:run-01",
+                "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+                "kind": "instance",
+                "launched_at": 1786000000,
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:db10f569247d0148dc9bd76da3b464a3c901c3b3b3d93236e649bda74063ec7a",
+              "id": "instance:run-01"
+            },
+            {
+              "entity": {
+                "ext": {},
+                "id": "principal:ian@acme",
+                "kind": "principal",
+                "org": "acme",
+                "status": "active",
+                "version": 1
+              },
+              "hash": "sha256:3721f5187f4f1c2159efb5db121965ad22f9b9e51aaeeb9b4a083a52df4e5cc6",
+              "id": "principal:ian@acme"
+            }
+          ],
+          "entity_count": 5,
+          "event_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_seq": 1,
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "merkle_root": "sha256:89a90911b16c6b93ca88e1838bcea9dbb64b8e7956f13acdb7b544f8f453d1f6",
+          "prev_root": "sha256:7a673f20ab11aa4908050764d9d457416cb863d3babcbddb4c95ad4e59deea8e",
+          "prev_version": 0,
+          "registry_id": "registry:acme",
+          "type": "agent-trust.registry.snapshot.v1",
+          "version": 2
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:JPbtasv-EAnAMNfKVnwzykgwkRSYI2tVYabIKr7F3ig",
+          "value": "FEkPfofKkuTq_Ndo1VJj2aEarc7DdtjOVjprwsvEV5KrLTqIb2AhwqfxBE5xb20CJjs79doDMBxoI1sE1tPBDA"
+        }
+      },
+      "expected": {
+        "error": "registry_signature_invalid"
+      },
+      "id": "snapshot/tampered",
+      "kind": "snapshot.verify",
+      "now": 1786000001,
+      "trust": [
+        "registry"
+      ]
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

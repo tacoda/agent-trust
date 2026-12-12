@@ -3,13 +3,13 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -17,7 +17,7 @@
       },
       "id": "envelope/valid",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
@@ -25,13 +25,13 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -39,7 +39,7 @@
       },
       "id": "envelope/wrong-type",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.other.v1",
+      "payload_type": "agent-trust.test.other.v1",
       "trust": [
         "issuer"
       ]
@@ -47,13 +47,13 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:aIlNWPGPLDTUnrL0sRDgQs0PMVCk3DkkPX9jvVmMB4M",
-          "value": "Cxrk8Y2TYnlEBon6KY5Jg2-7x47QjL21SzM3L4ClJQKuRJENp4idYdLt45IIK7ddHFxCPTNKWt0JRoUWbMsBBQ"
+          "value": "mw3zJagb9arsjU_ZJwqg4rkpJUrHuWYUOjTPoEe4Ytu7oAsJ1iK6VfwEwi7UlrsSsgtRcYXgCkqRGwqPcJZ-BQ"
         }
       },
       "expected": {
@@ -61,7 +61,7 @@
       },
       "id": "envelope/untrusted-kid",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
@@ -69,13 +69,13 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 43
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -83,7 +83,7 @@
       },
       "id": "envelope/tampered",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
@@ -91,13 +91,13 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
           "alg": "RS256",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -105,7 +105,7 @@
       },
       "id": "envelope/unknown-alg",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
@@ -113,7 +113,7 @@
     {
       "envelope": {
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
@@ -122,7 +122,7 @@
             "exp"
           ],
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -130,7 +130,7 @@
       },
       "id": "envelope/critical-extension",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
@@ -139,13 +139,13 @@
       "envelope": {
         "extra": true,
         "payload": {
-          "type": "agentid.test.payload.v1",
+          "type": "agent-trust.test.payload.v1",
           "value": 42
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
-          "value": "EYVok048uqKChS1fRtTK9XjKJmSIBM8oXETjIVWk_sEynE6ECcafjV4-OkhMuyDah95P8Y5vtAAOq9Xs384HDQ"
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
         }
       },
       "expected": {
@@ -153,11 +153,11 @@
       },
       "id": "envelope/malformed",
       "kind": "envelope.verify",
-      "payload_type": "agentid.test.payload.v1",
+      "payload_type": "agent-trust.test.payload.v1",
       "trust": [
         "issuer"
       ]
     }
   ],
-  "suite": "agentid/v0.1"
+  "suite": "agent-trust/v0.1"
 }

@@ -1,0 +1,398 @@
+{
+  "cases": [
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "proof/valid",
+      "kind": "proof.verify",
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
+        }
+      },
+      "expected": {
+        "error": "proof_expired"
+      },
+      "id": "proof/expired",
+      "kind": "proof.verify",
+      "now": 1786000031,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
+        }
+      },
+      "expected": {
+        "error": "proof_not_yet_valid"
+      },
+      "id": "proof/not-yet-valid",
+      "kind": "proof.verify",
+      "now": 1786000000,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
+        }
+      },
+      "expected": {
+        "error": "proof_binding_mismatch"
+      },
+      "id": "proof/binding-mismatch",
+      "kind": "proof.verify",
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/other"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "870w7vg_TY725-cdjQfFakBrxrMS8VMyewPK49Kwmn0i_wLWbsyVzL9lI4b32W935UocGnvmaVByfpNO6XalAQ"
+        }
+      },
+      "expected": {
+        "error": "proof_binding_mismatch"
+      },
+      "id": "proof/wrong-credential-hash",
+      "kind": "proof.verify",
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:aIlNWPGPLDTUnrL0sRDgQs0PMVCk3DkkPX9jvVmMB4M",
+          "value": "FTO1Eq3K2qG01fgt_3FTCI2US-2ACtjgWnennedLxbYN8Q-yEtevU1EsgAxOodLb98-INmUB8oHZD5sogHnqDQ"
+        }
+      },
+      "expected": {
+        "error": "proof_key_mismatch"
+      },
+      "id": "proof/wrong-key",
+      "kind": "proof.verify",
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "launcher",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000101,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "WLZvKBJoQhOWUtUx1aFsvmsH6GUy4L3aOCTkxg2O10mTs5V4sfZo3TwHtvw_F0onAs_CI96H1hzAFKD1vuPtBg"
+        }
+      },
+      "expected": {
+        "error": "proof_invalid"
+      },
+      "id": "proof/max-ttl",
+      "kind": "proof.verify",
+      "max_ttl": 10,
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    },
+    {
+      "credential": {
+        "attestation": "root",
+        "exp": 1786000900,
+        "ext": {},
+        "grant": "grant:g1",
+        "iat": 1786000000,
+        "iss": "authority:acme",
+        "key": "ed25519:ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "nonce": "nonce-credential-01",
+        "status": "registry:acme/accounts/deploy-bot",
+        "sub": {
+          "account": "account:deploy-bot",
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "instance": "instance:run-01",
+          "principal": "principal:ian@acme"
+        },
+        "type": "agent-trust.credential.v1"
+      },
+      "envelope": {
+        "payload": {
+          "action": "github.issue.read",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "exp": 1786000031,
+          "ext": {},
+          "iat": 1786000001,
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "nonce": "nonce-proof-0001",
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.proof.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
+        }
+      },
+      "expected": {
+        "error": "credential_invalid"
+      },
+      "id": "proof/invalid-credential",
+      "kind": "proof.verify",
+      "now": 1786000002,
+      "request": {
+        "action": "github.issue.read",
+        "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "resource": "repo:acme/widgets"
+      }
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

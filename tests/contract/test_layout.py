@@ -5,10 +5,10 @@ import json
 import tomllib
 from pathlib import Path
 
-import agentid
+import agent_trust
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "src" / "agentid"
+SRC = ROOT / "src" / "agent_trust"
 CORE_SRC = SRC / "core"
 CONFORMANCE_FIXTURES = SRC / "conformance" / "fixtures"
 
@@ -58,11 +58,11 @@ def pyproject() -> dict:
 
 
 def test_versions():
-    assert agentid.__version__ == "0.1.0"
-    assert agentid.SPEC_VERSION == "agentid/v0.1"
+    assert agent_trust.__version__ == "0.1.0"
+    assert agent_trust.SPEC_VERSION == "agent-trust/v0.1"
     document = pyproject()
-    assert document["project"]["name"] == "agentidlib"
-    assert document["project"]["version"] == agentid.__version__
+    assert document["project"]["name"] == "agent-trust"
+    assert document["project"]["version"] == agent_trust.__version__
 
 
 def test_single_distribution():
@@ -70,8 +70,8 @@ def test_single_distribution():
     document = pyproject()
     assert "workspace" not in document.get("tool", {}).get("uv", {})
     scripts = document["project"]["scripts"]
-    assert scripts["agentid"] == "agentid.cli.cli:main"
-    assert scripts["agentid-conformance"] == "agentid.conformance.cli:main"
+    assert scripts["agent-trust"] == "agent_trust.cli.cli:main"
+    assert scripts["agent-trust-conformance"] == "agent_trust.conformance.cli:main"
 
 
 def test_core_is_pure():
@@ -84,8 +84,8 @@ def test_core_is_pure():
 def test_core_does_not_import_runtime_components():
     for path in CORE_SRC.glob("*.py"):
         for module in imports_of(path):
-            if module.startswith("agentid."):
-                assert module.startswith("agentid.core"), f"{path.name} imports {module}"
+            if module.startswith("agent_trust."):
+                assert module.startswith("agent_trust.core"), f"{path.name} imports {module}"
 
 
 def test_runtime_components_do_not_import_each_other():
@@ -93,13 +93,15 @@ def test_runtime_components_do_not_import_each_other():
         source = SRC / component
         for path in source.glob("*.py"):
             for module in imports_of(path):
-                if not module.startswith("agentid."):
+                if not module.startswith("agent_trust."):
                     continue
-                own = module == f"agentid.{component}" or module.startswith(f"agentid.{component}.")
-                core = module == "agentid.core" or module.startswith("agentid.core.")
+                own = module == f"agent_trust.{component}" or module.startswith(
+                    f"agent_trust.{component}."
+                )
+                core = module == "agent_trust.core" or module.startswith("agent_trust.core.")
                 assert own or core, f"{path} imports {module}"
                 assert not any(
-                    module == f"agentid.{other}" or module.startswith(f"agentid.{other}.")
+                    module == f"agent_trust.{other}" or module.startswith(f"agent_trust.{other}.")
                     for other in RUNTIME_COMPONENTS - {component}
                 ), f"{path} imports another component: {module}"
 
@@ -119,11 +121,11 @@ def test_cli_and_conformance_compose_the_suite():
         imported |= {top_level(module) for module in imports_of(path)}
     for path in (SRC / "conformance").glob("*.py"):
         imported |= {top_level(module) for module in imports_of(path)}
-    assert "agentid" in imported
+    assert "agent_trust" in imported
 
 
 def test_algorithms_are_ml_dsa_only():
-    from agentid import crypto
+    from agent_trust import crypto
 
     assert frozenset({"ML-DSA-65", "ML-DSA-87"}) == crypto.PQ_ALGS
     assert frozenset({"Ed25519"}) == crypto.LEGACY_VERIFICATION_ALGS
@@ -159,7 +161,7 @@ def test_packaged_fixtures_match_spec():
 
 def test_fixture_suite_matches_profile():
     keys = json.loads((ROOT / "spec" / "fixtures" / "keys.json").read_text(encoding="utf-8"))
-    assert keys["suite"] == agentid.SPEC_VERSION
+    assert keys["suite"] == agent_trust.SPEC_VERSION
 
 
 def test_fixture_case_ids_are_unique():
@@ -181,6 +183,7 @@ def test_no_old_name_in_normative_artifacts():
     ]:
         text = path.read_text(encoding="utf-8", errors="ignore")
         assert "signet" not in text.lower(), f"old name remains in {path}"
+        assert "agentid" not in text.lower(), f"old AgentID name remains in {path}"
 
 
 def test_license_is_apache():

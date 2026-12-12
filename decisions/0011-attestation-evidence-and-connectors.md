@@ -13,7 +13,7 @@ strength for the launcher.
 
 ## Decision
 
-- `agentid.attest` produces signed `agentid.attestation.v1` evidence with a
+- `agent_trust.attest` produces signed `agent-trust.attestation.v1` evidence with a
   definition digest, environment digest, instance, launcher, measurement time,
   and strength.
 - An adapter has one strength. It cannot claim a stronger or weaker strength.
@@ -22,8 +22,8 @@ strength for the launcher.
   gate enforce the minimum strength; attestation does not.
 - The authority and gate compare the evidence definition digest with the current
   definition record and reject a mismatch.
-- `agentid.connect` routes an object ref to one connector and signs a
-  short-lived `agentid.object_state.v1` statement with a connect key.
+- `agent_trust.connect` routes an object ref to one connector and signs a
+  short-lived `agent-trust.object_state.v1` statement with a connect key.
 - Connectors hold target-system credentials. The gate holds only the connect
   public key and verifies statements.
 - A connector failure is an error, not a state. The gate denies actions that

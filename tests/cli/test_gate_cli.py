@@ -7,10 +7,11 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from agentid import crypto, verify
-from agentid.attest import verify_evidence
-from agentid.cli import state as state_mod
-from agentid.cli.cli import EXIT_DENIED, main
+from agent_trust import crypto, verify
+from agent_trust.attest import verify_evidence
+from agent_trust.cli import state as state_mod
+from agent_trust.cli.cli import EXIT_DENIED, main
+from agent_trust.core import publisher
 
 T0 = 1_786_000_000
 
@@ -62,6 +63,11 @@ def setup_flow(tmp_path: Path):
                 "status": "published",
                 "version": 0,
                 "ext": {},
+                **publisher.fields(
+                    "definition:deploy-bot@1",
+                    "sha256:" + "ab" * 32,
+                    state.publisher_key,
+                ),
             },
             {
                 "kind": "instance",
@@ -125,9 +131,10 @@ def test_init_creates_gate_key(tmp_path, capsys):
     code, document = run(capsys, ["--state-dir", str(tmp_path), "init"])
     assert code == 0
     assert document["gate_id"] == "gate:acme"
-    assert {"gate", "attest", "connect"} <= set(document["keys"])
+    assert {"gate", "attest", "connect", "publisher"} <= set(document["keys"])
     assert (tmp_path / "gate.key").exists()
     assert (tmp_path / "attest.key").exists()
+    assert (tmp_path / "publisher.key").exists()
     assert (tmp_path / "connect.key").exists()
 
 

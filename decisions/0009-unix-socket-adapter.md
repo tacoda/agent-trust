@@ -17,13 +17,13 @@ small set of JSON reads and writes.
 
 - Use Python's standard `http.server` and `socketserver.ThreadingUnixStreamServer`
   for a local registry adapter.
-- Expose `/health`, `/ready`, `/.well-known/agentid`, `/v1/snapshot`,
+- Expose `/health`, `/ready`, `/.well-known/agent-trust`, `/v1/snapshot`,
   `/v1/entities`, `/v1/events`, and the write paths in `spec/`.
 - Bind the socket with mode `0600` and create it in the local state directory or
   a caller-supplied path.
 - Read the clock at the adapter edge. The registry library methods still receive
   an explicit `now`.
-- Keep the client in `agentid.registry.client`; it implements the same
+- Keep the client in `agent_trust.registry.client`; it implements the same
   `snapshot` and `register` surface the authority needs.
 - No mTLS or operator token in v0.1. The local socket is a development and
   single-user boundary. Network deployment requires TLS with peer

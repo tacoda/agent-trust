@@ -1,6 +1,6 @@
 # Contributing
 
-AgentId is a standard first. The profile, schemas, and conformance fixtures are
+Agent Trust is a standard first. The profile, schemas, and conformance fixtures are
 the contract. The Python implementation is a reference and a test aid.
 
 ## Setup
@@ -8,17 +8,17 @@ the contract. The Python implementation is a reference and a test aid.
 ```bash
 uv sync
 uv run pytest
-uv run agentid-conformance run
-uv run agentid demo
-uv run agentid demo --crypto-mode ml-dsa-87
+uv run agent-trust-conformance run
+uv run agent-trust demo
+uv run agent-trust demo --crypto-mode ml-dsa-87
 ```
 
 ## Repository layout
 
 ```text
 spec/                         Normative profile, schemas, vectors, fixtures
-src/agentid/
-  core/                       SCJ, ML-DSA crypto, models, scope, Merkle
+src/agent_trust/
+  core/                       AT-CJ, ML-DSA crypto, models, scope, Merkle
   registry/                   SQLite directory, events, signed snapshots
   authority/                  Credential and grant issuance
   agent/                      Instance key custody, credential cache, proofs
@@ -33,7 +33,7 @@ docs/                         Architecture, AAIF proposal, security audit
 scripts/                      Fixture generators
 ```
 
-One distribution, `agentidlib`. The runtime trust boundaries are modules, not
+One distribution, `agent-trust`. The runtime trust boundaries are modules, not
 separate packages.
 
 ## Dependency direction
@@ -42,8 +42,8 @@ separate packages.
 core <- runtime modules <- cli
 ```
 
-- `agentid.core` depends on no other `agentid` module.
-- Runtime modules may import `agentid.core` and their own submodules.
+- `agent_trust.core` depends on no other `agent-trust` module.
+- Runtime modules may import `agent_trust.core` and their own submodules.
 - Runtime modules must not import each other. The authority uses the registry
   client protocol; the gate uses policy, object-state, and evidence protocols.
 - The CLI composes all runtime modules.
@@ -69,6 +69,9 @@ core <- runtime modules <- cli
 7. Keep `ext` for additive fields. Do not silently add a field to a signed
    payload type.
 8. Do not hand-edit generated fixtures. Run the generator.
+9. The strict CLI path signs definitions with `core.publisher.fields`; the
+   authority and gate require the publisher signature and a pinned publisher key.
+   Do not bypass that path in CLI code.
 
 ## Fixtures
 
@@ -85,7 +88,7 @@ uv run python scripts/gen_pq_fixtures.py
 ```
 
 Both generators mirror `spec/fixtures` into
-`src/agentid/conformance/fixtures`. A contract test enforces that the copies are
+`src/agent_trust/conformance/fixtures`. A contract test enforces that the copies are
 byte-identical. ML-DSA signing is randomized; a new `pq.json` has new signatures
 but the same expected verdicts.
 
@@ -93,16 +96,16 @@ but the same expected verdicts.
 
 A denial code is part of the public contract.
 
-1. Add it to `src/agentid/core/deny.py`.
+1. Add it to `src/agent_trust/core/deny.py`.
 2. Document it in `spec/05-verification.md`.
 3. Add a fixture case that produces it.
 4. Run the conformance suite and the full tests.
 
 ## Adding a module
 
-1. Create `src/agentid/<name>/` with `__init__.py`, `py.typed`, and tests under
+1. Create `src/agent_trust/<name>/` with `__init__.py`, `py.typed`, and tests under
    `tests/<name>/`.
-2. Import only `agentid.core` and your own submodules.
+2. Import only `agent_trust.core` and your own submodules.
 3. Add a contract case if the module has a new signed object or a new
    verification step.
 4. Do not add a separate `pyproject.toml` unless the project is deliberately

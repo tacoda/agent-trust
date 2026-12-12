@@ -18,7 +18,7 @@ directory, store evidence long-term, or run a policy engine.
 
 - The gate is a library with explicit adapters for policy, object state, and
   evidence. It does not import those modules.
-- The gate signs an `agentid.receipt.v1` payload with its own key for every allow
+- The gate signs an `agent-trust.receipt.v1` payload with its own key for every allow
   and deny.
 - Receipts are appended through an `EvidenceSink` protocol. The evidence store
   verifies the gate signature on append.

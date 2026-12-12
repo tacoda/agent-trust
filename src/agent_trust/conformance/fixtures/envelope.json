@@ -1,0 +1,163 @@
+{
+  "cases": [
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "envelope/valid",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "error": "payload_type_mismatch"
+      },
+      "id": "envelope/wrong-type",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.other.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:aIlNWPGPLDTUnrL0sRDgQs0PMVCk3DkkPX9jvVmMB4M",
+          "value": "mw3zJagb9arsjU_ZJwqg4rkpJUrHuWYUOjTPoEe4Ytu7oAsJ1iK6VfwEwi7UlrsSsgtRcYXgCkqRGwqPcJZ-BQ"
+        }
+      },
+      "expected": {
+        "error": "untrusted_key"
+      },
+      "id": "envelope/untrusted-kid",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 43
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "error": "signature_invalid"
+      },
+      "id": "envelope/tampered",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "RS256",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "error": "algorithm_not_allowed"
+      },
+      "id": "envelope/unknown-alg",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "crit": [
+            "exp"
+          ],
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "error": "unsupported_critical_extension"
+      },
+      "id": "envelope/critical-extension",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "extra": true,
+        "payload": {
+          "type": "agent-trust.test.payload.v1",
+          "value": 42
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:Vkdap1RjR0wChd9dvyvKtz2mUTWIOem3dIGy6rEHcIw",
+          "value": "aqiGPwdOignpY1-Z8-FnY0Ryeyf-jnd-q2b7adTGpPi60fJDwndsdtbU5r22tfgnmDVNUIHb4w2EOShjzwwXBw"
+        }
+      },
+      "expected": {
+        "error": "envelope_invalid"
+      },
+      "id": "envelope/malformed",
+      "kind": "envelope.verify",
+      "payload_type": "agent-trust.test.payload.v1",
+      "trust": [
+        "issuer"
+      ]
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

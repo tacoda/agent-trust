@@ -9,12 +9,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000000,
           "strength": "launcher",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "dkHFXpe4Z9c--dqxOFl7uQveX9CPuNPeAy2pTuzBp3eNVDTd39XKg6vcuSLIYIExRhYade3Q6kWceWHNNv26Bw"
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
         }
       },
       "expected": {
@@ -37,12 +37,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000000,
           "strength": "self",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "GKwLbhpzSp8CU941_HgcDS_ws_64iMfOVVbA2GB-SYsafYph202rOpejNZ5UJbynzOlcIq71GQ9-WGw77XncCQ"
+          "value": "kKZKE2CqrDB3HNElMQNzpjrct6jzI95_Yg6GhHn5ywWG2W8NMSC5DCartxZyKC0Aqlue9YCeD7JZxvurmBW1CQ"
         }
       },
       "expected": {
@@ -65,12 +65,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000000,
           "strength": "self",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "GKwLbhpzSp8CU941_HgcDS_ws_64iMfOVVbA2GB-SYsafYph202rOpejNZ5UJbynzOlcIq71GQ9-WGw77XncCQ"
+          "value": "kKZKE2CqrDB3HNElMQNzpjrct6jzI95_Yg6GhHn5ywWG2W8NMSC5DCartxZyKC0Aqlue9YCeD7JZxvurmBW1CQ"
         }
       },
       "expected": {
@@ -93,12 +93,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000000,
           "strength": "launcher",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "dkHFXpe4Z9c--dqxOFl7uQveX9CPuNPeAy2pTuzBp3eNVDTd39XKg6vcuSLIYIExRhYade3Q6kWceWHNNv26Bw"
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
         }
       },
       "expected": {
@@ -121,12 +121,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000100,
           "strength": "launcher",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "pTMPloHYGXn46hgfb1wZehUSgfkgWFu88o9ZrG0Eux4vlMh-pot62CamU5n3_wBAmJZqo0qqrNBqTfYYEpOIAg"
+          "value": "MUVSOYHfYAmxPnBdk5kZgr1TY1QQGn_c6qkZ8-JbWGm1y5bOlQk4h-5y5yDOLvrU21QU9uDbGZwk7iaaR9-XBg"
         }
       },
       "expected": {
@@ -149,12 +149,12 @@
           "launcher": "launcher:open-refinery",
           "measured_at": 1786000000,
           "strength": "self",
-          "type": "agentid.attestation.v1"
+          "type": "agent-trust.attestation.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ub7xIXdkJkgMRHedWj3mMg16pjmXO0GfV2p0rCpDVuo",
-          "value": "dkHFXpe4Z9c--dqxOFl7uQveX9CPuNPeAy2pTuzBp3eNVDTd39XKg6vcuSLIYIExRhYade3Q6kWceWHNNv26Bw"
+          "value": "0PijmeTQkmqDo7kD8vX8suE8QRZLcw__ptxFRuW7RrxyJlX29m5ZgjXqfa99xlN4P6sl0L1rLZ5vQ6x5NFCIAA"
         }
       },
       "expected": {
@@ -169,5 +169,5 @@
       ]
     }
   ],
-  "suite": "agentid/v0.1"
+  "suite": "agent-trust/v0.1"
 }

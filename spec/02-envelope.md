@@ -12,7 +12,7 @@ New credentials, grants, snapshots, receipts, attestations, and object-state
 records MUST be signed with `ML-DSA-65` or `ML-DSA-87`. `Ed25519` is accepted
 only by a verifier configured for legacy migration, and it MUST NOT be used to
 issue new objects. RSA, hybrid, and multi-key keyset envelopes are not part of
-`agentid/v0.1`.
+`agent-trust/v0.1`.
 
 `ML-DSA-65` is the default. `ML-DSA-87` is for deployments that require the
 higher NIST security category or CNSA 2.0 alignment. The choice is a deployment
@@ -24,11 +24,12 @@ store does not allow.
 A signature covers exactly:
 
 ```text
-b"agentid.v1." + payload_type_utf8 + b"\x00" + SCJ(payload)
+b"agent-trust.v1." + payload_type_utf8 + b"\x00" + AT-CJ(payload)
 ```
 
-- `payload_type` is a string such as `agentid.credential.v1`.
-- `SCJ(payload)` is the canonical bytes from [01-canonical-json.md](01-canonical-json.md).
+- `payload_type` is a string such as `agent-trust.credential.v1` or
+  `agent-trust.definition-publisher.v1`.
+- `AT-CJ(payload)` is the canonical bytes from [01-canonical-json.md](01-canonical-json.md).
 - The payload MUST be a JSON object and MUST contain `"type"` equal to
   `payload_type`.
 
@@ -40,7 +41,7 @@ type.
 
 ```json
 {
-  "payload": { "type": "agentid.credential.v1", "...": "..." },
+  "payload": { "type": "agent-trust.credential.v1", "...": "..." },
   "sig": {
     "alg": "ML-DSA-65",
     "kid": "ml-dsa-65:...",

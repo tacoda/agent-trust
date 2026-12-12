@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from agentid.core.deny import DenyReason
-from agentid.core.errors import VerificationError
-from agentid.core.verify import SeenSnapshot
-from agentid.gate.state import GateStateStore
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import VerificationError
+from agent_trust.core.verify import SeenSnapshot
+from agent_trust.gate.state import GateStateStore
 
 ROOT = "sha256:" + "ab" * 32
 OTHER = "sha256:" + "cd" * 32

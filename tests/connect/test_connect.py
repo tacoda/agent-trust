@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from agentid.connect import (
+from agent_trust.connect import (
     ConnectorUnavailable,
     ConnectService,
     GitHubConnector,
@@ -15,8 +15,8 @@ from agentid.connect import (
     StaticConnector,
     UnknownObject,
 )
-from agentid.core.deny import DenyReason
-from agentid.core.errors import VerificationError
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import VerificationError
 
 T0 = 1_786_000_000
 

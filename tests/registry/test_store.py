@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import models
-from agentid.registry import IdempotencyConflict, RegistryError, Store
+from agent_trust import models
+from agent_trust.registry import IdempotencyConflict, RegistryError, Store
 
 T0 = 1_786_000_000
 

@@ -1,6 +1,6 @@
 # Security
 
-AgentId is a pre-release standard and reference implementation. Do not deploy it
+Agent Trust is a pre-release standard and reference implementation. Do not deploy it
 as a production security boundary without the controls in
 [`docs/security-audit.md`](docs/security-audit.md).
 
@@ -32,6 +32,7 @@ cover:
 - A newer snapshot cannot be replaced by an older one; a different root at the
   same version is an equivocation denial.
 - The gate requires a signed grant by default.
+- The CLI requires a definition publisher signature and pins the publisher key.
 - The CLI sets an issuer binding and a registry binding.
 - The CLI requires attestation evidence at the authority and gate.
 - The evidence store verifies the gate signature and expected gate id.
@@ -48,9 +49,9 @@ cover:
 
 The audit records the full list. The important ones for a deployment:
 
-1. **Definition publisher signatures are not verified.** The registry operator
-   is trusted for definition records. A cross-domain deployment should add a
-   publisher signature over the definition digest and require it.
+1. **Publisher signatures are opt-in in library defaults.** The CLI requires a
+   publisher signature and pins the publisher key. A library deployment must set
+   `require_publisher_signature=True` and pass a `publisher_store`.
 2. **Evidence has no signed checkpoint or transparency anchor.** An attacker
    with write access to the evidence database can truncate the tail; the
    remaining receipts still verify. Add a signed checkpoint or an external
@@ -86,7 +87,8 @@ The audit records the full list. The important ones for a deployment:
 - The verifier runs outside the agent's write scope.
 - Trust anchors are pinned out of band.
 - Keys are not stored in the agent's filesystem or environment.
-- Registry, authority, gate, attestation, and connector keys are separate.
+- Registry, authority, gate, publisher, attestation, and connector keys are
+  separate and pinned.
 - The gate has no inbound write path from the agent.
 - The evidence log is append-only and has an external anchor.
 - A missing dependency, receipt sink, or connector is a denial, not a bypass.
@@ -100,11 +102,12 @@ outside the agent. The profile cannot fix that deployment.
 
 - [ ] ML-DSA-65 or ML-DSA-87 keys for every new object; Ed25519 disabled.
 - [ ] Separate keys and processes for authority, registry, gate, agent,
-      attestation, and connectors.
+      publisher, attestation, and connectors.
 - [ ] Keys in an HSM, KMS, keychain, or separate process.
 - [ ] TLS with peer authentication for every network hop.
 - [ ] Persistent gate state on durable storage.
-- [ ] Issuer and registry bindings configured per tenant or action.
+- [ ] Issuer, registry, and publisher bindings configured per tenant or action.
+- [ ] Definition publisher signature required and publisher key pinned.
 - [ ] Attestation evidence required and rooted in a real measurement.
 - [ ] Object-state connector configured for actions that need it.
 - [ ] Receipts required and written to durable storage.

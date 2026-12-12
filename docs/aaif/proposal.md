@@ -1,39 +1,47 @@
-# AgentId: portable identity and dynamic trust for autonomous agents
+# Agent Trust: verifiable authority and dynamic trust for autonomous agents
 
-**Status:** public draft `agentid/v0.1` for AAIF Identity & Trust working group
+**Status:** public draft `agent-trust/v0.1` for AAIF Identity & Trust working group
 review.
 
 **License:** Apache-2.0 code; documentation and schemas intended for CC-BY-4.0.
 
 ## 1. Summary
 
-AgentId is a proposed open standard for agent identity, delegation, dynamic
-trust, cross-domain identity, and permission flow across agent-to-agent
-interactions. It defines:
+Agent Trust is a proposed open standard for the trust decision an autonomous
+agent faces at an action boundary. It defines how authority is delegated, how
+current state is established, and how a verifier decides whether to trust an
+action now. It consumes identity credentials from an identity provider; it does
+not replace the identity provider. It defines:
 
 - a canonical signed envelope with ML-DSA-65/87 signatures;
-- five identity layers: principal, account, definition, instance, and grant;
+- five layers: principal, account, definition, instance, and grant;
 - signed credentials and grants from an authority;
 - signed registry snapshots from a mutable directory;
 - proof of possession, attestation evidence, and object-state statements;
 - an ordered, fail-closed gate that binds one action to all of the above;
+- publisher-bound definitions with a signed definition id and digest;
 - signed allow and deny receipts with an append-only evidence chain;
 - a conformance suite with fixed bytes and expected verdicts.
 
-AgentId is a layer, not another agent protocol. MCP, A2A, Agent Skills,
+Agent Trust is a layer, not another agent protocol. MCP, A2A, Agent Skills,
 AGENTS.md, Open Responses, OpenEnv, OpenSandbox, Agent Router, agentgateway, and
-Goose can carry or enforce its signed objects. AgentId answers who is acting,
-under whose authority, with what current constraints, and with what evidence.
+Goose can carry or enforce its signed objects. Agent Trust answers under whose
+authority the agent acts, what is allowed now, what is actually running, and why
+the verifier should believe it.
 
 ## 2. Motivation
 
 Autonomous agents cross organization, runtime, model, and tool boundaries. The
 receiving side rarely has a durable answer to four questions:
 
-1. Which human or organization is accountable for this agent?
+1. Which human or organization is accountable for this agent? An identity
+   provider answers this part.
 2. Which durable agent account and definition are running?
 3. What is the agent allowed to do *now*?
 4. Why should this verifier believe the answer?
+
+Identity providers answer the first question. Agent Trust makes the other three
+decidable at the action boundary.
 
 Today's usual answers fail in four predictable ways.
 
@@ -68,7 +76,8 @@ action boundary, not at the point where content was read.
 
 ### 3.1 In scope
 
-- Signed identity and authority objects for agents.
+- Signed authority and trust objects for agents. Identity credentials are an
+  input.
 - Delegation with decidable attenuation and cascade revocation.
 - Dynamic trust through versioned, signed registry snapshots.
 - Cross-domain verification with pinned trust anchors.
@@ -78,6 +87,7 @@ action boundary, not at the point where content was read.
 
 ### 3.2 Out of scope
 
+- A new identity provider or a replacement for an existing one.
 - A certificate authority or public key infrastructure.
 - A global agent registry or discovery service.
 - A transport protocol.
@@ -88,14 +98,16 @@ action boundary, not at the point where content was read.
 - A human identity provider.
 - A hosted product.
 
-These are components that use AgentId, or that AgentId composes with. AgentId
+These are components that use Agent Trust, or that Agent Trust composes with. Agent Trust
 does not replace them.
 
 ## 4. Working group priorities
 
-### 4.1 Portable identity
+### 4.1 Portable identity as an input
 
-A credential is a signed JSON object that binds an instance public key to:
+Agent Trust does not define a new identity provider. It consumes a portable
+credential from one. The credential is a signed JSON object that binds an
+instance public key to:
 
 - a principal (the accountable party);
 - an account (the durable agent account);
@@ -105,7 +117,9 @@ A credential is a signed JSON object that binds an instance public key to:
 
 The object is canonical bytes, not a runtime handle. Any runtime can carry it;
 any verifier can check it. The key is ML-DSA-65 or ML-DSA-87; the key id is a
-hash of the public key. Ed25519 is accepted only for legacy verification.
+hash of the public key. Ed25519 is accepted only for legacy verification. The
+credential is the identity input to the trust decision, not the decision
+itself.
 
 Portability does not mean global trust. A verifier accepts a foreign credential
 only after an out-of-band pin of the issuer key, the registry key, and the
@@ -154,9 +168,10 @@ and minimum registry version on every action. A revoked, suspended, expired, or
 narrowed parent invalidates the child without a second revocation call. This is
 cascade revocation by derivation, not by a fan-out notification.
 
-### 4.4 Cross-domain identity
+### 4.4 Cross-domain trust
 
-Registries are organization-specific. There is no global authority. A verifier
+Registries are organization-specific. There is no global authority. Cross-domain
+identity is an input; the output is a local trust decision with evidence. A verifier
 pins:
 
 - issuer keys for credentials and grants;
@@ -202,8 +217,8 @@ Agent A (domain A)                     Agent B (domain B)
    chain to A.
 
 The same pattern applies at an MCP tool boundary, an agentgateway route, an
-OpenEnv action, or an OpenSandbox call. The protocol carries the bytes; AgentId
-defines what they mean and how to verify them.
+OpenEnv action, or an OpenSandbox call. The protocol carries the bytes; Agent
+Trust defines what they mean and how to verify them.
 
 ## 5. Object model
 
@@ -215,6 +230,7 @@ defines what they mean and how to verify them.
 | Proof | Possession and binding to one action | Instance key | No | `iat`/`exp`, nonce |
 | Attestation | What is actually running | Launcher, platform, or hardware | No | `iat`/`exp`, definition digest |
 | Object state | Target is active/suspended/revoked | Connector | Yes | short TTL |
+| Definition publisher | Publisher approved this definition digest | Publisher | No | Signature over id and digest |
 | Receipt | Gate decision and evidence | Gate | No | `iat`/`exp` |
 
 ### 5.1 Identity layers
@@ -227,9 +243,10 @@ defines what they mean and how to verify them.
 - **Grant**: the authority delegated to the account or instance.
 
 A definition digest is not a security boundary by itself. The authority and gate
-must require attestation evidence that binds the digest to the running instance,
-and deployments that need publisher accountability must add a publisher
-signature over the definition record.
+require attestation evidence that binds the digest to the running instance. The
+publisher also signs the definition id and digest. The registry stores the
+publisher key and signature, and the gate can pin the publisher key so a
+registry operator cannot silently substitute a different definition.
 
 ### 5.2 Two source contracts
 
@@ -253,12 +270,13 @@ runs the checks below in order and fails closed.
 4. Snapshot signature, freshness, version, rollback, and equivocation.
 5. Snapshot integrity and inclusion proof.
 6. Principal, account, definition, instance, and grant bindings.
-7. Attestation strength and evidence.
-8. Delegation chain and attenuation.
-9. Effective scope.
-10. Object state, when policy requires it.
-11. Policy decision.
-12. Signed receipt and evidence append.
+7. Definition publisher signature, when required.
+8. Attestation strength and evidence.
+9. Delegation chain and attenuation.
+10. Effective scope.
+11. Object state, when policy requires it.
+12. Policy decision.
+13. Signed receipt and evidence append.
 
 The receipt contains the credential hash, action, resource, input hash, registry
 version, Merkle root, decision, reason, and timestamp. It is signed by the gate
@@ -273,15 +291,15 @@ of the trust claim.
 
 ### 7.1 MCP
 
-An MCP client or server can attach an AgentId credential, proof, and grant to a
+An MCP client or server can attach an Agent Trust credential, proof, and grant to a
 tool call. The receiving side checks the objects before executing the tool and
-emits a receipt. MCP carries the call; AgentId supplies the caller's identity,
+emits a receipt. MCP carries the call; Agent Trust supplies the caller's identity,
 authority, and evidence.
 
 ### 7.2 A2A
 
 A delegating agent sends its credential, grant, and proof. The receiving agent
-verifies the chain at its own gate. A2A carries the message; AgentId supplies
+verifies the chain at its own gate. A2A carries the message; Agent Trust supplies
 the signed chain and the cross-domain trust decision.
 
 ### 7.3 Agent Skills
@@ -291,13 +309,13 @@ them. The definition digest binds the skill bundle that is actually running.
 
 ### 7.4 AGENTS.md
 
-Project instructions describe behavior. AGENTS.md is content. AgentId binds the
+Project instructions describe behavior. AGENTS.md is content. Agent Trust binds the
 definition that carries the instructions to a signed digest; it does not treat
 prose as authority.
 
 ### 7.5 Open Responses
 
-Model responses are output. AgentId binds the model definition and runtime
+Model responses are output. Agent Trust binds the model definition and runtime
 instance. It does not validate response content or safety.
 
 ### 7.6 OpenEnv
@@ -307,8 +325,8 @@ receipt chain. The environment adapter supplies object state for the target.
 
 ### 7.7 OpenSandbox
 
-A sandbox is an enforcement point. AgentId supplies the identity and authority
-context. The sandbox supplies isolation. A sandbox policy that ignores AgentId
+A sandbox is an enforcement point. Agent Trust supplies the identity and authority
+context. The sandbox supplies isolation. A sandbox policy that ignores Agent Trust
 is a deployment choice, not a protocol conflict.
 
 ### 7.8 Agent Router
@@ -319,12 +337,12 @@ assurance level, and current grant. It must not route on self-asserted labels.
 ### 7.9 agentgateway
 
 A gateway can call the same gate contract, emit receipts, and enforce object
-state at the network edge. AgentId does not define the gateway's routing or
+state at the network edge. Agent Trust does not define the gateway's routing or
 proxy behavior.
 
 ### 7.10 Goose
 
-An agent runtime can use the AgentId sidecar for key custody and proofs and
+An agent runtime can use the Agent Trust sidecar for key custody and proofs and
 place the gate at tool boundaries. The runtime keeps its own execution model.
 
 ## 8. Security requirements
@@ -343,20 +361,23 @@ recommendations.
    is not sufficient.
 5. **Issuer and registry binding.** The gate checks the expected issuer and
    registry ids, not only the signature.
-6. **Attestation evidence.** When required, evidence must bind the current
+6. **Definition publisher binding.** The gate verifies a publisher signature over
+   the definition id and digest, and pins the publisher key where policy requires
+   it.
+7. **Attestation evidence.** When required, evidence must bind the current
    definition digest, instance, and strength. A missing or mismatched evidence
    is a denial.
-7. **Object state.** A suspended, revoked, unknown, stale, or unreachable target
+8. **Object state.** A suspended, revoked, unknown, stale, or unreachable target
    is a denial.
-8. **Key custody.** Production keys live in an HSM, KMS, keychain, or separate
+9. **Key custody.** Production keys live in an HSM, KMS, keychain, or separate
    process. The agent private key is never exported.
-9. **Transport.** Network transport uses TLS with peer authentication. A local
+10. **Transport.** Network transport uses TLS with peer authentication. A local
    Unix socket is `0600`.
-10. **Evidence.** Receipts are signed and chained. Production deployments
+11. **Evidence.** Receipts are signed and chained. Production deployments
     should add signed checkpoints or an external transparency anchor.
-11. **Clock.** Core never reads a clock. The caller supplies `now`; skew is
+12. **Clock.** Core never reads a clock. The caller supplies `now`; skew is
     explicit and bounded.
-12. **Fail closed.** Any missing check, unreachable dependency, or unknown
+13. **Fail closed.** Any missing check, unreachable dependency, or unknown
     critical extension is a denial.
 
 The repository audit records the threat model, fixed findings, and residual
@@ -364,19 +385,20 @@ risks. See [`../security-audit.md`](../security-audit.md).
 
 ## 9. Conformance
 
-The conformance suite is the byte-level contract. It contains 114 cases across:
+The conformance suite is the byte-level contract. It contains 135 cases across:
 
 - canonical JSON;
 - scope coverage, subset, and effective scope;
 - Merkle roots and inclusion proofs;
 - envelope signatures, including ML-DSA-65/87 valid, tampered, algorithm-swap,
   policy-rejection, and untrusted-key cases;
-- credentials, snapshots, proofs, delegation, receipts, object state, and
-  attestation.
+- every signed payload type under ML-DSA, including credentials, grants,
+  snapshots, proofs, receipts, object state, attestation, and definition
+  publisher signatures;
 
 A second implementation does not need the Python package. It needs:
 
-1. a strict SCJ encoder and parser;
+1. a strict AT-CJ encoder and parser;
 2. ML-DSA-65 and ML-DSA-87 verification;
 3. Ed25519 verification for the legacy vectors;
 4. the payload models;
@@ -390,24 +412,24 @@ byte-level contract.
 
 | Deliverable | Status |
 |---|---|
-| Profile `agentid/v0.1` | Draft |
+| Profile `agent-trust/v0.1` | Draft |
 | JSON schemas | Draft |
-| Conformance fixtures, 114 cases | Draft |
+| Conformance fixtures, 135 cases | Draft |
 | Python reference implementation | Draft |
 | AAIF proposal | This document |
 | Security audit | Draft |
-| Publisher-signed definitions | Proposed for v0.2 |
+| Publisher-signed definitions | Implemented in the reference; CLI requires; v0.2 makes it the library default |
 | Signed evidence checkpoints | Proposed for v0.2 |
 | Key rotation and revocation profile | Proposed for v0.2 |
 | FIPS/CNSA profile (ML-DSA-87, SHA-384) | Proposed |
 
 ### Open questions for the working group
 
-1. Should the WG adopt AgentId as the identity/trust layer, a profile under an
+1. Should the WG adopt Agent Trust as the identity/trust layer, a profile under an
    existing project, or a source of requirements for a new project?
 2. Which AAIF project should own the credential and grant object model?
-3. Should definition publisher signatures be mandatory in the first stable
-   version?
+3. Should definition publisher signatures be mandatory by default for all
+   deployments, or only for cross-domain and high-assurance deployments?
 4. Should evidence checkpoints use a transparency log, an external anchor, or a
    signed checkpoint file?
 5. Which cross-domain trust anchors should be standardized: organization keys,
@@ -419,7 +441,7 @@ byte-level contract.
 
 ## 11. Governance and licensing
 
-AgentId is proposed as a neutral open standard. Code is Apache-2.0. Documentation
+Agent Trust is proposed as a neutral open standard. Code is Apache-2.0. Documentation
 and JSON schemas are intended for CC-BY-4.0. The repository contains no
 telemetry. The reference implementation is a test and interoperability aid, not
 a required runtime.
@@ -428,7 +450,7 @@ a required runtime.
 
 1. Read the [profile overview](../spec/README.md) and the
    [envelope](../spec/02-envelope.md).
-2. Run `uv run agentid-conformance run` and inspect the fixtures.
-3. Run `uv run agentid demo` for the full local loop.
+2. Run `uv run agent-trust-conformance run` and inspect the fixtures.
+3. Run `uv run agent-trust demo` for the full local loop.
 4. Review the [security audit](../security-audit.md).
 5. File issues for object-model gaps, cross-domain cases, or conformance gaps.

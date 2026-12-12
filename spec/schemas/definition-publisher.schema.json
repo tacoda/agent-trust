@@ -1,0 +1,23 @@
+{
+  "$id": "urn:agent-trust:schema:v0.1:definition-publisher",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "definition": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/entityId"
+    },
+    "digest": {
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
+    },
+    "type": {
+      "const": "agent-trust.definition-publisher.v1"
+    }
+  },
+  "required": [
+    "definition",
+    "digest",
+    "type"
+  ],
+  "title": "Definition Publisher",
+  "type": "object"
+}

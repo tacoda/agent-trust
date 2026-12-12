@@ -17,24 +17,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "4KIEyFCs_bh5uYfbTiFKrILCt5EwYbNAA7kPq2PV2u7npzFZh_x5QREOuAZOeSSqQlYWObV05IGg9GSVu_QGCw"
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
         }
       },
       "expected": {
@@ -66,24 +66,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "4KIEyFCs_bh5uYfbTiFKrILCt5EwYbNAA7kPq2PV2u7npzFZh_x5QREOuAZOeSSqQlYWObV05IGg9GSVu_QGCw"
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
         }
       },
       "expected": {
@@ -115,24 +115,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "4KIEyFCs_bh5uYfbTiFKrILCt5EwYbNAA7kPq2PV2u7npzFZh_x5QREOuAZOeSSqQlYWObV05IGg9GSVu_QGCw"
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
         }
       },
       "expected": {
@@ -164,24 +164,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "4KIEyFCs_bh5uYfbTiFKrILCt5EwYbNAA7kPq2PV2u7npzFZh_x5QREOuAZOeSSqQlYWObV05IGg9GSVu_QGCw"
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
         }
       },
       "expected": {
@@ -213,7 +213,7 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
@@ -225,12 +225,12 @@
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "ubJFo462JUUzQPS3GIXRBcZG8kN3iYt3nWk3yh0o9uuwTAJk_a0_3WAAccJqojK137UBl1elkykLA2fQ6h_iAw"
+          "value": "870w7vg_TY725-cdjQfFakBrxrMS8VMyewPK49Kwmn0i_wLWbsyVzL9lI4b32W935UocGnvmaVByfpNO6XalAQ"
         }
       },
       "expected": {
@@ -262,24 +262,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:aIlNWPGPLDTUnrL0sRDgQs0PMVCk3DkkPX9jvVmMB4M",
-          "value": "iweaQBV_8bESGoEOD9siX03GrS3SKPJi_a8oOTBnwUzJohuFVRL8CM2FGF8h-w0iWFMiMR-px-FkJGmOeAGOAw"
+          "value": "FTO1Eq3K2qG01fgt_3FTCI2US-2ACtjgWnennedLxbYN8Q-yEtevU1EsgAxOodLb98-INmUB8oHZD5sogHnqDQ"
         }
       },
       "expected": {
@@ -311,24 +311,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000101,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "wJRXZHDqxX9GoQ9IpPUdh6x6rDAxNL5Q7gdXB0Zx71u6xZZw4hh0oZ7czgD4DxrhWhPOg4PDWUlU5JpCEQkaCg"
+          "value": "WLZvKBJoQhOWUtUx1aFsvmsH6GUy4L3aOCTkxg2O10mTs5V4sfZo3TwHtvw_F0onAs_CI96H1hzAFKD1vuPtBg"
         }
       },
       "expected": {
@@ -361,24 +361,24 @@
           "instance": "instance:run-01",
           "principal": "principal:ian@acme"
         },
-        "type": "agentid.credential.v1"
+        "type": "agent-trust.credential.v1"
       },
       "envelope": {
         "payload": {
           "action": "github.issue.read",
-          "credential_hash": "sha256:d5bec65308444b832adeb473c1b7fb08ba928a2843ce0fae8e93ad0fd6af4b73",
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
           "exp": 1786000031,
           "ext": {},
           "iat": 1786000001,
           "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "nonce": "nonce-proof-0001",
           "resource": "repo:acme/widgets",
-          "type": "agentid.proof.v1"
+          "type": "agent-trust.proof.v1"
         },
         "sig": {
           "alg": "Ed25519",
           "kid": "ed25519:ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
-          "value": "4KIEyFCs_bh5uYfbTiFKrILCt5EwYbNAA7kPq2PV2u7npzFZh_x5QREOuAZOeSSqQlYWObV05IGg9GSVu_QGCw"
+          "value": "-UhODbFUT-jCHJEQOkZzoElin9tnjNVUa38EeWToy5l8QLfNbWDrTbNlP3Cm4Z2HAmIVonqfhrQGj0_drGoIBQ"
         }
       },
       "expected": {
@@ -394,5 +394,5 @@
       }
     }
   ],
-  "suite": "agentid/v0.1"
+  "suite": "agent-trust/v0.1"
 }

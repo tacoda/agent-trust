@@ -5,7 +5,7 @@ verdicts are the conformance fixtures. There is no second copy.
 
 - `../fixtures/keys.json` — fixed Ed25519 seeds, public keys, and key ids (legacy).
 - `../fixtures/pq.json` — fixed ML-DSA-65/87 envelopes and policy cases.
-- `../fixtures/canonical.json` — SCJ accept and reject cases.
+- `../fixtures/canonical.json` — AT-CJ accept and reject cases.
 - `../fixtures/merkle.json` — roots and inclusion proofs.
 - `../fixtures/*.json` — payload and verification cases.
 

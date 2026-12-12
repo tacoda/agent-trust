@@ -20,7 +20,7 @@ Build three layers, in this order:
 3. a reference implementation and demonstration.
 
 The profile is proposed to the AAIF Identity & Trust working group. Until an SDO
-adopts it, AgentId is an open specification and profile, not a formal standard.
+adopts it, Agent Trust is an open specification and profile, not a formal standard.
 
 ## Consequences
 

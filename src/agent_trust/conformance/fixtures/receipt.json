@@ -1,0 +1,186 @@
+{
+  "cases": [
+    {
+      "envelope": {
+        "payload": {
+          "account": "account:deploy-bot",
+          "action": "github.issue.read",
+          "at": 1786000002,
+          "claims": {},
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "decision": "allow",
+          "ext": {},
+          "gate": "gate:acme",
+          "id": "receipt:01",
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "merkle_root": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason": "allowed",
+          "registry_id": "registry:acme",
+          "registry_version": 1,
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.receipt.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+          "value": "FUe0sb5oRj6_hnRyKTGQbIiTWcd5ejDTwWwH3EVXDmk5Jhx3tuSsn5hRioHj6ninRtzLCRP7IfEk_6pLyPSrAA"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "receipt/valid",
+      "kind": "receipt.verify",
+      "now": 1786000003,
+      "trust": [
+        "gate"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "account": "account:deploy-bot",
+          "action": "github.issue.read",
+          "at": 1786000002,
+          "claims": {},
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "decision": "deny",
+          "ext": {},
+          "gate": "gate:acme",
+          "id": "receipt:01",
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "merkle_root": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason": "allowed",
+          "registry_id": "registry:acme",
+          "registry_version": 1,
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.receipt.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+          "value": "FUe0sb5oRj6_hnRyKTGQbIiTWcd5ejDTwWwH3EVXDmk5Jhx3tuSsn5hRioHj6ninRtzLCRP7IfEk_6pLyPSrAA"
+        }
+      },
+      "expected": {
+        "error": "signature_invalid"
+      },
+      "id": "receipt/tampered",
+      "kind": "receipt.verify",
+      "now": 1786000003,
+      "trust": [
+        "gate"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "account": "account:deploy-bot",
+          "action": "github.issue.read",
+          "at": 1786000002,
+          "claims": {},
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "decision": "allow",
+          "ext": {},
+          "gate": "gate:acme",
+          "id": "receipt:01",
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "merkle_root": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason": "allowed",
+          "registry_id": "registry:acme",
+          "registry_version": 1,
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.receipt.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+          "value": "FUe0sb5oRj6_hnRyKTGQbIiTWcd5ejDTwWwH3EVXDmk5Jhx3tuSsn5hRioHj6ninRtzLCRP7IfEk_6pLyPSrAA"
+        }
+      },
+      "expected": {
+        "error": "untrusted_key"
+      },
+      "id": "receipt/wrong-key",
+      "kind": "receipt.verify",
+      "now": 1786000003,
+      "trust": [
+        "issuer"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "account": "account:deploy-bot",
+          "action": "github.issue.read",
+          "at": 1786000100,
+          "claims": {},
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "decision": "allow",
+          "ext": {},
+          "gate": "gate:acme",
+          "id": "receipt:01",
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "merkle_root": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason": "allowed",
+          "registry_id": "registry:acme",
+          "registry_version": 1,
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.receipt.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+          "value": "MU0ZSevO87oTnhp12EsNl9ukc_h3eXvMxWsS9G5X1WFxBXBivnqln4YrG6B7VNd53gHYcfkrB7AYzCqafPtvCg"
+        }
+      },
+      "expected": {
+        "error": "receipt_invalid"
+      },
+      "id": "receipt/future",
+      "kind": "receipt.verify",
+      "now": 1786000003,
+      "trust": [
+        "gate"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "account": "account:deploy-bot",
+          "action": "github.issue.read",
+          "at": 1786000002,
+          "claims": {},
+          "credential_hash": "sha256:59e95bcf4c0b3d82c4407f3dcb54856ede8a877b8f293aa58976552760595069",
+          "decision": "allow",
+          "ext": {},
+          "gate": "gate:acme",
+          "id": "receipt:01",
+          "input_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "merkle_root": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "reason": "allowed",
+          "registry_id": "registry:acme",
+          "registry_version": 1,
+          "resource": "repo:acme/widgets",
+          "type": "agent-trust.receipt.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:AzliGSN_daZPEq6385cjq_QAsWDDZJgKdl2sJK66JGQ",
+          "value": "FUe0sb5oRj6_hnRyKTGQbIiTWcd5ejDTwWwH3EVXDmk5Jhx3tuSsn5hRioHj6ninRtzLCRP7IfEk_6pLyPSrAA"
+        }
+      },
+      "expected": {
+        "error": "receipt_stale"
+      },
+      "id": "receipt/stale",
+      "kind": "receipt.verify",
+      "max_age": 30,
+      "now": 1786000040,
+      "trust": [
+        "gate"
+      ]
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

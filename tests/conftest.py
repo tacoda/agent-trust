@@ -4,11 +4,11 @@ from dataclasses import dataclass
 
 import pytest
 
-from agentid import crypto, models
-from agentid.authority import Authority, AuthorityConfig, LocalEd25519Signer
-from agentid.evidence import EvidenceStore
-from agentid.gate import Gate, GateConfig
-from agentid.registry import Registry, Store
+from agent_trust import crypto, models
+from agent_trust.authority import Authority, AuthorityConfig, LocalEd25519Signer
+from agent_trust.evidence import EvidenceStore
+from agent_trust.gate import Gate, GateConfig
+from agent_trust.registry import Registry, Store
 
 T0 = 1_786_000_000
 

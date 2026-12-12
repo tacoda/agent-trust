@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "envelope": {
+        "payload": {
+          "attributes": {
+            "archived": false
+          },
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "object": "github:acme/widgets",
+          "source": "github",
+          "state": "active",
+          "type": "agent-trust.object_state.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+          "value": "R9DAbxpwyFj-CSG_g6A-pePp1L_HBw6G3u8icPQkqjqiYNhWtdD-3acFivDrvZSy2AibxkvQhT36N4h_2A_KCA"
+        }
+      },
+      "expected": {
+        "ok": true
+      },
+      "id": "object-state/valid",
+      "kind": "object_state.verify",
+      "now": 1786000001,
+      "trust": [
+        "connect"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "attributes": {
+            "archived": false
+          },
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "object": "github:acme/widgets",
+          "source": "github",
+          "state": "active",
+          "type": "agent-trust.object_state.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+          "value": "R9DAbxpwyFj-CSG_g6A-pePp1L_HBw6G3u8icPQkqjqiYNhWtdD-3acFivDrvZSy2AibxkvQhT36N4h_2A_KCA"
+        }
+      },
+      "expected": {
+        "error": "object_state_stale"
+      },
+      "id": "object-state/expired",
+      "kind": "object_state.verify",
+      "now": 1786000061,
+      "trust": [
+        "connect"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "attributes": {
+            "archived": false
+          },
+          "expires_at": 1786000160,
+          "issued_at": 1786000100,
+          "object": "github:acme/widgets",
+          "source": "github",
+          "state": "active",
+          "type": "agent-trust.object_state.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+          "value": "S9iVjpw2dfy2mMaCiUwk0__IUYfipNVO62DCsMuWyeisSQi9obTbySAzjZd83rRpX9bLN5A5wauYQmBnNZzBCA"
+        }
+      },
+      "expected": {
+        "error": "object_state_stale"
+      },
+      "id": "object-state/future",
+      "kind": "object_state.verify",
+      "now": 1786000001,
+      "trust": [
+        "connect"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "attributes": {
+            "archived": false
+          },
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "object": "github:acme/widgets",
+          "source": "github",
+          "state": "suspended",
+          "type": "agent-trust.object_state.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+          "value": "R9DAbxpwyFj-CSG_g6A-pePp1L_HBw6G3u8icPQkqjqiYNhWtdD-3acFivDrvZSy2AibxkvQhT36N4h_2A_KCA"
+        }
+      },
+      "expected": {
+        "error": "signature_invalid"
+      },
+      "id": "object-state/tampered",
+      "kind": "object_state.verify",
+      "now": 1786000001,
+      "trust": [
+        "connect"
+      ]
+    },
+    {
+      "envelope": {
+        "payload": {
+          "attributes": {
+            "archived": false
+          },
+          "expires_at": 1786000060,
+          "issued_at": 1786000000,
+          "object": "github:acme/widgets",
+          "source": "github",
+          "state": "active",
+          "type": "agent-trust.object_state.v1"
+        },
+        "sig": {
+          "alg": "Ed25519",
+          "kid": "ed25519:oYESsLe0Il_zBSfg9896HjdC9jKwO2X0VCcDw6VlTck",
+          "value": "R9DAbxpwyFj-CSG_g6A-pePp1L_HBw6G3u8icPQkqjqiYNhWtdD-3acFivDrvZSy2AibxkvQhT36N4h_2A_KCA"
+        }
+      },
+      "expected": {
+        "error": "untrusted_key"
+      },
+      "id": "object-state/wrong-key",
+      "kind": "object_state.verify",
+      "now": 1786000001,
+      "trust": [
+        "issuer"
+      ]
+    }
+  ],
+  "suite": "agent-trust/v0.1"
+}

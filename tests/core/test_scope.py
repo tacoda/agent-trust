@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import canonical, scope
-from agentid.core.errors import ScopeError
+from agent_trust import canonical, scope
+from agent_trust.core.errors import ScopeError
 
 
 def cap(action: str, resource: str) -> scope.Capability:

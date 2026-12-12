@@ -28,7 +28,7 @@ for path in sorted(SCHEMAS_DIR.glob("*.json")):
 
 
 def schema(name: str) -> dict:
-    return SCHEMAS[f"urn:agentid:schema:v0.1:{name}"]
+    return SCHEMAS[f"urn:agent-trust:schema:v0.1:{name}"]
 
 
 def validator(name: str) -> Draft202012Validator:
@@ -105,6 +105,22 @@ def test_attestation_schema():
 
 def test_envelope_schema():
     validate("envelope", fixture_case("envelope/valid")["envelope"])
+
+
+def test_definition_with_publisher_fields_validates():
+    definition = fixture_case("pq/definition/publisher-ml-dsa-65-valid")["definition"]
+    validate("entity", definition)
+
+
+def test_definition_publisher_schema():
+    validate(
+        "definition-publisher",
+        {
+            "type": "agent-trust.definition-publisher.v1",
+            "definition": "definition:deploy-bot@1",
+            "digest": "sha256:" + "ab" * 32,
+        },
+    )
 
 
 def test_entity_schema():

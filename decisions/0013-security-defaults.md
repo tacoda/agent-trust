@@ -13,6 +13,7 @@ Every optional check becomes a missing check in practice.
 The reference gate and CLI default to:
 
 - a signed grant required (`require_signed_grant=True`);
+- a definition publisher signature required and the publisher key pinned;
 - attestation evidence required (`require_attestation_evidence=True`);
 - a minimum attestation strength configured by the deployment;
 - an issuer binding and a registry binding configured by the CLI;

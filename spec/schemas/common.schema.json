@@ -197,6 +197,6 @@
       "type": "integer"
     }
   },
-  "$id": "urn:agentid:schema:v0.1:common",
+  "$id": "urn:agent-trust:schema:v0.1:common",
   "$schema": "https://json-schema.org/draft/2020-12/schema"
 }

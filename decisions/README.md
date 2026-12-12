@@ -1,6 +1,6 @@
 # Design decisions
 
-Durable decisions for the AgentId standard and reference implementation. Each
+Durable decisions for the Agent Trust standard and reference implementation. Each
 record states the context, the decision, and the consequences.
 
 | # | Decision | Status |
@@ -11,7 +11,7 @@ record states the context, the decision, and the consequences.
 | [0004](0004-signed-snapshots.md) | Signed snapshots with version and Merkle root | Accepted |
 | [0005](0005-python-reference.md) | Python 3.11+ reference implementation | Accepted |
 | [0006](0006-single-distribution.md) | One distribution with internal modules | Accepted |
-| [0007](0007-distribution-name.md) | Repository `agentid`, distribution `agentidlib` | Accepted |
+| [0007](0007-distribution-name.md) | Repository `agent-trust`, distribution `agent-trust` | Accepted |
 | [0008](0008-v01-scope.md) | What ships in v0.1 | Accepted |
 | [0009](0009-unix-socket-adapter.md) | HTTP/JSON over a Unix socket for the local registry | Accepted |
 | [0010](0010-gate-receipt-evidence.md) | Gate as a library; receipts signed by a separate gate key | Accepted |

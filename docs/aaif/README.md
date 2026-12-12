@@ -1,6 +1,6 @@
-# AgentId and the AAIF Identity & Trust working group
+# Agent Trust and the AAIF Identity & Trust working group
 
-AgentId is a proposed open standard for **portable agent identity and dynamic
+Agent Trust is a proposed open standard for **portable agent identity and dynamic
 trust**. It addresses the working group's priorities:
 
 - portable identity for autonomous agents;

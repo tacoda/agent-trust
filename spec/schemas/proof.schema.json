@@ -1,34 +1,34 @@
 {
-  "$id": "urn:agentid:schema:v0.1:proof",
+  "$id": "urn:agent-trust:schema:v0.1:proof",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "action": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/concreteAction"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/concreteAction"
     },
     "credential_hash": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
     },
     "exp": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/timestamp"
     },
     "ext": {
       "type": "object"
     },
     "iat": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/timestamp"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/timestamp"
     },
     "input_hash": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/digest"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/digest"
     },
     "nonce": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/nonce"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/nonce"
     },
     "resource": {
-      "$ref": "urn:agentid:schema:v0.1:common#/$defs/concreteResource"
+      "$ref": "urn:agent-trust:schema:v0.1:common#/$defs/concreteResource"
     },
     "type": {
-      "const": "agentid.proof.v1"
+      "const": "agent-trust.proof.v1"
     }
   },
   "required": [

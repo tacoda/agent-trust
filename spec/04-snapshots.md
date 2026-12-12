@@ -21,7 +21,7 @@ two.
 
 ```json
 {
-  "type": "agentid.registry.snapshot.v1",
+  "type": "agent-trust.registry.snapshot.v1",
   "registry_id": "registry:acme",
   "version": 42,
   "prev_version": 41,
@@ -57,7 +57,7 @@ Rules:
   version, not the number returned.
 - `entities` are sorted by `id` and unique.
 - Each `entity` is the full record. Its `id` MUST match the entry `id`.
-- `hash` is `sha256:<hex>` over `SCJ(entity)`.
+- `hash` is `sha256:<hex>` over `AT-CJ(entity)`.
 - `merkle_root` commits to all `(id, hash)` leaves in the registry, not just
   the returned subset.
 - `proof` is present for partial reads. It is a list of sibling steps.
@@ -66,7 +66,7 @@ Rules:
 ## Entity hash
 
 ```text
-entity_hash = "sha256:" + hex(SHA-256(SCJ(entity)))
+entity_hash = "sha256:" + hex(SHA-256(AT-CJ(entity)))
 ```
 
 The hash covers the exact entity object in the snapshot. A registry that stores
@@ -80,7 +80,7 @@ Leaves are ordered by entity id. The hash functions are domain-separated:
 ```text
 leaf = SHA-256(0x00 || id_utf8 || 0x00 || entity_digest_bytes)
 node = SHA-256(0x01 || left_bytes || right_bytes)
-empty_root = SHA-256(b"agentid.merkle.v1.empty")
+empty_root = SHA-256(b"agent-trust.merkle.v1.empty")
 ```
 
 - A leaf input is the entity id and the 32 raw digest bytes, not the hex text.

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentid import crypto, models, verify
-from agentid.attest import AttestationAdapter
-from agentid.authority import (
+from agent_trust import crypto, models, verify
+from agent_trust.attest import AttestationAdapter
+from agent_trust.authority import (
     AttestationInvalid,
     Authority,
     AuthorityConfig,
@@ -15,8 +15,8 @@ from agentid.authority import (
     LocalEd25519Signer,
     ScopeDenied,
 )
-from agentid.core.deny import DenyReason
-from agentid.core.errors import VerificationError
+from agent_trust.core.deny import DenyReason
+from agent_trust.core.errors import VerificationError
 
 T0 = 1_786_000_000
 SCOPE = {
@@ -40,6 +40,30 @@ def test_issue_grant_registers_record(authority, registry, directory):
     assert record["status"] == "active"
     assert record["scope"] == SCOPE
     assert record["min_registry_version"] == 5
+
+
+def test_authority_requires_publisher_signature(authority, registry, keys, grant_envelope):
+    strict = Authority(
+        LocalEd25519Signer(keys.issuer),
+        registry,
+        authority.registry_trust_store,
+        config=AuthorityConfig(
+            issuer_id="authority:acme",
+            require_publisher_signature=True,
+        ),
+        registry_id=authority.registry_id,
+        attestation_store=authority.attestation_store,
+    )
+    with pytest.raises(VerificationError) as exc:
+        strict.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+        )
+    assert exc.value.reason == DenyReason.DEFINITION_PUBLISHER_MISSING
 
 
 def test_issue_credential_bindings(authority, registry, keys, directory, grant_envelope):

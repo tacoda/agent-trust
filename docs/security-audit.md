@@ -1,6 +1,6 @@
-# AgentId security audit
+# Agent Trust security audit
 
-**Scope:** `agentid/v0.1` profile, schemas, conformance fixtures, and the Python
+**Scope:** `agent-trust/v0.1` profile, schemas, conformance fixtures, and the Python
 reference implementation in this repository.
 
 **Status:** pre-release. This audit is a design and implementation review, not a
@@ -12,12 +12,12 @@ end-to-end demo.
 
 **Evidence at the time of this audit:**
 
-- `uv run pytest`: 332 passed.
-- `uv run agentid-conformance run`: 114 passed.
-- `uv run agentid demo`: 25 checks, `ML-DSA-65`, `ok: true`.
-- `uv run agentid demo --crypto-mode ml-dsa-87`: 25 checks, `ML-DSA-87`,
+- `uv run pytest`: 343 passed.
+- `uv run agent-trust-conformance run`: 135 passed.
+- `uv run agent-trust demo`: 25 checks, `ML-DSA-65`, `ok: true`.
+- `uv run agent-trust demo --crypto-mode ml-dsa-87`: 25 checks, `ML-DSA-87`,
   `ok: true`.
-- `uv build`: `agentidlib-0.1.0` source and wheel.
+- `uv build`: `agent_trust-0.1.0` source and wheel.
 
 ## 1. What is being protected
 
@@ -112,30 +112,28 @@ enables a realistic bypass or loss of auditability in a production deployment;
 |---|---|---|---|---|
 | F-01 | Critical | Gate replay and rollback state was process-local. A restart reopened nonce replay and old-snapshot acceptance. | Added `GateStateStore` with SQLite nonce and last-seen tables. The CLI always configures it. The library keeps an in-memory fallback only for unit tests. | `tests/gate/test_state.py`, CLI integration tests |
 | F-02 | Critical | A signed grant was optional. The gate could derive effective scope from a mutable registry record alone. | `GateConfig.require_signed_grant` defaults to `True`. The CLI requires a signed grant and verifies it against the credential grant and account ceiling. | `tests/gate/test_gate.py`, `tests/cli/test_gate_cli.py` |
-| F-03 | High | The gate did not bind the credential issuer or the registry id. A key from another configured issuer or registry could pass. | Added `issuer_id` and `registry_id` to `GateConfig` and checks in the gate. The CLI sets both. | `src/agentid/gate/gate.py`, CLI config |
+| F-03 | High | The gate did not bind the credential issuer or the registry id. A key from another configured issuer or registry could pass. | Added `issuer_id` and `registry_id` to `GateConfig` and checks in the gate. The CLI sets both. | `src/agent_trust/gate/gate.py`, CLI config |
 | F-04 | High | The CLI authority and gate did not require attestation evidence. A credential could assert `launcher` without measured evidence. | `AuthorityConfig.require_attestation_evidence=True` and `GateConfig.require_attestation_evidence=True`; the CLI also sets `min_attestation=launcher`. | `tests/cli/test_cli.py`, `tests/cli/test_gate_cli.py` |
-| F-05 | High | The evidence store did not bind receipts to the expected gate. A receipt from another pinned gate could be appended. | `EvidenceStore(expected_gate_id=...)` checks on append and verify. The CLI sets it to the local gate id. | `tests/evidence/test_evidence.py`, `src/agentid/evidence/store.py` |
-| F-06 | High | Two evidence writers could read the same last hash and fork the chain. | `EvidenceStore.append` uses `BEGIN IMMEDIATE` and a `busy_timeout`, so the read of the last hash and the insert are one serialized transaction. | `src/agentid/evidence/store.py`, evidence tests |
+| F-05 | High | The evidence store did not bind receipts to the expected gate. A receipt from another pinned gate could be appended. | `EvidenceStore(expected_gate_id=...)` checks on append and verify. The CLI sets it to the local gate id. | `tests/evidence/test_evidence.py`, `src/agent_trust/evidence/store.py` |
+| F-06 | High | Two evidence writers could read the same last hash and fork the chain. | `EvidenceStore.append` uses `BEGIN IMMEDIATE` and a `busy_timeout`, so the read of the last hash and the insert are one serialized transaction. | `src/agent_trust/evidence/store.py`, evidence tests |
 | F-07 | High | The initial core used Ed25519 only. | Added ML-DSA-65/87, `TrustStore.required_algs`, algorithm policy tests, and ML-DSA conformance vectors. Ed25519 is verification-only for legacy. | `tests/core/test_crypto.py`, `spec/fixtures/pq.json` |
 | F-08 | High | `set_last_seen` could overwrite a newer version with an older one under concurrent gate processes. | `set_last_seen` runs in `BEGIN IMMEDIATE`, rejects a lower version as `registry_rollback`, and rejects a different root at the same version as `registry_equivocation`. | `tests/gate/test_state.py` |
+| F-09 | High | Definition publisher signatures were not verified. A compromised registry could substitute a definition digest. | Added `publisher_key` and `publisher_signature` to the definition record, a publisher signing helper, `verify.definition_publisher`, authority and gate enforcement, a pinned publisher store in the CLI, and conformance cases. | `tests/core/test_publisher.py`, `spec/fixtures/pq.json`, `tests/gate/test_gate.py` |
 
 ### 5.2 Open findings
 
-#### F-09 — Definition publisher signatures are not verified (High)
+#### F-09R — Publisher signature is opt-in in library defaults (Medium)
 
-The registry is trusted for definition records. The registry signs the record,
-and the gate checks the definition digest against attestation evidence. But the
-registry operator can point a definition id at a different digest, and the
-attestation adapter can measure a different manifest if the adapter key is
-compromised or dishonest.
+The publisher signature is implemented and the CLI requires it with a pinned
+publisher key. The library config defaults `require_publisher_signature=False`
+so existing integrations can adopt the field without a breaking change.
 
-**Impact:** A malicious or compromised registry can substitute a definition
-within the trust domain. Cross-domain verification inherits that trust.
+**Impact:** A library deployment that does not enable the check still trusts the
+registry operator for definition records.
 
-**Recommendation:** Add `publisher_key` and `publisher_signature` over the
-definition digest to the definition record, and require verification in the
-authority and gate for cross-domain or high-assurance deployments. This is
-planned for v0.2 and listed in the AAIF proposal.
+**Recommendation:** Production and cross-domain deployments must set
+`require_publisher_signature=True` and pass a `publisher_store`. A future profile
+can make the strict setting the default.
 
 #### F-10 — Key custody in the reference CLI is local files (High for production)
 
@@ -357,12 +355,13 @@ The repository includes tests for the main bypass classes:
 | Object state | Suspended, revoked, unknown, stale, connector outage, wrong object |
 | Receipt | Tampered receipt, wrong gate, chain break, bundle tamper, duplicate id |
 | Gate state | Nonce persistence, nonce expiry, last-seen persistence, rollback race, equivocation race |
+| Publisher | Valid signature, missing signature, tampered digest, wrong key, Ed25519 rejected by ML-DSA policy |
 
 ## 7. Residual risk summary
 
 | Risk | Severity | Status | Required action |
 |---|---|---|---|
-| Definition publisher substitution | High | Open | Publisher signature and gate verification |
+| Definition publisher substitution | High | Fixed in CLI; opt-in in library | Enable `require_publisher_signature` and pin publisher keys |
 | Local key files / single process | High | Open | HSM/KMS/separate processes |
 | Local socket without TLS | High | Open | Do not expose; add TLS/mTLS for network |
 | Attestation strength is not hardware-backed | High | Open | Real platform/hardware verifier |
@@ -407,12 +406,14 @@ are true:
 
 ## 9. Conclusion
 
-AgentId's core chain is coherent: immutable credentials, mutable signed
-snapshots, a fail-closed gate, persistent replay state, and signed receipts. The
-critical state and grant findings found during this audit are fixed and tested.
+Agent Trust's core chain is coherent: immutable credentials, mutable signed
+snapshots, publisher-bound definitions, a fail-closed gate, persistent replay
+state, and signed receipts. The critical state, grant, and publisher findings
+found during this audit are fixed and tested.
 
 It is **not production-ready** as a standalone security boundary. The open High
-findings are deployment and protocol extensions: publisher-signed definitions,
-external key custody, transport security, real hardware attestation, a
-PEP-controlled input hash, and evidence anchoring. Each is listed in the AAIF
-proposal and the v0.2 roadmap.
+findings are deployment extensions: external key custody, transport security,
+real hardware attestation, a PEP-controlled input hash, and evidence anchoring.
+Publisher signatures are implemented and required by the CLI; making them the
+library default remains a Medium adoption item. Each open item is listed in the
+AAIF proposal and the v0.2 roadmap.

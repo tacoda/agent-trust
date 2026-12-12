@@ -6,10 +6,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from agentid import verify
-from agentid.cli import state as state_mod
-from agentid.cli.cli import EXIT_DENIED, EXIT_UNAVAILABLE, main
-from agentid.registry import serve
+from agent_trust import verify
+from agent_trust.cli import state as state_mod
+from agent_trust.cli.cli import EXIT_DENIED, EXIT_UNAVAILABLE, main
+from agent_trust.registry import serve
 
 
 def run(capsys, args: list[str]) -> tuple[int, dict]:
@@ -206,7 +206,7 @@ def test_init_and_full_flow(tmp_path, capsys):
 
     state_dir = Path(state)
     config = json.loads((state_dir / "config.json").read_text())
-    from agentid import crypto
+    from agent_trust import crypto
 
     authority_public = crypto.keypair_from_private_text(
         (state_dir / "authority.key").read_text().strip()
@@ -299,7 +299,7 @@ def test_status_without_credential(tmp_path, capsys):
 def test_socket_backend(tmp_path, capsys):
     state = str(tmp_path)
     run(capsys, ["--state-dir", state, "init"])
-    base = Path(tempfile.mkdtemp(prefix="agentid-cli-", dir="/tmp"))
+    base = Path(tempfile.mkdtemp(prefix="agent-trust-cli-", dir="/tmp"))
     socket_path = base / "r.sock"
     state_object = state_mod.load_state(state)
     registry = state_mod.open_registry(state_object)

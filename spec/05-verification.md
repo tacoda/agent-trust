@@ -9,7 +9,7 @@ cache, last-seen versions, nonce cache, receipt key, and policy adapter.
 Gate state that affects a deny decision MUST survive a restart. The nonce cache,
 last-seen snapshot version, and last-seen root are replay and rollback defenses;
 an in-memory cache that is empty after a restart is not sufficient for
-`agentid/v0.1`.
+`agent-trust/v0.1`.
 
 Algorithm policy is part of trusted configuration. A verifier accepts
 `ML-DSA-65` and `ML-DSA-87` for new objects. It accepts `Ed25519` only when an
@@ -40,7 +40,9 @@ explicit legacy policy and a pinned legacy key are both present.
    - the definition belongs to the account and is published;
    - the definition digest in the credential matches the current revision;
    - the instance belongs to the definition and is active;
-   - the grant belongs to the account and is active.
+   - the grant belongs to the account and is active;
+   - when policy requires, the publisher signature over the definition id and
+     digest verifies against a pinned publisher key.
 8. **Attestation.** The credential's strength meets the gate's minimum. If the
    request carries attestation evidence, verify its signature against a pinned
    attestation key, check that its definition digest matches the current
@@ -74,6 +76,7 @@ explicit legacy policy and a pinned legacy key are both present.
 | Proof binding | `verify.proof` | nonce cache |
 | Delegation | `verify.delegation` | chain resolution |
 | Scope | `scope.effective`, `scope.subset` | none |
+| Definition publisher | `verify.definition_publisher` | publisher store |
 | Attestation | `verify.attestation` | minimum strength |
 | Receipt | `verify.receipt` | receipt key, sink |
 
@@ -93,7 +96,7 @@ The strings are stable. A change is a breaking profile change.
 | `algorithm_not_allowed` | `alg` is outside the verifier's policy |
 | `payload_type_mismatch` | Payload type differs from the expected type |
 | `unsupported_critical_extension` | Non-empty `crit` |
-| `canonical_json_invalid` | SCJ value rules violated |
+| `canonical_json_invalid` | AT-CJ value rules violated |
 
 ### Credential, grant, proof, snapshot
 
@@ -132,6 +135,8 @@ The strings are stable. A change is a breaking profile change.
 | `entity_not_active` | Entity status is not clean |
 | `definition_not_published` | Definition is not published |
 | `definition_digest_mismatch` | Credential digest differs from the revision |
+| `definition_publisher_missing` | Definition has no publisher signature |
+| `definition_publisher_invalid` | Publisher signature does not bind the definition |
 | `scope_denied` | Effective scope does not cover the request |
 | `scope_widen_denied` | Child scope is not a subset |
 | `delegation_invalid` | Chain, budget, or `delegable_to` invalid |

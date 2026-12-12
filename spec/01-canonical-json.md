@@ -1,9 +1,9 @@
-# 01 — AgentId Canonical JSON (SCJ)
+# 01 — Agent Trust Canonical JSON (AT-CJ)
 
 Every signed object has exactly one byte representation. Two implementations
 that disagree about those bytes will disagree about every signature.
 
-SCJ is deliberately smaller than RFC 8785 (JCS). It is a profile for signed
+AT-CJ is deliberately smaller than RFC 8785 (JCS). It is a profile for signed
 authority claims, not a general-purpose canonicalization of arbitrary JSON.
 
 ## Value rules
@@ -58,7 +58,7 @@ U+2028 and U+2029 are emitted as themselves. They are valid JSON.
 
 ### Examples
 
-| Value | SCJ |
+| Value | AT-CJ |
 |---|---|
 | `{"b": 1, "a": 2}` | `{"a":2,"b":1}` |
 | `{"a": [true, false], "z": null}` | `{"a":[true,false],"z":null}` |
