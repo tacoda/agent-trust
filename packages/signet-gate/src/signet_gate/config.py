@@ -18,6 +18,7 @@ class GateConfig:
     max_proof_ttl: int | None = 60
     min_attestation: models.AttestationStrength = models.AttestationStrength.SELF
     require_object_state: bool = False
+    require_attestation_evidence: bool = False
     require_receipts: bool = True
     snapshot_cache_ttl: int = 0
 

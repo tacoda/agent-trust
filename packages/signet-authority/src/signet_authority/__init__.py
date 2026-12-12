@@ -5,6 +5,8 @@ from __future__ import annotations
 from signet_authority.authority import Authority
 from signet_authority.config import AuthorityConfig
 from signet_authority.errors import (
+    AttestationInvalid,
+    AttestationTooWeak,
     AuthorityError,
     DefinitionMismatch,
     DefinitionNotPublished,
@@ -21,6 +23,8 @@ from signet_authority.signer import LocalEd25519Signer, Signer
 __version__ = "0.1.0"
 
 __all__ = [
+    "AttestationInvalid",
+    "AttestationTooWeak",
     "Authority",
     "AuthorityConfig",
     "AuthorityError",

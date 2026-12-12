@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from signet_attest import verify_evidence
 from signet_cli import state as state_mod
 from signet_cli.cli import EXIT_DENIED, main
+
+from signet import crypto, verify
 
 T0 = 1_786_000_000
 
@@ -115,8 +121,10 @@ def test_init_creates_gate_key(tmp_path, capsys):
     code, document = run(capsys, ["--state-dir", str(tmp_path), "init"])
     assert code == 0
     assert document["gate_id"] == "gate:acme"
-    assert "gate" in document["keys"]
+    assert {"gate", "attest", "connect"} <= set(document["keys"])
     assert (tmp_path / "gate.key").exists()
+    assert (tmp_path / "attest.key").exists()
+    assert (tmp_path / "connect.key").exists()
 
 
 def test_gate_check_verify_and_evidence(tmp_path, capsys):
@@ -306,3 +314,151 @@ def test_gate_deny_and_tampered_receipt(tmp_path, capsys):
     )
     assert code == 5
     assert document["error"]["code"] == "signature_invalid"
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        return
+
+    def do_GET(self):
+        if self.path == "/active":
+            self._json(200, {"state": "active"})
+        else:
+            self._json(404, {"state": "unknown"})
+
+    def _json(self, status, payload):
+        raw = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+
+@contextmanager
+def http_server():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_attest_measure(tmp_path, capsys):
+    state = state_mod.init_state(tmp_path)
+    code, document = run(
+        capsys,
+        [
+            "--state-dir",
+            str(tmp_path),
+            "--now",
+            str(T0),
+            "attest",
+            "measure",
+            "--definition-digest",
+            "sha256:" + "ab" * 32,
+            "--instance",
+            "instance:run-01",
+            "--strength",
+            "launcher",
+            "--launcher",
+            "launcher:test",
+        ],
+    )
+    assert code == 0
+    evidence = document["attestation"]
+    payload = verify_evidence(
+        evidence,
+        crypto.TrustStore.from_public_keys(state.attest_key.public_text),
+        minimum="launcher",
+        now=T0 + 1,
+    )
+    assert payload.definition_digest == "sha256:" + "ab" * 32
+    assert payload.instance == "instance:run-01"
+    assert payload.launcher == "launcher:test"
+
+
+def test_connect_check_http(tmp_path, capsys):
+    state = state_mod.init_state(tmp_path)
+    with http_server() as base:
+        code, document = run(
+            capsys,
+            [
+                "--state-dir",
+                str(tmp_path),
+                "--now",
+                str(T0),
+                "connect",
+                "check",
+                "--object",
+                "http:active",
+                "--url-template",
+                f"{base}/{{id}}",
+            ],
+        )
+    assert code == 0
+    statement = document["statement"]
+    payload = verify.object_state(
+        statement,
+        crypto.TrustStore.from_public_keys(state.connect_key.public_text),
+        now=T0 + 1,
+    )
+    assert payload.state == "active"
+    assert payload.object == "http:active"
+
+
+def test_gate_check_with_attestation_file(tmp_path, capsys):
+    _state, request, now = setup_flow(tmp_path)
+    code, document = run(
+        capsys,
+        [
+            "--state-dir",
+            str(tmp_path),
+            "--now",
+            str(now),
+            "attest",
+            "measure",
+            "--definition-digest",
+            "sha256:" + "ab" * 32,
+            "--instance",
+            "instance:run-01",
+            "--strength",
+            "launcher",
+            "--launcher",
+            "launcher:test",
+        ],
+    )
+    assert code == 0
+    attestation_path = tmp_path / "attestation.json"
+    attestation_path.write_text(json.dumps(document["attestation"]), encoding="utf-8")
+    code, document = run(
+        capsys,
+        [
+            "--state-dir",
+            str(tmp_path),
+            "--now",
+            str(now + 1),
+            "gate",
+            "check",
+            "--credential-file",
+            str(tmp_path / "credential.json"),
+            "--proof-file",
+            str(tmp_path / "proof.json"),
+            "--grant-file",
+            str(tmp_path / "grant.json"),
+            "--attestation-file",
+            str(attestation_path),
+            "--action",
+            request["action"],
+            "--resource",
+            request["resource"],
+            "--input-hash",
+            request["input_hash"],
+        ],
+    )
+    assert code == 0
+    assert document["decision"]["allowed"] is True

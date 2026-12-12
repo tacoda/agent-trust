@@ -32,7 +32,12 @@ cache, last-seen versions, nonce cache, receipt key, and policy adapter.
    - the definition digest in the credential matches the current revision;
    - the instance belongs to the definition and is active;
    - the grant belongs to the account and is active.
-8. **Attestation.** The credential's strength meets the gate's minimum.
+8. **Attestation.** The credential's strength meets the gate's minimum. If the
+   request carries attestation evidence, verify its signature against a pinned
+   attestation key, check that its definition digest matches the current
+   definition record, that its instance matches the credential, and that its
+   strength matches the credential. If the gate requires evidence, a missing
+   evidence is `attestation_invalid`.
 9. **Effective scope.** Intersect the signed grant, the registry grant record,
    and the account ceiling. Check that the effective scope covers the request.
 10. **Delegation.** If the grant has a parent, verify the chain: parent link,
@@ -41,7 +46,8 @@ cache, last-seen versions, nonce cache, receipt key, and policy adapter.
     invalidates the child without a second revocation call.
 11. **Object state.** If policy requires target state, verify a short-lived
     signed statement from a connector. `suspended`, `revoked`, `unknown`, and
-    stale statements deny.
+    stale statements deny. A connector outage, a missing connector, or a
+    statement for another object also denies.
 12. **Policy.** Pass the verified claims to the external policy decision point.
     Deny overrides. A policy engine outage is a denial when policy is required.
 13. **Receipt.** Sign a receipt for allow and deny. Include the credential hash,

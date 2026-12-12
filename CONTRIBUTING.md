@@ -18,9 +18,11 @@ spec -> core -> product
 ```
 
 - `signet-core` depends on nothing in the workspace.
-- `signet-registry`, `signet-authority`, `signet-agent`, `signet-gate`, and
-  `signet-evidence` depend only on `signet-core`.
-- `signet-cli` composes the registry, authority, agent, gate, and evidence.
+- `signet-registry`, `signet-authority`, `signet-agent`, `signet-gate`,
+  `signet-evidence`, `signet-attest`, and `signet-connect` depend only on
+  `signet-core`.
+- `signet-cli` composes the registry, authority, agent, gate, evidence, attest,
+  and connect products.
 - Products do not import each other. The authority uses the `RegistryClient`
   protocol, not the registry implementation.
 - `signet-conformance` depends only on core.

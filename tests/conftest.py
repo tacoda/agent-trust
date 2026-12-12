@@ -110,6 +110,7 @@ def authority(keys: Keys, registry: Registry) -> Authority:
         registry.trust_store,
         config=AuthorityConfig(issuer_id="authority:acme"),
         registry_id="registry:acme",
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
     )
 
 
@@ -231,5 +232,6 @@ def gate(keys: Keys, registry: Registry, evidence_store: EvidenceStore) -> Gate:
         registry_store=registry.trust_store,
         key=keys.gate,
         config=GateConfig(gate_id="gate:acme", max_proof_ttl=60),
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
         evidence=evidence_store,
     )

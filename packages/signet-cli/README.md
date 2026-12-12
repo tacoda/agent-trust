@@ -11,7 +11,9 @@ signet authority issue-grant --account account:deploy-bot --scope '...'
 signet authority issue-credential --account account:deploy-bot --definition ... --instance ... --grant ... --agent-key
 signet agent load-credential --file credential.json
 signet agent proof --action github.issue.read --resource repo:acme/widgets --input-hash sha256:...
-signet gate check --credential-file credential.json --proof-file proof.json --action ... --resource ... --input-hash ...
+signet attest measure --definition-digest sha256:... --instance instance:run-01 --strength launcher --launcher launcher:open-refinery > attestation.json
+signet connect check --object github:acme/widgets > object.json
+signet gate check --credential-file credential.json --proof-file proof.json --attestation-file attestation.json --action ... --resource ... --input-hash ...
 signet verify receipt --file receipt.json
 signet evidence verify
 signet evidence export --output bundle.json
@@ -33,4 +35,5 @@ signet --socket /tmp/signet.sock registry snapshot
 ```
 
 `signet demo` runs the local loop in a temporary directory and prints a JSON
-report with the registry, authority, agent, gate, receipt, and evidence checks.
+report with the registry, authority, agent, gate, receipt, evidence, attestation,
+and object-state checks.

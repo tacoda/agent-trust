@@ -61,11 +61,13 @@ class Gate:
         policy: PolicyAdapter | None = None,
         object_state: ObjectStateClient | None = None,
         object_state_store: crypto.TrustStore | None = None,
+        attestation_store: crypto.TrustStore | None = None,
         evidence: EvidenceSink | None = None,
     ) -> None:
         self.registry = registry
         self.authority_store = authority_store
         self.registry_store = registry_store
+        self.attestation_store = attestation_store
         self.key = key if isinstance(key, crypto.KeyPair) else crypto.keypair_from_private_text(key)
         self.config = config or GateConfig()
         self.policy = policy or AllowAllPolicy()
@@ -176,6 +178,43 @@ class Gate:
                 raise VerificationError(
                     DenyReason.ATTESTATION_TOO_WEAK,
                     "credential attestation is below the gate minimum",
+                )
+            attestation_evidence = (
+                request.get("attestation") if isinstance(request, Mapping) else None
+            )
+            if attestation_evidence is not None:
+                if self.attestation_store is None:
+                    raise VerificationError(
+                        DenyReason.ATTESTATION_INVALID,
+                        "attestation evidence is not trusted by this gate",
+                    )
+                measured = verify.attestation(
+                    attestation_evidence,
+                    self.attestation_store,
+                    minimum=self.config.min_attestation,
+                    now=now,
+                    skew=self.config.skew,
+                )
+                if measured.definition_digest != definition.digest:
+                    raise VerificationError(
+                        DenyReason.ATTESTATION_INVALID,
+                        "measured definition digest does not match the definition",
+                    )
+                if measured.instance != instance.id:
+                    raise VerificationError(
+                        DenyReason.ATTESTATION_INVALID,
+                        "attestation evidence names another instance",
+                    )
+                if measured.strength != credential_model.attestation:
+                    raise VerificationError(
+                        DenyReason.ATTESTATION_INVALID,
+                        "attestation evidence strength differs from the credential",
+                    )
+                claims["attestation_evidence"] = measured.strength.value
+            elif self.config.require_attestation_evidence:
+                raise VerificationError(
+                    DenyReason.ATTESTATION_INVALID,
+                    "attestation evidence is required",
                 )
 
             if grant.min_registry_version is not None and (

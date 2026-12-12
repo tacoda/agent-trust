@@ -24,7 +24,7 @@ cover:
 - The verifier runs outside the agent's write scope.
 - Trust anchors are pinned out of band.
 - Keys are not stored in the agent's filesystem or environment.
-- Registry, authority, and gate keys are separate.
+- Registry, authority, gate, attestation, and connect keys are separate.
 - The gate has no inbound write path from the agent.
 - The evidence log is append-only.
 - A missing dependency, receipt sink, or connector is a denial, not a bypass.
@@ -40,9 +40,10 @@ restart loses replay and rollback memory unless the deployment persists it. Do
 not rely on the reference gate as the only replay or rollback control in a
 high-assurance deployment.
 
-The object-state and policy adapters are protocols. Phase 2 ships no real
-connector or policy engine. A gate that requires object state without a
-connector denies.
+The object-state and policy adapters are protocols. The reference connectors
+are `HttpConnector` and `GitHubConnector`; a gate that requires object state
+without a connector denies. A connector failure is a denial, not a clean state.
+The GitHub connector reads `GITHUB_TOKEN` from the CLI environment.
 
 ## Phase 1 local socket
 

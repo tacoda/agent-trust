@@ -10,9 +10,11 @@ resolution-markers = [
 [manifest]
 members = [
     "signet-agent",
+    "signet-attest",
     "signet-authority",
     "signet-cli",
     "signet-conformance",
+    "signet-connect",
     "signet-core",
     "signet-evidence",
     "signet-gate",
@@ -875,6 +877,17 @@ dependencies = [
 requires-dist = [{ name = "signet-core", editable = "packages/signet-core" }]
 
 [[package]]
+name = "signet-attest"
+version = "0.1.0"
+source = { editable = "packages/signet-attest" }
+dependencies = [
+    { name = "signet-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "signet-core", editable = "packages/signet-core" }]
+
+[[package]]
 name = "signet-authority"
 version = "0.1.0"
 source = { editable = "packages/signet-authority" }
@@ -891,7 +904,9 @@ version = "0.1.0"
 source = { editable = "packages/signet-cli" }
 dependencies = [
     { name = "signet-agent" },
+    { name = "signet-attest" },
     { name = "signet-authority" },
+    { name = "signet-connect" },
     { name = "signet-core" },
     { name = "signet-evidence" },
     { name = "signet-gate" },
@@ -901,7 +916,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "signet-agent", editable = "packages/signet-agent" },
+    { name = "signet-attest", editable = "packages/signet-attest" },
     { name = "signet-authority", editable = "packages/signet-authority" },
+    { name = "signet-connect", editable = "packages/signet-connect" },
     { name = "signet-core", editable = "packages/signet-core" },
     { name = "signet-evidence", editable = "packages/signet-evidence" },
     { name = "signet-gate", editable = "packages/signet-gate" },
@@ -912,6 +929,17 @@ requires-dist = [
 name = "signet-conformance"
 version = "0.1.0"
 source = { editable = "packages/signet-conformance" }
+dependencies = [
+    { name = "signet-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "signet-core", editable = "packages/signet-core" }]
+
+[[package]]
+name = "signet-connect"
+version = "0.1.0"
+source = { editable = "packages/signet-connect" }
 dependencies = [
     { name = "signet-core" },
 ]
@@ -973,9 +1001,11 @@ version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "signet-agent" },
+    { name = "signet-attest" },
     { name = "signet-authority" },
     { name = "signet-cli" },
     { name = "signet-conformance" },
+    { name = "signet-connect" },
     { name = "signet-core" },
     { name = "signet-evidence" },
     { name = "signet-gate" },
@@ -994,9 +1024,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "signet-agent", editable = "packages/signet-agent" },
+    { name = "signet-attest", editable = "packages/signet-attest" },
     { name = "signet-authority", editable = "packages/signet-authority" },
     { name = "signet-cli", editable = "packages/signet-cli" },
     { name = "signet-conformance", editable = "packages/signet-conformance" },
+    { name = "signet-connect", editable = "packages/signet-connect" },
     { name = "signet-core", editable = "packages/signet-core" },
     { name = "signet-evidence", editable = "packages/signet-evidence" },
     { name = "signet-gate", editable = "packages/signet-gate" },

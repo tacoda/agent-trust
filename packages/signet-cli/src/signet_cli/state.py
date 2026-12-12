@@ -14,7 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from signet_agent import AgentSidecar
+from signet_attest import AttestationAdapter
 from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_connect import ConnectService, GitHubConnector, HttpConnector
 from signet_evidence import EvidenceStore
 from signet_gate import Gate, GateConfig
 from signet_registry import Registry, RegistryClient, Store
@@ -28,6 +30,8 @@ REGISTRY_KEY = "registry.key"
 AUTHORITY_KEY = "authority.key"
 AGENT_KEY = "agent.key"
 GATE_KEY = "gate.key"
+ATTEST_KEY = "attest.key"
+CONNECT_KEY = "connect.key"
 EVIDENCE_DB = "evidence.db"
 AGENT_CREDENTIAL = "agent.credential.json"
 AGENT_ALLOWLIST = "agent.allowlist.json"
@@ -43,6 +47,8 @@ class State:
     authority_key: crypto.KeyPair
     agent_key: crypto.KeyPair
     gate_key: crypto.KeyPair
+    attest_key: crypto.KeyPair
+    connect_key: crypto.KeyPair
     gate_id: str
 
 
@@ -88,6 +94,8 @@ def init_state(
     authority_key = _load_or_create_key(path / AUTHORITY_KEY)
     agent_key = _load_or_create_key(path / AGENT_KEY)
     gate_key = _load_or_create_key(path / GATE_KEY)
+    attest_key = _load_or_create_key(path / ATTEST_KEY)
+    connect_key = _load_or_create_key(path / CONNECT_KEY)
 
     state = State(
         state_dir=path,
@@ -97,6 +105,8 @@ def init_state(
         authority_key=authority_key,
         agent_key=agent_key,
         gate_key=gate_key,
+        attest_key=attest_key,
+        connect_key=connect_key,
         gate_id=gate_id,
     )
     # Create the database and bind it to this registry id.
@@ -118,6 +128,8 @@ def load_state(state_dir: str | Path = DEFAULT_STATE_DIR) -> State:
         authority_key=_load_key(path / AUTHORITY_KEY),
         agent_key=_load_key(path / AGENT_KEY),
         gate_key=_load_or_create_key(path / GATE_KEY),
+        attest_key=_load_or_create_key(path / ATTEST_KEY),
+        connect_key=_load_or_create_key(path / CONNECT_KEY),
         gate_id=config.get("gate_id", "gate:acme"),
     )
 
@@ -131,12 +143,14 @@ def open_registry(state: State, socket_path: str | None = None) -> Registry | Re
 
 def open_authority(state: State, registry: Registry | RegistryClient) -> Authority:
     registry_trust_store = crypto.TrustStore.from_public_keys(state.registry_key.public_text)
+    attestation_store = crypto.TrustStore.from_public_keys(state.attest_key.public_text)
     return Authority(
         LocalEd25519Signer(state.authority_key),
         registry,
         registry_trust_store,
         config=AuthorityConfig(issuer_id=state.issuer_id),
         registry_id=state.registry_id,
+        attestation_store=attestation_store,
     )
 
 
@@ -152,6 +166,7 @@ def open_gate(
     registry: Registry | RegistryClient,
     *,
     evidence: EvidenceStore | None = None,
+    object_state: object | None = None,
 ) -> Gate:
     return Gate(
         registry,
@@ -159,7 +174,42 @@ def open_gate(
         registry_store=crypto.TrustStore.from_public_keys(state.registry_key.public_text),
         key=state.gate_key,
         config=GateConfig(gate_id=state.gate_id),
+        object_state=object_state,
+        object_state_store=(
+            crypto.TrustStore.from_public_keys(state.connect_key.public_text)
+            if object_state is not None
+            else None
+        ),
+        attestation_store=crypto.TrustStore.from_public_keys(state.attest_key.public_text),
         evidence=evidence if evidence is not None else open_evidence(state),
+    )
+
+
+def open_attestation(
+    state: State,
+    *,
+    strength: str = "launcher",
+    launcher: str = "launcher:signet-cli",
+) -> AttestationAdapter:
+    return AttestationAdapter(
+        state.attest_key,
+        strength=strength,
+        launcher=launcher,
+    )
+
+
+def open_connect(
+    state: State,
+    *,
+    github_token: str | None = None,
+    url_template: str | None = None,
+) -> ConnectService:
+    return ConnectService(
+        state.connect_key,
+        {
+            "github": GitHubConnector(token=github_token),
+            "http": HttpConnector(url_template or "{id}"),
+        },
     )
 
 

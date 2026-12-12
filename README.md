@@ -17,10 +17,10 @@ The gate re-derives current state at the action boundary and records a receipt.
 
 ## Status
 
-Phases 0, 1, and 2 are implemented. The profile, core, conformance suite,
-registry, authority, agent sidecar, gate, evidence log, and CLI are present.
-Attestation adapters, object-state connectors, and Open Refinery integration are
-next. This is not production software.
+Phases 0, 1, 2, and 3 are implemented. The profile, core, conformance suite,
+registry, authority, agent sidecar, gate, evidence log, attestation adapters,
+object-state connectors, and CLI are present. Open Refinery integration is next.
+This is not production software.
 
 ## What is in this repository
 
@@ -33,6 +33,8 @@ packages/
   signet-agent/               Instance key custody, credential cache, proofs
   signet-gate/                Ordered verification, one decision, receipts
   signet-evidence/            Append-only receipts, hash chain, verify, export
+  signet-attest/              Definition measurement and launch evidence
+  signet-connect/             Signed object-state statements from target systems
   signet-cli/                 Operator CLI and end-to-end demo
   signet-conformance/         Fixture runner and CLI
 decisions/                    Durable design decisions
@@ -47,8 +49,8 @@ The product phases:
 | 0 | Spec, core, conformance | Complete |
 | 1 | Registry, authority, agent, CLI | Complete |
 | 2 | Gate, evidence, CLI verification | Complete |
-| 3 | Attest, connect | Next |
-| 4 | Open Refinery integration | Planned |
+| 3 | Attest, connect | Complete |
+| 4 | Open Refinery integration | Next |
 
 ## Quickstart
 
@@ -60,7 +62,7 @@ uv run signet-conformance run
 ```
 
 `signet demo` runs the local loop in a temporary directory and prints a JSON
-report. All checks must be `true`.
+report with twenty-five checks. All checks must be `true`.
 
 ## Local loop
 
@@ -71,22 +73,35 @@ signet registry register-account   --id account:deploy-bot   --principal princip
 signet registry publish-definition   --id definition:deploy-bot@1   --account account:deploy-bot   --name deploy-bot   --harness open-refinery   --digest sha256:abababababababababababababababababababababababababababababababab
 signet registry register-instance   --id instance:run-01   --definition definition:deploy-bot@1   --agent-key   --attestation launcher
 signet authority issue-grant   --account account:deploy-bot   --scope '{"capabilities":[{"action":"github.issue.read","resource":"repo:acme/**"}],"constraints":{"tokens":1000}}'   --budget '{"tokens":1000}'   --depth 2   --delegable-to account:child-bot
-signet authority issue-credential   --account account:deploy-bot   --definition definition:deploy-bot@1   --instance instance:run-01   --grant grant:<id>   --agent-key
 ```
 
-The credential is printed as a signed envelope. Save it, then:
+Create launch evidence for the definition digest, then issue a credential:
+
+```bash
+signet attest measure   --definition-digest sha256:abababababababababababababababababababababababababababababababab   --instance instance:run-01   --strength launcher   --launcher launcher:open-refinery > attestation.json
+signet authority issue-credential   --account account:deploy-bot   --definition definition:deploy-bot@1   --instance instance:run-01   --grant grant:<id>   --agent-key   --attestation-file attestation.json
+```
+
+Save the credential envelope, load it into the sidecar, and get a proof:
 
 ```bash
 signet agent load-credential --file credential.json
-signet agent proof   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
+signet agent proof   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555 > proof.json
 ```
 
-Save the proof envelope and run the gate:
+Run the gate, then verify the receipt and the evidence chain:
 
 ```bash
-signet gate check   --credential-file credential.json   --proof-file proof.json   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
+signet gate check   --credential-file credential.json   --proof-file proof.json   --attestation-file attestation.json   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
 signet evidence verify
 signet evidence export --output bundle.json
+```
+
+Add a target-state check when the action needs it:
+
+```bash
+signet connect check --object github:acme/widgets > object.json
+signet gate check   --credential-file credential.json   --proof-file proof.json   --attestation-file attestation.json   --object-ref github:acme/widgets   --require-object-state   --action github.issue.read   --resource repo:acme/widgets   --input-hash sha256:5555555555555555555555555555555555555555555555555555555555555555
 ```
 
 Every command writes JSON. Global flags (`--state-dir`, `--json`, `--now`,
@@ -102,14 +117,19 @@ The gate verifies, in order:
 3. proof nonce replay;
 4. signed registry snapshot freshness, rollback, and equivocation;
 5. principal, account, definition, instance, and grant bindings;
-6. attestation strength;
+6. attestation strength and optional attestation evidence;
 7. delegation chain and attenuation;
 8. effective scope;
 9. object state, when required;
 10. policy;
 11. receipt emission.
 
-It fails closed at every step and emits a receipt for allow and deny. The
+Attestation evidence must bind the current definition digest and instance. The
+gate rejects a mismatch even when the credential is valid. Object-state
+statements are short-lived and signed by a connect key. A suspended, revoked,
+unknown, stale, or unreachable target is a denial.
+
+The gate fails closed at every step and emits a receipt for allow and deny. The
 receipt is signed by the gate key and appended to the evidence log. The evidence
 log is an append-only SQLite table with a hash chain. `signet evidence verify`
 checks the signatures and the chain. `signet evidence export` writes a
@@ -159,12 +179,14 @@ verified = crypto.verify(
 
 A verifier always receives the clock. Core never reads one implicitly.
 
-### Registry, authority, agent, gate, evidence
+### Registry, authority, agent, gate, evidence, attest, connect
 
 ```python
 from signet import crypto
 from signet_agent import AgentSidecar
+from signet_attest import AttestationAdapter, DefinitionManifest
 from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_connect import ConnectService, GitHubConnector
 from signet_evidence import EvidenceStore
 from signet_gate import Gate, GateConfig
 from signet_registry import Registry, Store
@@ -180,21 +202,27 @@ authority = Authority(
     registry.trust_store,
     config=AuthorityConfig(issuer_id="authority:acme"),
     registry_id="registry:acme",
+    attestation_store=attest_trust_store,
 )
-evidence = EvidenceStore("evidence.db", gate_trust_store)
+manifest = DefinitionManifest(
+    model="gpt-5",
+    prompt="You are a release bot.",
+    tools=("github.issue.read",),
+    config={"temperature": 0},
+    harness="open-refinery",
+)
+attest = AttestationAdapter(attest_key, strength="launcher", launcher="launcher:open-refinery")
+evidence = attest.measure(manifest, "instance:run-01", now=1_786_000_000)
 gate = Gate(
     registry,
     authority_store=authority.trust_store,
     registry_store=registry.trust_store,
     key=gate_key,
     config=GateConfig(gate_id="gate:acme"),
-    evidence=evidence,
-)
-decision = gate.authorize(
-    credential=credential_envelope,
-    proof=proof_envelope,
-    request={"action": "...", "resource": "...", "input_hash": "sha256:..."},
-    now=1_786_000_002,
+    evidence=EvidenceStore("evidence.db", gate_trust_store),
+    attestation_store=attest_trust_store,
+    object_state=ConnectService(connect_key, {"github": GitHubConnector(token=github_token)}),
+    object_state_store=connect_trust_store,
 )
 ```
 
@@ -212,6 +240,7 @@ The CLI and the demo show the full sequence.
 - [Architecture](docs/architecture.md)
 - [Phase 1 report](docs/phase-1.md)
 - [Phase 2 report](docs/phase-2.md)
+- [Phase 3 report](docs/phase-3.md)
 
 The research space that produced this profile is
 [`tacoda/agent-registries`](../agent-registries). The profile here is the
@@ -230,12 +259,16 @@ product direction and open questions.
 5. The authority never holds mutable scope as its source of truth. It reads a
    fresh signed snapshot.
 6. The gate fails closed and emits a receipt for allow and deny.
-7. The evidence log is append-only. Trust anchors are pinned by the auditor,
+7. Attestation evidence binds the measured definition digest, instance, and
+   strength. A mismatch is a denial.
+8. Connectors hold target credentials. The gate holds only their public keys.
+   A connector failure is a denial, not a clean state.
+9. The evidence log is append-only. Trust anchors are pinned by the auditor,
    not shipped in the bundle.
-8. The agent sidecar never exports its private key.
-9. The verifier runs outside the agent's write scope. That is a deployment
-   property, not a file format.
-10. The spec is normative. If an implementation disagrees, the conformance suite
+10. The agent sidecar never exports its private key.
+11. The verifier runs outside the agent's write scope. That is a deployment
+    property, not a file format.
+12. The spec is normative. If an implementation disagrees, the conformance suite
     decides which is wrong.
 
 ## Naming

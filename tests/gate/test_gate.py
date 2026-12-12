@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from signet_agent import AgentSidecar
+from signet_attest import AttestationAdapter
+from signet_connect import ConnectorUnavailable, ConnectService, StaticConnector
 from signet_gate import Gate, GateConfig, PolicyDecision
 
 from signet import crypto, models
@@ -381,3 +383,172 @@ def test_parent_revocation_denies_child(
     )
     assert not denied.allowed
     assert denied.reason == "entity_not_active"
+
+
+def launcher_evidence(keys, *, digest="sha256:" + "ab" * 32, instance="instance:run-01"):
+    adapter = AttestationAdapter(keys.attest, strength="launcher", launcher="launcher:test")
+    return adapter.measure(digest, instance, now=T0)
+
+
+def test_attestation_evidence_allows(gate, keys, authority, issued_credential_envelope):
+    evidence = launcher_evidence(keys)
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request={**REQUEST, "attestation": evidence},
+        now=T0 + 3,
+    )
+    assert decision.allowed, decision
+    assert decision.claims["attestation_evidence"] == "launcher"
+
+
+def test_attestation_evidence_digest_mismatch(gate, keys, authority, issued_credential_envelope):
+    evidence = launcher_evidence(keys, digest="sha256:" + "cd" * 32)
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request={**REQUEST, "attestation": evidence},
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "attestation_invalid"
+
+
+def test_self_evidence_below_launcher_minimum(
+    keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    gate = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(
+            gate_id="gate:acme",
+            min_attestation=models.AttestationStrength.LAUNCHER,
+        ),
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+        evidence=evidence_store,
+    )
+    adapter = AttestationAdapter(keys.attest, strength="self")
+    evidence = adapter.measure("sha256:" + "ab" * 32, "instance:run-01", now=T0)
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request={**REQUEST, "attestation": evidence},
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "attestation_too_weak"
+
+
+def test_attestation_evidence_required(
+    keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    gate = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(gate_id="gate:acme", require_attestation_evidence=True),
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+        evidence=evidence_store,
+    )
+    proof, _ = make_proof(keys, authority, issued_credential_envelope)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=REQUEST,
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "attestation_invalid"
+
+
+def test_object_state_active_allows(
+    keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    connect = ConnectService(keys.connect, {"github": StaticConnector("active")})
+    gate = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        object_state=connect,
+        object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
+        evidence=evidence_store,
+    )
+    request = dict(REQUEST, object_ref="github:acme/widgets")
+    proof, _ = make_proof(keys, authority, issued_credential_envelope, request=request)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=request,
+        now=T0 + 3,
+    )
+    assert decision.allowed, decision
+    assert decision.claims["object_state"] == "active"
+
+
+def test_object_state_stale_denied(
+    keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    connect = ConnectService(keys.connect, {"github": StaticConnector("active")}, ttl=5)
+    statement = connect.check("github:acme/widgets", now=T0 + 1)
+
+    class FixedConnect:
+        def check(self, object_ref, *, now):
+            return statement
+
+    gate = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        object_state=FixedConnect(),
+        object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
+        evidence=evidence_store,
+    )
+    request = dict(REQUEST, object_ref="github:acme/widgets")
+    proof, _ = make_proof(keys, authority, issued_credential_envelope, now=T0 + 7, request=request)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=request,
+        now=T0 + 7,
+    )
+    assert not decision.allowed
+    assert decision.reason == "object_state_stale"
+
+
+def test_object_state_connector_outage_denied(
+    keys, authority, registry, issued_credential_envelope, evidence_store
+):
+    connect = ConnectService(
+        keys.connect,
+        {"github": StaticConnector("active", error=ConnectorUnavailable("github is down"))},
+    )
+    gate = Gate(
+        registry,
+        authority_store=crypto.TrustStore.from_public_keys(keys.issuer.public_text),
+        registry_store=registry.trust_store,
+        key=keys.gate,
+        config=GateConfig(gate_id="gate:acme", require_object_state=True),
+        object_state=connect,
+        object_state_store=crypto.TrustStore.from_public_keys(keys.connect.public_text),
+        evidence=evidence_store,
+    )
+    request = dict(REQUEST, object_ref="github:acme/widgets")
+    proof, _ = make_proof(keys, authority, issued_credential_envelope, request=request)
+    decision = gate.authorize(
+        credential=issued_credential_envelope,
+        proof=proof,
+        request=request,
+        now=T0 + 3,
+    )
+    assert not decision.allowed
+    assert decision.reason == "object_state_unknown"

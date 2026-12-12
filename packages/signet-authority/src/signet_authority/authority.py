@@ -11,6 +11,8 @@ from signet import crypto, models, verify
 from signet import scope as scope_mod
 from signet_authority.config import AuthorityConfig
 from signet_authority.errors import (
+    AttestationInvalid,
+    AttestationTooWeak,
     DefinitionMismatch,
     DefinitionNotPublished,
     DelegationError,
@@ -38,10 +40,12 @@ class Authority:
         *,
         config: AuthorityConfig | None = None,
         registry_id: str | None = None,
+        attestation_store: crypto.TrustStore | None = None,
     ) -> None:
         self.signer = signer
         self.registry = registry
         self.registry_trust_store = registry_trust_store
+        self.attestation_store = attestation_store
         self.config = config or AuthorityConfig()
         if not self.config.issuer_id.startswith("authority:"):
             raise InvalidRequest("issuer_id must start with 'authority:'")
@@ -205,6 +209,7 @@ class Authority:
         key: str,
         now: int,
         attestation: models.AttestationStrength | str | None = None,
+        attestation_evidence: Mapping[str, Any] | None = None,
         ttl: int | None = None,
         nonce: str | None = None,
     ) -> dict[str, Any]:
@@ -247,6 +252,31 @@ class Authority:
             raise InvalidRequest(
                 "credential strength must match the registered instance attestation"
             )
+        if not models.attestation_meets(requested_strength, self.config.min_attestation):
+            raise AttestationTooWeak(
+                f"attestation {requested_strength.value!r} is below "
+                f"{self.config.min_attestation.value!r}"
+            )
+        if attestation_evidence is None:
+            if self.config.require_attestation_evidence:
+                raise AttestationInvalid("attestation evidence is required")
+        else:
+            if self.attestation_store is None:
+                raise AttestationInvalid("attestation evidence is not trusted by this authority")
+            evidence = verify.attestation(
+                attestation_evidence,
+                self.attestation_store,
+                minimum=self.config.min_attestation,
+                now=now,
+            )
+            if evidence.definition_digest != definition.digest:
+                raise AttestationInvalid("measured definition digest does not match the definition")
+            if evidence.instance != instance.id:
+                raise AttestationInvalid("attestation evidence names another instance")
+            if evidence.strength != requested_strength:
+                raise AttestationInvalid(
+                    "attestation evidence strength differs from the credential"
+                )
 
         if ttl is None:
             ttl = self.config.credential_ttl

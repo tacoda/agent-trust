@@ -6,8 +6,10 @@ import tomllib
 from pathlib import Path
 
 import signet_agent
+import signet_attest
 import signet_authority
 import signet_cli
+import signet_connect
 import signet_evidence
 import signet_gate
 import signet_registry
@@ -23,6 +25,8 @@ AUTHORITY_SRC = PACKAGES / "signet-authority" / "src" / "signet_authority"
 AGENT_SRC = PACKAGES / "signet-agent" / "src" / "signet_agent"
 GATE_SRC = PACKAGES / "signet-gate" / "src" / "signet_gate"
 EVIDENCE_SRC = PACKAGES / "signet-evidence" / "src" / "signet_evidence"
+ATTEST_SRC = PACKAGES / "signet-attest" / "src" / "signet_attest"
+CONNECT_SRC = PACKAGES / "signet-connect" / "src" / "signet_connect"
 CLI_SRC = PACKAGES / "signet-cli" / "src" / "signet_cli"
 CONFORMANCE_SRC = PACKAGES / "signet-conformance" / "src" / "signet_conformance"
 
@@ -32,6 +36,8 @@ PRODUCTS = {
     "signet_agent": AGENT_SRC,
     "signet_gate": GATE_SRC,
     "signet_evidence": EVIDENCE_SRC,
+    "signet_attest": ATTEST_SRC,
+    "signet_connect": CONNECT_SRC,
 }
 
 FORBIDDEN_CORE_IMPORTS = {
@@ -85,6 +91,8 @@ def test_versions():
     assert signet_agent.__version__ == "0.1.0"
     assert signet_gate.__version__ == "0.1.0"
     assert signet_evidence.__version__ == "0.1.0"
+    assert signet_attest.__version__ == "0.1.0"
+    assert signet_connect.__version__ == "0.1.0"
     assert signet_cli.__version__ == "0.1.0"
     assert signet.SPEC_VERSION == "signet/v0.1"
 
@@ -139,6 +147,8 @@ def test_cli_imports_products():
         "signet_agent",
         "signet_gate",
         "signet_evidence",
+        "signet_attest",
+        "signet_connect",
     } <= imported
     assert "signet_conformance" not in imported
 
@@ -173,6 +183,8 @@ def test_phase1_dependencies():
     assert dependency_names(pyproject("signet-agent")) == {"signet-core"}
     assert dependency_names(pyproject("signet-gate")) == {"signet-core"}
     assert dependency_names(pyproject("signet-evidence")) == {"signet-core"}
+    assert dependency_names(pyproject("signet-attest")) == {"signet-core"}
+    assert dependency_names(pyproject("signet-connect")) == {"signet-core"}
     assert dependency_names(pyproject("signet-cli")) == {
         "signet-core",
         "signet-registry",
@@ -180,6 +192,8 @@ def test_phase1_dependencies():
         "signet-agent",
         "signet-gate",
         "signet-evidence",
+        "signet-attest",
+        "signet-connect",
     }
     assert dependency_names(pyproject("signet-conformance")) == {"signet-core"}
 
@@ -194,6 +208,8 @@ def test_root_workspace_dependencies():
         "signet-agent",
         "signet-gate",
         "signet-evidence",
+        "signet-attest",
+        "signet-connect",
         "signet-cli",
         "signet-conformance",
     }
@@ -217,6 +233,8 @@ def test_package_layout():
         "signet-agent",
         "signet-gate",
         "signet-evidence",
+        "signet-attest",
+        "signet-connect",
         "signet-cli",
         "signet-conformance",
     ):
@@ -231,6 +249,8 @@ def test_package_layout():
     assert (AGENT_SRC / "py.typed").exists()
     assert (GATE_SRC / "py.typed").exists()
     assert (EVIDENCE_SRC / "py.typed").exists()
+    assert (ATTEST_SRC / "py.typed").exists()
+    assert (CONNECT_SRC / "py.typed").exists()
     assert (CLI_SRC / "py.typed").exists()
     assert (CONFORMANCE_SRC / "py.typed").exists()
     assert len(list((ROOT / "spec" / "schemas").glob("*.json"))) >= 10

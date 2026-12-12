@@ -1,15 +1,22 @@
 from __future__ import annotations
 
 import pytest
+from signet_attest import AttestationAdapter
 from signet_authority import (
+    AttestationInvalid,
+    Authority,
+    AuthorityConfig,
     DefinitionNotPublished,
     DelegationError,
     InactiveEntity,
     InvalidRequest,
+    LocalEd25519Signer,
     ScopeDenied,
 )
 
-from signet import models, verify
+from signet import crypto, models, verify
+from signet.deny import DenyReason
+from signet.errors import VerificationError
 
 T0 = 1_786_000_000
 SCOPE = {
@@ -248,3 +255,101 @@ def test_delegation_not_delegable(authority, directory):
             budget={"tokens": 500},
             delegation_depth=1,
         )
+
+
+def launcher_evidence(keys, *, digest="sha256:" + "ab" * 32, instance="instance:run-01"):
+    adapter = AttestationAdapter(keys.attest, strength="launcher", launcher="launcher:test")
+    return adapter.measure(digest, instance, now=T0)
+
+
+def test_attestation_evidence_accepted(authority, keys, directory, grant_envelope):
+    evidence = launcher_evidence(keys)
+    credential = verify.credential(
+        authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+            attestation_evidence=evidence,
+        ),
+        authority.trust_store,
+        now=T0 + 1,
+    )
+    assert credential.attestation is models.AttestationStrength.LAUNCHER
+
+
+def test_attestation_evidence_digest_mismatch(authority, keys, directory, grant_envelope):
+    evidence = launcher_evidence(keys, digest="sha256:" + "cd" * 32)
+    with pytest.raises(AttestationInvalid):
+        authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+            attestation_evidence=evidence,
+        )
+
+
+def test_attestation_evidence_instance_mismatch(authority, keys, directory, grant_envelope):
+    evidence = launcher_evidence(keys, instance="instance:other")
+    with pytest.raises(AttestationInvalid):
+        authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+            attestation_evidence=evidence,
+        )
+
+
+def test_attestation_evidence_required(keys, registry, directory, grant_envelope):
+    authority = Authority(
+        LocalEd25519Signer(keys.issuer),
+        registry,
+        registry.trust_store,
+        config=AuthorityConfig(issuer_id="authority:acme", require_attestation_evidence=True),
+        registry_id="registry:acme",
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+    )
+    with pytest.raises(AttestationInvalid):
+        authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+        )
+
+
+def test_self_evidence_below_launcher_minimum(keys, registry, directory, grant_envelope):
+    authority = Authority(
+        LocalEd25519Signer(keys.issuer),
+        registry,
+        registry.trust_store,
+        config=AuthorityConfig(
+            issuer_id="authority:acme",
+            min_attestation=models.AttestationStrength.LAUNCHER,
+        ),
+        registry_id="registry:acme",
+        attestation_store=crypto.TrustStore.from_public_keys(keys.attest.public_text),
+    )
+    adapter = AttestationAdapter(keys.attest, strength="self")
+    evidence = adapter.measure("sha256:" + "ab" * 32, "instance:run-01", now=T0)
+    with pytest.raises(VerificationError) as excinfo:
+        authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_envelope["payload"]["id"],
+            key=keys.instance.public_text,
+            now=T0,
+            attestation_evidence=evidence,
+        )
+    assert str(excinfo.value.reason) == DenyReason.ATTESTATION_TOO_WEAK

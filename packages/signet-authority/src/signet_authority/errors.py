@@ -43,3 +43,11 @@ class RegistryUnavailable(AuthorityError):
 
 class InvalidRequest(AuthorityError):
     reason = "invalid_request"
+
+
+class AttestationInvalid(AuthorityError):
+    reason = "attestation_invalid"
+
+
+class AttestationTooWeak(AuthorityError):
+    reason = "attestation_too_weak"

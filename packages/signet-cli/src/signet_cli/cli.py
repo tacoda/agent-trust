@@ -6,13 +6,16 @@ import argparse
 import copy
 import dataclasses
 import json
+import os
 import sys
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
-from signet_gate import Gate
+from signet_attest import AttestationAdapter, DefinitionManifest, verify_evidence
+from signet_connect import ConnectorUnavailable, ConnectService, StaticConnector
+from signet_gate import Gate, GateConfig
 from signet_registry import Registry, serve_forever
 
 from signet import crypto, models, verify
@@ -204,6 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
     credential.add_argument("--key", default=None)
     credential.add_argument("--agent-key", action="store_true")
     credential.add_argument("--attestation", default=None)
+    credential.add_argument("--attestation-file", default=None)
     credential.add_argument("--ttl", type=int, default=None)
 
     agent = sub.add_parser("agent", help="sidecar operations")
@@ -231,6 +235,40 @@ def build_parser() -> argparse.ArgumentParser:
     allowlist = agent_parser("allowlist", help="save a local allowlist")
     allowlist.add_argument("--scope", required=True, help="scope JSON")
 
+    attest = sub.add_parser("attest", help="measure a definition")
+    json_flag(attest)
+    attest_sub = attest.add_subparsers(dest="attest_command", required=True)
+
+    def attest_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = attest_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    measure = attest_parser("measure", help="sign launch evidence")
+    measure.add_argument("--manifest-file", default=None)
+    measure.add_argument("--definition-digest", default=None)
+    measure.add_argument("--instance", required=True)
+    measure.add_argument(
+        "--strength",
+        default="launcher",
+        choices=["self", "launcher", "platform", "hardware"],
+    )
+    measure.add_argument("--launcher", default="launcher:signet-cli")
+    measure.add_argument("--environment-file", default=None)
+
+    connect = sub.add_parser("connect", help="signed object-state checks")
+    json_flag(connect)
+    connect_sub = connect.add_subparsers(dest="connect_command", required=True)
+
+    def connect_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = connect_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    connect_check = connect_parser("check", help="check one target object")
+    connect_check.add_argument("--object", required=True)
+    connect_check.add_argument("--url-template", default=None)
+
     gate = sub.add_parser("gate", help="authorize one action")
     json_flag(gate)
     gate_sub = gate.add_subparsers(dest="gate_command", required=True)
@@ -247,8 +285,10 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--resource", required=True)
     check.add_argument("--input-hash", required=True)
     check.add_argument("--grant-file", default=None)
+    check.add_argument("--attestation-file", default=None)
     check.add_argument("--object-ref", default=None)
     check.add_argument("--require-object-state", action="store_true")
+    check.add_argument("--url-template", default=None)
 
     verify_cmd = sub.add_parser("verify", help="verify a signed object offline")
     json_flag(verify_cmd)
@@ -314,6 +354,8 @@ def _dispatch(args: argparse.Namespace) -> int:
                     "authority": state.authority_key.kid,
                     "agent": state.agent_key.kid,
                     "gate": state.gate_key.kid,
+                    "attest": state.attest_key.kid,
+                    "connect": state.connect_key.kid,
                 },
             },
             args,
@@ -359,6 +401,16 @@ def _dispatch(args: argparse.Namespace) -> int:
         result = _evidence_command(args, state, now)
         _emit(result, args)
         return EXIT_OK if result["ok"] else EXIT_VERIFICATION
+
+    if args.command == "attest":
+        result = _attest_command(args, state, now)
+        _emit(result, args)
+        return EXIT_OK
+
+    if args.command == "connect":
+        result = _connect_command(args, state, now)
+        _emit(result, args)
+        return EXIT_OK
 
     registry = state_mod.open_registry(state, args.socket)
     try:
@@ -518,6 +570,9 @@ def _authority_command(
             key = state.agent_key.public_text
         if key is None:
             raise ValueError("pass --key or --agent-key")
+        attestation_evidence = (
+            _read_json_file(args.attestation_file) if args.attestation_file is not None else None
+        )
         envelope = authority.issue_credential(
             account_id=args.account,
             definition_id=args.definition,
@@ -526,6 +581,7 @@ def _authority_command(
             key=key,
             now=now,
             attestation=args.attestation,
+            attestation_evidence=attestation_evidence,
             ttl=args.ttl,
         )
         return {"ok": True, "credential": envelope}
@@ -598,6 +654,48 @@ def _agent_command(
     raise ValueError(f"unknown agent command {command!r}")
 
 
+def _attest_command(
+    args: argparse.Namespace,
+    state: State,
+    now: int,
+) -> dict[str, Any]:
+    if args.attest_command != "measure":
+        raise ValueError(f"unknown attest command {args.attest_command!r}")
+    if (args.manifest_file is None) == (args.definition_digest is None):
+        raise ValueError("pass exactly one of --manifest-file or --definition-digest")
+    definition = (
+        _read_json_file(args.manifest_file)
+        if args.manifest_file is not None
+        else args.definition_digest
+    )
+    environment = (
+        _read_json_file(args.environment_file) if args.environment_file is not None else None
+    )
+    adapter = state_mod.open_attestation(state, strength=args.strength, launcher=args.launcher)
+    envelope = adapter.measure(
+        definition,
+        args.instance,
+        now=now,
+        environment=environment,
+    )
+    return {"ok": True, "attestation": envelope}
+
+
+def _connect_command(
+    args: argparse.Namespace,
+    state: State,
+    now: int,
+) -> dict[str, Any]:
+    if args.connect_command != "check":
+        raise ValueError(f"unknown connect command {args.connect_command!r}")
+    service = state_mod.open_connect(
+        state,
+        github_token=os.environ.get("GITHUB_TOKEN"),
+        url_template=args.url_template,
+    )
+    return {"ok": True, "statement": service.check(args.object, now=now)}
+
+
 def _gate_command(
     args: argparse.Namespace,
     state: State,
@@ -615,11 +713,20 @@ def _gate_command(
     }
     if args.grant_file is not None:
         request["grant"] = _read_json_file(args.grant_file)
+    if args.attestation_file is not None:
+        request["attestation"] = _read_json_file(args.attestation_file)
     if args.object_ref is not None:
         request["object_ref"] = args.object_ref
     if args.require_object_state:
         request["require_object_state"] = True
-    gate = state_mod.open_gate(state, registry)
+    object_state = None
+    if args.object_ref is not None or args.require_object_state:
+        object_state = state_mod.open_connect(
+            state,
+            github_token=os.environ.get("GITHUB_TOKEN"),
+            url_template=args.url_template,
+        )
+    gate = state_mod.open_gate(state, registry, object_state=object_state)
     decision = gate.authorize(
         credential=credential,
         proof=proof,
@@ -678,7 +785,7 @@ def _run_demo(args: argparse.Namespace) -> dict[str, Any]:
             agent = state_mod.open_agent(state)
             gate = state_mod.open_gate(state, registry, evidence=evidence)
             checks: dict[str, bool] = {}
-            checks.update(_run_demo_checks(registry, authority, agent, gate, evidence, now))
+            checks.update(_run_demo_checks(registry, authority, agent, gate, evidence, state, now))
             return {
                 "ok": all(checks.values()),
                 "checks": checks,
@@ -700,6 +807,7 @@ def _run_demo_checks(
     agent: Any,
     gate: Gate,
     evidence: Any,
+    state: State,
     now: int,
 ) -> dict[str, bool]:
     principal = {
@@ -734,6 +842,13 @@ def _run_demo_checks(
         "version": 0,
         "ext": {},
     }
+    manifest = DefinitionManifest(
+        model="gpt-5",
+        prompt="You are a release bot.",
+        tools=("github.issue.read",),
+        config={"temperature": 0},
+        harness="open-refinery",
+    )
     definition = {
         "kind": "definition",
         "id": "definition:deploy-bot@1",
@@ -741,7 +856,7 @@ def _run_demo_checks(
         "name": "deploy-bot",
         "harness": "open-refinery",
         "revision": 1,
-        "digest": "sha256:" + "ab" * 32,
+        "digest": manifest.digest(),
         "status": "published",
         "version": 0,
         "ext": {},
@@ -770,6 +885,12 @@ def _run_demo_checks(
         delegable_to=["account:child-bot"],
     )
     grant_id = grant_envelope["payload"]["id"]
+    attest_adapter = AttestationAdapter(
+        state.attest_key,
+        strength="launcher",
+        launcher="launcher:open-refinery",
+    )
+    attestation_evidence = attest_adapter.measure(manifest, "instance:run-01", now=now)
     credential_envelope = authority.issue_credential(
         account_id="account:deploy-bot",
         definition_id="definition:deploy-bot@1",
@@ -777,6 +898,7 @@ def _run_demo_checks(
         grant_id=grant_id,
         key=agent.public_key,
         now=now,
+        attestation_evidence=attestation_evidence,
     )
     agent.load_credential(credential_envelope, authority.trust_store, now=now)
     input_hash = "sha256:" + "55" * 32
@@ -784,6 +906,7 @@ def _run_demo_checks(
         "action": "github.issue.read",
         "resource": "repo:acme/widgets",
         "input_hash": input_hash,
+        "attestation": attestation_evidence,
     }
     proof_envelope = agent.proof(
         request["action"], request["resource"], request["input_hash"], now=now
@@ -833,6 +956,173 @@ def _run_demo_checks(
     )
     checks["missing_receipt_sink_denies"] = (
         not no_sink_decision.allowed and no_sink_decision.reason == "receipt_required"
+    )
+
+    checks["attestation_evidence_verifies"] = _succeeds(
+        lambda: verify_evidence(
+            attestation_evidence,
+            crypto.TrustStore.from_public_keys(state.attest_key.public_text),
+            minimum="launcher",
+            now=now + 1,
+        )
+    )
+    other_manifest = DefinitionManifest(
+        model="gpt-5",
+        prompt="A different release bot.",
+        tools=("github.issue.read",),
+        config={"temperature": 1},
+        harness="open-refinery",
+    )
+    other_evidence = attest_adapter.measure(other_manifest, "instance:run-01", now=now)
+    mismatch_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 1,
+    )
+    mismatch_decision = gate.authorize(
+        credential=credential_envelope,
+        proof=mismatch_proof,
+        request={**request, "attestation": other_evidence},
+        now=now + 1,
+    )
+    checks["gate_denies_mismatched_definition"] = (
+        not mismatch_decision.allowed and mismatch_decision.reason == "attestation_invalid"
+    )
+
+    self_adapter = AttestationAdapter(state.attest_key, strength="self")
+    self_evidence = self_adapter.measure(manifest, "instance:run-01", now=now)
+    launcher_gate = Gate(
+        registry,
+        authority_store=gate.authority_store,
+        registry_store=gate.registry_store,
+        key=gate.key,
+        config=GateConfig(
+            gate_id=gate.config.gate_id,
+            min_attestation=models.AttestationStrength.LAUNCHER,
+        ),
+        attestation_store=crypto.TrustStore.from_public_keys(state.attest_key.public_text),
+        evidence=evidence,
+    )
+    self_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 1,
+    )
+    self_decision = launcher_gate.authorize(
+        credential=credential_envelope,
+        proof=self_proof,
+        request={**request, "attestation": self_evidence},
+        now=now + 1,
+    )
+    checks["self_launch_denied"] = (
+        not self_decision.allowed and self_decision.reason == "attestation_too_weak"
+    )
+
+    active_connect = ConnectService(state.connect_key, {"github": StaticConnector("active")})
+    active_gate = state_mod.open_gate(
+        state, registry, evidence=evidence, object_state=active_connect
+    )
+    object_request = {
+        **request,
+        "object_ref": "github:acme/widgets",
+        "require_object_state": True,
+    }
+    active_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 1,
+    )
+    active_decision = active_gate.authorize(
+        credential=credential_envelope,
+        proof=active_proof,
+        request=object_request,
+        now=now + 1,
+    )
+    checks["object_state_active_allows"] = active_decision.allowed
+
+    suspended_connect = ConnectService(state.connect_key, {"github": StaticConnector("suspended")})
+    suspended_gate = state_mod.open_gate(
+        state, registry, evidence=evidence, object_state=suspended_connect
+    )
+    suspended_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 1,
+    )
+    suspended_decision = suspended_gate.authorize(
+        credential=credential_envelope,
+        proof=suspended_proof,
+        request=object_request,
+        now=now + 1,
+    )
+    checks["object_state_suspended_denied"] = (
+        not suspended_decision.allowed and suspended_decision.reason == "object_state_suspended"
+    )
+
+    stale_service = ConnectService(
+        state.connect_key,
+        {"github": StaticConnector("active")},
+        ttl=5,
+    )
+    stale_statement = stale_service.check("github:acme/widgets", now=now + 1)
+
+    class _FixedConnect:
+        def __init__(self, statement):
+            self.statement = statement
+
+        def check(self, object_ref, *, now):
+            return self.statement
+
+    stale_gate = Gate(
+        registry,
+        authority_store=gate.authority_store,
+        registry_store=gate.registry_store,
+        key=gate.key,
+        config=GateConfig(gate_id=gate.config.gate_id),
+        object_state=_FixedConnect(stale_statement),
+        object_state_store=crypto.TrustStore.from_public_keys(state.connect_key.public_text),
+        attestation_store=crypto.TrustStore.from_public_keys(state.attest_key.public_text),
+        evidence=evidence,
+    )
+    stale_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 7,
+    )
+    stale_decision = stale_gate.authorize(
+        credential=credential_envelope,
+        proof=stale_proof,
+        request=object_request,
+        now=now + 7,
+    )
+    checks["object_state_stale_denied"] = (
+        not stale_decision.allowed and stale_decision.reason == "object_state_stale"
+    )
+
+    down_connect = ConnectService(
+        state.connect_key,
+        {"github": StaticConnector("active", error=ConnectorUnavailable("github is down"))},
+    )
+    down_gate = state_mod.open_gate(state, registry, evidence=evidence, object_state=down_connect)
+    down_proof = agent.proof(
+        request["action"],
+        request["resource"],
+        request["input_hash"],
+        now=now + 1,
+    )
+    down_decision = down_gate.authorize(
+        credential=credential_envelope,
+        proof=down_proof,
+        request=object_request,
+        now=now + 1,
+    )
+    checks["connector_outage_denied"] = (
+        not down_decision.allowed and down_decision.reason == "object_state_unknown"
     )
 
     child_scope = {
@@ -1005,6 +1295,14 @@ def _snapshot_denied(
     except SignetError as exc:
         return str(exc.reason) == expected
     return False
+
+
+def _succeeds(action: Any) -> bool:
+    try:
+        action()
+        return True
+    except SignetError:
+        return False
 
 
 def _expect_error(action: Any, expected: str) -> bool:
