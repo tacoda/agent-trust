@@ -1,0 +1,829 @@
+"""Command-line surface for the local Signet loop."""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+from signet_registry import Registry, serve_forever
+
+from signet import crypto, models, verify
+from signet import scope as scope_mod
+from signet.errors import SignetError
+from signet_cli import state as state_mod
+from signet_cli.state import State
+
+EXIT_OK = 0
+EXIT_ERROR = 1
+EXIT_USAGE = 2
+EXIT_DENIED = 3
+EXIT_UNAVAILABLE = 4
+EXIT_VERIFICATION = 5
+
+VERIFICATION_CODES = {
+    "signature_invalid",
+    "untrusted_key",
+    "payload_type_mismatch",
+    "algorithm_not_allowed",
+    "unsupported_critical_extension",
+    "envelope_invalid",
+    "canonical_json_invalid",
+    "registry_signature_invalid",
+    "merkle_root_mismatch",
+    "merkle_proof_invalid",
+    "entity_hash_mismatch",
+}
+DENIED_CODES = {
+    "scope_denied",
+    "scope_widen_denied",
+    "entity_not_active",
+    "entity_not_found",
+    "definition_not_published",
+    "definition_digest_mismatch",
+    "credential_expired",
+    "credential_not_yet_valid",
+    "credential_missing",
+    "credential_key_mismatch",
+    "proof_expired",
+    "proof_not_yet_valid",
+    "proof_binding_mismatch",
+    "proof_key_mismatch",
+    "delegation_invalid",
+    "delegation_depth_exceeded",
+    "delegation_expiry_exceeded",
+    "attestation_too_weak",
+    "attestation_invalid",
+    "invalid_transition",
+    "actor_not_allowed",
+    "version_conflict",
+    "conflict",
+    "idempotency_conflict",
+    "snapshot_too_old",
+    "registry_rollback",
+    "registry_equivocation",
+    "registry_mismatch",
+    "snapshot_stale",
+    "snapshot_not_yet_valid",
+    "ttl_exceeded",
+    "invalid_request",
+}
+UNAVAILABLE_CODES = {"signer_unavailable", "registry_unavailable"}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="signet",
+        description="Signet operator CLI for the local registry, authority, and agent.",
+    )
+    parser.add_argument(
+        "--state-dir",
+        default=state_mod.DEFAULT_STATE_DIR,
+        help="local state directory (default: .signet)",
+    )
+    parser.add_argument("--json", action="store_true", help="compact JSON output")
+    parser.add_argument("--now", type=int, default=None, help="override the clock (epoch seconds)")
+    parser.add_argument("--actor", default="operator:cli", help="registry writer actor")
+    parser.add_argument(
+        "--socket",
+        default=None,
+        help="use a registry Unix socket instead of local SQLite",
+    )
+    parser.add_argument("--version", action="version", version="signet 0.1.0")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def json_flag(target: argparse.ArgumentParser) -> None:
+        target.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+
+    init = sub.add_parser("init", help="create a local state directory")
+    json_flag(init)
+    init.add_argument("--registry-id", default="registry:acme")
+    init.add_argument("--issuer-id", default="authority:acme")
+
+    demo = sub.add_parser("demo", help="run the local end-to-end demo")
+    json_flag(demo)
+
+    registry = sub.add_parser("registry", help="registry operations")
+    json_flag(registry)
+    registry_sub = registry.add_subparsers(dest="registry_command", required=True)
+
+    def reg_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = registry_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    principal = reg_parser("register-principal", help="register a principal")
+    principal.add_argument("--id", required=True)
+    principal.add_argument("--org", required=True)
+    principal.add_argument("--status", default="active")
+
+    account = reg_parser("register-account", help="register an account")
+    account.add_argument("--id", required=True)
+    account.add_argument("--principal", required=True)
+    account.add_argument("--handle", required=True)
+    account.add_argument("--scope", required=True, help="scope JSON")
+    account.add_argument("--status", default="active")
+
+    definition = reg_parser("publish-definition", help="register a definition revision")
+    definition.add_argument("--id", required=True)
+    definition.add_argument("--account", required=True)
+    definition.add_argument("--name", required=True)
+    definition.add_argument("--harness", required=True)
+    definition.add_argument("--revision", type=int, default=1)
+    definition.add_argument("--digest", required=True)
+    definition.add_argument("--status", default="published")
+
+    instance = reg_parser("register-instance", help="register an instance")
+    instance.add_argument("--id", required=True)
+    instance.add_argument("--definition", required=True)
+    instance.add_argument("--key", default=None)
+    instance.add_argument("--agent-key", action="store_true")
+    instance.add_argument("--expires-at", type=int, default=None)
+    instance.add_argument("--attestation", default="self")
+    instance.add_argument("--status", default="active")
+
+    show = reg_parser("show", help="read one entity")
+    show.add_argument("--id", required=True)
+
+    list_cmd = reg_parser("list", help="list entities")
+    list_cmd.add_argument("--kind", default=None)
+
+    snapshot = reg_parser("snapshot", help="sign a snapshot")
+    snapshot.add_argument("--ids", default=None, help="comma-separated entity ids")
+    snapshot.add_argument("--min-version", type=int, default=None)
+
+    events = reg_parser("events", help="list events")
+    events.add_argument("--since", type=int, default=0)
+
+    serve = reg_parser("serve", help="serve the registry over a Unix socket")
+    serve.add_argument("--socket", dest="server_socket", required=True)
+
+    for name in ("suspend", "revoke", "retire", "deprecate"):
+        action = reg_parser(name, help=f"{name} an entity")
+        action.add_argument("--id", required=True)
+
+    transfer = reg_parser("transfer", help="transfer an account")
+    transfer.add_argument("--account", required=True)
+    transfer.add_argument("--principal", required=True)
+
+    narrow = reg_parser("narrow", help="narrow a grant scope")
+    narrow.add_argument("--grant", required=True)
+    narrow.add_argument("--scope", required=True, help="scope JSON")
+
+    authority = sub.add_parser("authority", help="issuance")
+    json_flag(authority)
+    authority_sub = authority.add_subparsers(dest="authority_command", required=True)
+
+    def auth_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = authority_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    grant = auth_parser("issue-grant", help="issue a signed grant")
+    grant.add_argument("--account", required=True)
+    grant.add_argument("--scope", required=True, help="scope JSON")
+    grant.add_argument("--budget", default=None, help="budget JSON")
+    grant.add_argument("--depth", type=int, default=1)
+    grant.add_argument("--parent", default=None)
+    grant.add_argument("--delegable-to", default=None, help="comma-separated account ids")
+    grant.add_argument("--ttl", type=int, default=None)
+
+    credential = auth_parser("issue-credential", help="issue a signed credential")
+    credential.add_argument("--account", required=True)
+    credential.add_argument("--definition", required=True)
+    credential.add_argument("--instance", required=True)
+    credential.add_argument("--grant", required=True)
+    credential.add_argument("--key", default=None)
+    credential.add_argument("--agent-key", action="store_true")
+    credential.add_argument("--attestation", default=None)
+    credential.add_argument("--ttl", type=int, default=None)
+
+    agent = sub.add_parser("agent", help="sidecar operations")
+    json_flag(agent)
+    agent_sub = agent.add_subparsers(dest="agent_command", required=True)
+
+    def agent_parser(name: str, **kwargs: Any) -> argparse.ArgumentParser:
+        target = agent_sub.add_parser(name, **kwargs)
+        json_flag(target)
+        return target
+
+    load = agent_parser("load-credential", help="verify and cache a credential")
+    load.add_argument("--file", default="-")
+    load.add_argument("--issuer-key", default=None)
+
+    proof = agent_parser("proof", help="sign a proof of possession")
+    proof.add_argument("--action", required=True)
+    proof.add_argument("--resource", required=True)
+    proof.add_argument("--input-hash", required=True)
+    proof.add_argument("--ttl", type=int, default=30)
+
+    agent_parser("status", help="show sidecar status")
+    agent_parser("rotate", help="generate a new agent key")
+
+    allowlist = agent_parser("allowlist", help="save a local allowlist")
+    allowlist.add_argument("--scope", required=True, help="scope JSON")
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return _dispatch(args)
+    except SignetError as exc:
+        _emit(
+            {"ok": False, "error": {"code": str(exc.reason), "message": str(exc)}},
+            args,
+        )
+        return _exit_for(str(exc.reason))
+    except FileNotFoundError as exc:
+        _emit(
+            {"ok": False, "error": {"code": "unavailable", "message": str(exc)}},
+            args,
+        )
+        return EXIT_UNAVAILABLE
+    except (ValueError, json.JSONDecodeError) as exc:
+        _emit(
+            {"ok": False, "error": {"code": "invalid_input", "message": str(exc)}},
+            args,
+        )
+        return EXIT_USAGE
+
+
+def _dispatch(args: argparse.Namespace) -> int:
+    if args.command == "init":
+        state = state_mod.init_state(
+            args.state_dir,
+            registry_id=args.registry_id,
+            issuer_id=args.issuer_id,
+        )
+        _emit(
+            {
+                "ok": True,
+                "state_dir": str(state.state_dir),
+                "registry_id": state.registry_id,
+                "issuer_id": state.issuer_id,
+                "keys": {
+                    "registry": state.registry_key.kid,
+                    "authority": state.authority_key.kid,
+                    "agent": state.agent_key.kid,
+                },
+            },
+            args,
+        )
+        return EXIT_OK
+
+    if args.command == "demo":
+        result = _run_demo(args)
+        _emit(result, args)
+        return EXIT_OK if result["ok"] else EXIT_DENIED
+
+    state = state_mod.load_state(args.state_dir)
+    now = args.now if args.now is not None else int(time.time())
+
+    if args.command == "registry" and args.registry_command == "serve":
+        local = state_mod.open_registry(state)
+        try:
+            serve_forever(local, args.server_socket, clock=lambda: int(time.time()))
+        finally:
+            local.close()
+        return EXIT_OK
+
+    registry = state_mod.open_registry(state, args.socket)
+    try:
+        authority = state_mod.open_authority(state, registry)
+        if args.command == "registry":
+            result = _registry_command(args, state, registry, now)
+        elif args.command == "authority":
+            result = _authority_command(args, state, authority, now)
+        elif args.command == "agent":
+            result = _agent_command(args, state, now)
+        else:
+            raise ValueError(f"unknown command {args.command!r}")
+        _emit(result, args)
+        return EXIT_OK
+    finally:
+        registry.close()
+
+
+def _registry_command(
+    args: argparse.Namespace,
+    state: State,
+    registry: Any,
+    now: int,
+) -> dict[str, Any]:
+    command = args.registry_command
+    if command == "register-principal":
+        entity = {
+            "kind": "principal",
+            "id": args.id,
+            "org": args.org,
+            "status": args.status,
+            "version": 0,
+            "ext": {},
+        }
+        return {
+            "ok": True,
+            "entity": registry.register(entity, actor=args.actor, now=now),
+        }
+    if command == "register-account":
+        entity = {
+            "kind": "account",
+            "id": args.id,
+            "principal_id": args.principal,
+            "handle": args.handle,
+            "scope_ceiling": _json(args.scope),
+            "status": args.status,
+            "version": 0,
+            "ext": {},
+        }
+        return {
+            "ok": True,
+            "entity": registry.register(entity, actor=args.actor, now=now),
+        }
+    if command == "publish-definition":
+        entity = {
+            "kind": "definition",
+            "id": args.id,
+            "account_id": args.account,
+            "name": args.name,
+            "harness": args.harness,
+            "revision": args.revision,
+            "digest": args.digest,
+            "status": args.status,
+            "version": 0,
+            "ext": {},
+        }
+        return {
+            "ok": True,
+            "entity": registry.register(entity, actor=args.actor, now=now),
+        }
+    if command == "register-instance":
+        key = args.key
+        if args.agent_key:
+            key = state.agent_key.public_text
+        if key is None:
+            raise ValueError("pass --key or --agent-key")
+        entity = {
+            "kind": "instance",
+            "id": args.id,
+            "definition_id": args.definition,
+            "key": key,
+            "launched_at": now,
+            "expires_at": args.expires_at or now + 86400,
+            "attestation": args.attestation,
+            "status": args.status,
+            "version": 0,
+            "ext": {},
+        }
+        return {
+            "ok": True,
+            "entity": registry.register(entity, actor=args.actor, now=now),
+        }
+    if command == "show":
+        return {"ok": True, "entity": registry.get(args.id)}
+    if command == "list":
+        return {"ok": True, "entities": registry.list(args.kind)}
+    if command == "snapshot":
+        ids = None if args.ids is None else _comma(args.ids)
+        return {
+            "ok": True,
+            "snapshot": registry.snapshot(ids, now=now, min_version=args.min_version),
+        }
+    if command == "events":
+        return {"ok": True, "events": registry.events(args.since)}
+    if command in {"suspend", "revoke", "retire", "deprecate"}:
+        method = getattr(registry, command)
+        return {"ok": True, "entity": method(args.id, actor=args.actor, now=now)}
+    if command == "transfer":
+        return {
+            "ok": True,
+            "entity": registry.transfer(
+                args.account,
+                args.principal,
+                actor=args.actor,
+                now=now,
+            ),
+        }
+    if command == "narrow":
+        return {
+            "ok": True,
+            "entity": registry.narrow(
+                args.grant,
+                _json(args.scope),
+                actor=args.actor,
+                now=now,
+            ),
+        }
+    raise ValueError(f"unknown registry command {command!r}")
+
+
+def _authority_command(
+    args: argparse.Namespace,
+    state: State,
+    authority: Any,
+    now: int,
+) -> dict[str, Any]:
+    command = args.authority_command
+    if command == "issue-grant":
+        envelope = authority.issue_grant(
+            args.account,
+            _json(args.scope),
+            now=now,
+            budget=_json(args.budget) if args.budget else None,
+            delegation_depth=args.depth,
+            parent_id=args.parent,
+            delegable_to=_comma(args.delegable_to) if args.delegable_to else (),
+            ttl=args.ttl,
+        )
+        return {"ok": True, "grant": envelope}
+    if command == "issue-credential":
+        key = args.key
+        if args.agent_key:
+            key = state.agent_key.public_text
+        if key is None:
+            raise ValueError("pass --key or --agent-key")
+        envelope = authority.issue_credential(
+            account_id=args.account,
+            definition_id=args.definition,
+            instance_id=args.instance,
+            grant_id=args.grant,
+            key=key,
+            now=now,
+            attestation=args.attestation,
+            ttl=args.ttl,
+        )
+        return {"ok": True, "credential": envelope}
+    raise ValueError(f"unknown authority command {command!r}")
+
+
+def _agent_command(
+    args: argparse.Namespace,
+    state: State,
+    now: int,
+) -> dict[str, Any]:
+    command = args.agent_command
+    agent = state_mod.open_agent(state)
+    if command == "load-credential":
+        envelope = _read_json_file(args.file)
+        trust = state_mod.issuer_trust_store(state, args.issuer_key)
+        agent.load_credential(envelope, trust, now=now)
+        path = state_mod.save_credential(state, envelope)
+        return {
+            "ok": True,
+            "credential_path": str(path),
+            "status": dataclasses.asdict(agent.status()),
+        }
+    if command == "proof":
+        envelope = state_mod.load_credential(state)
+        trust = state_mod.issuer_trust_store(state)
+        agent.load_credential(envelope, trust, now=now)
+        return {
+            "ok": True,
+            "proof": agent.proof(
+                args.action,
+                args.resource,
+                args.input_hash,
+                now=now,
+                ttl=args.ttl,
+            ),
+        }
+    if command == "status":
+        if (state.state_dir / state_mod.AGENT_CREDENTIAL).exists():
+            try:
+                agent.load_credential(
+                    state_mod.load_credential(state),
+                    state_mod.issuer_trust_store(state),
+                    now=now,
+                )
+            except SignetError as exc:
+                return {
+                    "ok": True,
+                    "status": dataclasses.asdict(agent.status()),
+                    "credential_error": str(exc.reason),
+                }
+        return {"ok": True, "status": dataclasses.asdict(agent.status())}
+    if command == "rotate":
+        old_kid = state.agent_key.kid
+        new_key = crypto.generate_keypair()
+        state_mod.save_key(state.state_dir / state_mod.AGENT_KEY, new_key)
+        credential_path = state.state_dir / state_mod.AGENT_CREDENTIAL
+        if credential_path.exists():
+            credential_path.unlink()
+        return {
+            "ok": True,
+            "old_kid": old_kid,
+            "new_public_key": new_key.public_text,
+            "new_kid": new_key.kid,
+        }
+    if command == "allowlist":
+        scope_value = scope_mod.Scope.from_dict(_json(args.scope))
+        path = state_mod.save_allowlist(state, scope_value)
+        return {"ok": True, "allowlist_path": str(path), "scope": scope_value.to_dict()}
+    raise ValueError(f"unknown agent command {command!r}")
+
+
+def _run_demo(args: argparse.Namespace) -> dict[str, Any]:
+    now = args.now if args.now is not None else int(time.time())
+    with tempfile.TemporaryDirectory(prefix="signet-demo-") as tmp:
+        state = state_mod.init_state(tmp)
+        registry = state_mod.open_registry(state)
+        try:
+            authority = state_mod.open_authority(state, registry)
+            agent = state_mod.open_agent(state)
+            checks: dict[str, bool] = {}
+            checks.update(_run_demo_checks(registry, authority, agent, now))
+            return {
+                "ok": all(checks.values()),
+                "checks": checks,
+                "registry_id": state.registry_id,
+                "issuer_id": state.issuer_id,
+                "registry_version": registry.version,
+                "state": "temporary",
+            }
+        finally:
+            registry.close()
+
+
+def _run_demo_checks(
+    registry: Registry,
+    authority: Any,
+    agent: Any,
+    now: int,
+) -> dict[str, bool]:
+    principal = {
+        "kind": "principal",
+        "id": "principal:ian@acme",
+        "org": "acme",
+        "status": "active",
+        "version": 0,
+        "ext": {},
+    }
+    scope_value = {
+        "capabilities": [{"action": "github.issue.read", "resource": "repo:acme/**"}],
+        "constraints": {"tokens": 1000},
+    }
+    account = {
+        "kind": "account",
+        "id": "account:deploy-bot",
+        "principal_id": "principal:ian@acme",
+        "handle": "deploy-bot@open-refinery.agent",
+        "scope_ceiling": scope_value,
+        "status": "active",
+        "version": 0,
+        "ext": {},
+    }
+    child_account = {
+        "kind": "account",
+        "id": "account:child-bot",
+        "principal_id": "principal:ian@acme",
+        "handle": "child-bot@open-refinery.agent",
+        "scope_ceiling": scope_value,
+        "status": "active",
+        "version": 0,
+        "ext": {},
+    }
+    definition = {
+        "kind": "definition",
+        "id": "definition:deploy-bot@1",
+        "account_id": "account:deploy-bot",
+        "name": "deploy-bot",
+        "harness": "open-refinery",
+        "revision": 1,
+        "digest": "sha256:" + "ab" * 32,
+        "status": "published",
+        "version": 0,
+        "ext": {},
+    }
+    instance = {
+        "kind": "instance",
+        "id": "instance:run-01",
+        "definition_id": "definition:deploy-bot@1",
+        "key": agent.public_key,
+        "launched_at": now,
+        "expires_at": now + 86400,
+        "attestation": "launcher",
+        "status": "active",
+        "version": 0,
+        "ext": {},
+    }
+    for entity in (principal, account, child_account, definition, instance):
+        registry.register(entity, actor="operator:demo", now=now)
+
+    grant_envelope = authority.issue_grant(
+        "account:deploy-bot",
+        scope_value,
+        now=now,
+        budget={"tokens": 1000},
+        delegation_depth=2,
+        delegable_to=["account:child-bot"],
+    )
+    grant_id = grant_envelope["payload"]["id"]
+    credential_envelope = authority.issue_credential(
+        account_id="account:deploy-bot",
+        definition_id="definition:deploy-bot@1",
+        instance_id="instance:run-01",
+        grant_id=grant_id,
+        key=agent.public_key,
+        now=now,
+    )
+    agent.load_credential(credential_envelope, authority.trust_store, now=now)
+    input_hash = "sha256:" + "55" * 32
+    request = {
+        "action": "github.issue.read",
+        "resource": "repo:acme/widgets",
+        "input_hash": input_hash,
+    }
+    proof_envelope = agent.proof(
+        request["action"], request["resource"], request["input_hash"], now=now
+    )
+    checks = {
+        "proof_verifies": True,
+    }
+    try:
+        verify.proof(
+            proof_envelope,
+            credential=credential_envelope["payload"],
+            request=request,
+            now=now,
+        )
+    except SignetError:
+        checks["proof_verifies"] = False
+
+    status = dataclasses.asdict(agent.status())
+    checks["private_key_not_exported"] = not hasattr(
+        agent, "private_key"
+    ) and "private" not in json.dumps(status)
+
+    child_scope = {
+        "capabilities": [{"action": "github.issue.read", "resource": "repo:acme/*"}],
+        "constraints": {"tokens": 500},
+    }
+    child_grant = authority.delegate_grant(
+        grant_id,
+        "account:child-bot",
+        child_scope,
+        now=now,
+        budget={"tokens": 500},
+        delegation_depth=1,
+    )
+    checks["delegation_valid"] = child_grant["payload"]["parent"] == grant_id
+
+    wider_scope = {
+        "capabilities": [{"action": "github.issue.read", "resource": "repo:**"}],
+        "constraints": {"tokens": 500},
+    }
+    checks["delegation_widen_denied"] = _expect_error(
+        lambda: authority.delegate_grant(
+            grant_id,
+            "account:child-bot",
+            wider_scope,
+            now=now,
+            budget={"tokens": 500},
+            delegation_depth=1,
+        ),
+        "scope_denied",
+    )
+
+    child_grant_id = child_grant["payload"]["id"]
+    before_env, _ = registry.read_snapshot([child_grant_id], now=now + 1)
+    narrower_scope = {
+        "capabilities": [{"action": "github.issue.read", "resource": "repo:acme/widgets"}],
+        "constraints": {"tokens": 100},
+    }
+    registry.narrow(child_grant_id, narrower_scope, actor="operator:demo", now=now + 2)
+    after_env, after_snapshot = registry.read_snapshot([child_grant_id], now=now + 2)
+    checks["two_state_old_read_rejected"] = _snapshot_denied(
+        before_env, registry.trust_store, now + 3, after_snapshot, "registry_rollback"
+    )
+    try:
+        verify.snapshot(
+            after_env,
+            registry.trust_store,
+            now=now + 3,
+            last_seen=verify.SeenSnapshot.from_snapshot(after_snapshot),
+        )
+        checks["two_state_new_read_accepted"] = True
+    except SignetError:
+        checks["two_state_new_read_accepted"] = False
+
+    before_revoke_env, _ = registry.read_snapshot(now=now + 4)
+    registry.revoke(grant_id, actor="operator:demo", now=now + 5)
+    after_revoke_env, after_revoke_snapshot = registry.read_snapshot(now=now + 5)
+    checks["snapshot_replay_denied"] = _snapshot_denied(
+        before_revoke_env,
+        registry.trust_store,
+        now + 6,
+        after_revoke_snapshot,
+        "registry_rollback",
+    )
+    try:
+        verify.snapshot(
+            after_revoke_env,
+            registry.trust_store,
+            now=now + 6,
+            last_seen=verify.SeenSnapshot.from_snapshot(after_revoke_snapshot),
+        )
+        checks["current_snapshot_accepted"] = True
+    except SignetError:
+        checks["current_snapshot_accepted"] = False
+
+    checks["revoked_grant_denied"] = _expect_error(
+        lambda: authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_id,
+            key=agent.public_key,
+            now=now + 6,
+        ),
+        "entity_not_active",
+    )
+
+    registry.suspend("account:child-bot", actor="operator:demo", now=now + 7)
+    checks["inactive_account_denied"] = _expect_error(
+        lambda: authority.delegate_grant(
+            child_grant_id,
+            "account:child-bot",
+            narrower_scope,
+            now=now + 7,
+            budget={"tokens": 100},
+            delegation_depth=0,
+        ),
+        "entity_not_active",
+    )
+
+    registry.deprecate("definition:deploy-bot@1", actor="operator:demo", now=now + 8)
+    checks["unpublished_definition_denied"] = _expect_error(
+        lambda: authority.issue_credential(
+            account_id="account:deploy-bot",
+            definition_id="definition:deploy-bot@1",
+            instance_id="instance:run-01",
+            grant_id=grant_id,
+            key=agent.public_key,
+            now=now + 8,
+        ),
+        "definition_not_published",
+    )
+    return checks
+
+
+def _snapshot_denied(
+    envelope: dict[str, Any],
+    trust_store: crypto.TrustStore,
+    now: int,
+    seen_snapshot: models.Snapshot,
+    expected: str,
+) -> bool:
+    try:
+        verify.snapshot(
+            envelope,
+            trust_store,
+            now=now,
+            last_seen=verify.SeenSnapshot.from_snapshot(seen_snapshot),
+        )
+    except SignetError as exc:
+        return str(exc.reason) == expected
+    return False
+
+
+def _expect_error(action: Any, expected: str) -> bool:
+    try:
+        action()
+    except SignetError as exc:
+        return str(exc.reason) == expected
+    return False
+
+
+def _json(value: str) -> Any:
+    return json.loads(value)
+
+
+def _comma(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def _read_json_file(path: str) -> dict[str, Any]:
+    if path == "-":
+        return json.load(sys.stdin)
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _emit(data: dict[str, Any], args: argparse.Namespace) -> None:
+    print(json.dumps(data, indent=None if args.json else 2, sort_keys=True))
+
+
+def _exit_for(code: str) -> int:
+    if code in VERIFICATION_CODES:
+        return EXIT_VERIFICATION
+    if code in UNAVAILABLE_CODES:
+        return EXIT_UNAVAILABLE
+    if code in DENIED_CODES:
+        return EXIT_DENIED
+    return EXIT_ERROR

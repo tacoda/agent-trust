@@ -9,6 +9,10 @@ license-files = ["LICENSE"]
 authors = [{ name = "Tacoda" }]
 dependencies = [
   "signet-core",
+  "signet-registry",
+  "signet-authority",
+  "signet-agent",
+  "signet-cli",
   "signet-conformance",
 ]
 
@@ -20,6 +24,10 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 signet-core = { workspace = true }
+signet-registry = { workspace = true }
+signet-authority = { workspace = true }
+signet-agent = { workspace = true }
+signet-cli = { workspace = true }
 signet-conformance = { workspace = true }
 
 [dependency-groups]
@@ -38,7 +46,14 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["signet", "signet_conformance"]
+source = [
+  "signet",
+  "signet_registry",
+  "signet_authority",
+  "signet_agent",
+  "signet_cli",
+  "signet_conformance",
+]
 
 [tool.ruff]
 line-length = 100

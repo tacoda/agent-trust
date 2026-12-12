@@ -15,6 +15,7 @@ direction.
 | [0006](0006-monorepo-until-split.md) | One monorepo until a product earns a split | Accepted |
 | [0007](0007-distribution-name.md) | Repository `signet`, distribution `signetlib` | Proposed |
 | [0008](0008-v01-scope.md) | What ships in v0.1 | Accepted |
+| [0009](0009-unix-socket-adapter.md) | HTTP/JSON over a Unix socket for the local registry | Accepted |
 
 ## Adding a decision
 

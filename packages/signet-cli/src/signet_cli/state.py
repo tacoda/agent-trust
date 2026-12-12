@@ -1,0 +1,180 @@
+"""Local state for the Signet CLI.
+
+State is a directory with a SQLite registry, three Ed25519 keys, and the
+agent's cached credential and allowlist. Key files are written with mode 0600.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from signet_agent import AgentSidecar
+from signet_authority import Authority, AuthorityConfig, LocalEd25519Signer
+from signet_registry import Registry, RegistryClient, Store
+
+from signet import crypto
+from signet import scope as scope_mod
+
+DEFAULT_STATE_DIR = ".signet"
+CONFIG_FILE = "config.json"
+REGISTRY_KEY = "registry.key"
+AUTHORITY_KEY = "authority.key"
+AGENT_KEY = "agent.key"
+AGENT_CREDENTIAL = "agent.credential.json"
+AGENT_ALLOWLIST = "agent.allowlist.json"
+REGISTRY_DB = "registry.db"
+
+
+@dataclass(frozen=True)
+class State:
+    state_dir: Path
+    registry_id: str
+    issuer_id: str
+    registry_key: crypto.KeyPair
+    authority_key: crypto.KeyPair
+    agent_key: crypto.KeyPair
+
+
+def init_state(
+    state_dir: str | Path = DEFAULT_STATE_DIR,
+    *,
+    registry_id: str = "registry:acme",
+    issuer_id: str = "authority:acme",
+) -> State:
+    """Create or load a local state directory."""
+
+    path = Path(state_dir).expanduser().resolve()
+    path.mkdir(parents=True, exist_ok=True)
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o700)
+
+    config_path = path / CONFIG_FILE
+    if config_path.exists():
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        registry_id = config.get("registry_id", registry_id)
+        issuer_id = config.get("issuer_id", issuer_id)
+    else:
+        config = {"registry_id": registry_id, "issuer_id": issuer_id}
+        config_path.write_text(
+            json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        _chmod(config_path)
+
+    registry_key = _load_or_create_key(path / REGISTRY_KEY)
+    authority_key = _load_or_create_key(path / AUTHORITY_KEY)
+    agent_key = _load_or_create_key(path / AGENT_KEY)
+
+    state = State(
+        state_dir=path,
+        registry_id=registry_id,
+        issuer_id=issuer_id,
+        registry_key=registry_key,
+        authority_key=authority_key,
+        agent_key=agent_key,
+    )
+    # Create the database and bind it to this registry id.
+    open_registry(state).close()
+    return state
+
+
+def load_state(state_dir: str | Path = DEFAULT_STATE_DIR) -> State:
+    path = Path(state_dir).expanduser().resolve()
+    config_path = path / CONFIG_FILE
+    if not config_path.exists():
+        raise FileNotFoundError(f"no Signet state at {path}; run 'signet init' first")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    return State(
+        state_dir=path,
+        registry_id=config["registry_id"],
+        issuer_id=config["issuer_id"],
+        registry_key=_load_key(path / REGISTRY_KEY),
+        authority_key=_load_key(path / AUTHORITY_KEY),
+        agent_key=_load_key(path / AGENT_KEY),
+    )
+
+
+def open_registry(state: State, socket_path: str | None = None) -> Registry | RegistryClient:
+    if socket_path is not None:
+        return RegistryClient(socket_path)
+    store = Store(state.state_dir / REGISTRY_DB)
+    return Registry(store, state.registry_key, registry_id=state.registry_id)
+
+
+def open_authority(state: State, registry: Registry | RegistryClient) -> Authority:
+    registry_trust_store = crypto.TrustStore.from_public_keys(state.registry_key.public_text)
+    return Authority(
+        LocalEd25519Signer(state.authority_key),
+        registry,
+        registry_trust_store,
+        config=AuthorityConfig(issuer_id=state.issuer_id),
+        registry_id=state.registry_id,
+    )
+
+
+def open_agent(state: State) -> AgentSidecar:
+    allowlist = load_allowlist(state)
+    return AgentSidecar(state.agent_key, allowlist=allowlist, max_proof_ttl=30)
+
+
+def issuer_trust_store(state: State, issuer_key: str | None = None) -> crypto.TrustStore:
+    return crypto.TrustStore.from_public_keys(issuer_key or state.authority_key.public_text)
+
+
+def save_credential(state: State, envelope: dict[str, Any]) -> Path:
+    path = state.state_dir / AGENT_CREDENTIAL
+    path.write_text(json.dumps(envelope, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _chmod(path)
+    return path
+
+
+def load_credential(state: State) -> dict[str, Any]:
+    path = state.state_dir / AGENT_CREDENTIAL
+    if not path.exists():
+        raise FileNotFoundError(f"no cached credential at {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_allowlist(state: State, scope: scope_mod.Scope) -> Path:
+    path = state.state_dir / AGENT_ALLOWLIST
+    path.write_text(
+        json.dumps(scope.to_dict(), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    _chmod(path)
+    return path
+
+
+def load_allowlist(state: State) -> scope_mod.Scope | None:
+    path = state.state_dir / AGENT_ALLOWLIST
+    if not path.exists():
+        return None
+    return scope_mod.Scope.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def save_key(path: Path, key: crypto.KeyPair) -> None:
+    path.write_text(key.private_text + "\n", encoding="utf-8")
+    _chmod(path)
+
+
+def _load_or_create_key(path: Path) -> crypto.KeyPair:
+    if not path.exists():
+        key = crypto.generate_keypair()
+        save_key(path, key)
+        return key
+    return _load_key(path)
+
+
+def _load_key(path: Path) -> crypto.KeyPair:
+    if not path.exists():
+        raise FileNotFoundError(f"missing key file {path}")
+    return crypto.keypair_from_private_text(path.read_text(encoding="utf-8").strip())
+
+
+def _chmod(path: Path) -> None:
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o600)

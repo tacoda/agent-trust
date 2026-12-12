@@ -23,5 +23,7 @@ jobs:
         run: uv run pytest
       - name: Conformance
         run: uv run signet-conformance run
+      - name: Local loop demo
+        run: uv run signet demo
       - name: Build
         run: uv build --all-packages

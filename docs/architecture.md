@@ -157,6 +157,10 @@ If any item is missing, the flow is not end-to-end.
 
 ## Where this repository is now
 
-Phase 0. The profile, the pure core, and the conformance suite are present. The
-runtime products are planned. See `README.md` for the build order and
+Phase 1 is complete. The profile, core, conformance suite, registry, authority,
+agent sidecar, CLI, and the Unix-socket registry adapter are present. The gate,
+evidence log, attestation adapters, object-state broker, and Open Refinery
+integration are next.
+
+See `README.md` for the local loop, `docs/phase-1.md` for the phase report, and
 `agent-registries/docs/13-suite-roadmap.md` for the full roadmap.

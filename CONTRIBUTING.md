@@ -5,8 +5,25 @@
 ```bash
 uv sync
 uv run pytest
+uv run signet demo
 uv run signet-conformance run
 ```
+
+## Dependency graph
+
+```text
+spec -> core -> product
+```
+
+- `signet-core` depends on nothing in the workspace.
+- `signet-registry`, `signet-authority`, and `signet-agent` depend only on
+  `signet-core`.
+- `signet-cli` composes the registry, authority, and agent.
+- Products do not import each other. The authority uses the `RegistryClient`
+  protocol, not the registry implementation.
+- `signet-conformance` depends only on core.
+
+`tests/contract` enforces the graph and the no-clock rule for products.
 
 ## Rules
 
@@ -14,14 +31,16 @@ uv run signet-conformance run
    change both in the same change.
 2. Core is pure. It must not import a network client, a database, subprocess,
    the clock, or the environment.
-3. Products do not import each other. They compose over the signed wire
-   contract. The dependency check in `tests/contract` enforces this.
-4. Add a conformance case for every behavior that another implementation must
+3. Products take `now` from the caller. Only the CLI and the Unix-socket server
+   read a clock at the edge.
+4. Products do not import each other. They compose over the signed wire
+   contract.
+5. Add a conformance case for every behavior that another implementation must
    match. A test that only the reference implementation can run is not a
    conformance case.
-5. Keep `ext` for additive fields. Do not silently add a field to a signed
+6. Keep `ext` for additive fields. Do not silently add a field to a signed
    payload type.
-6. Do not hand-edit generated fixtures. Run the generator.
+7. Do not hand-edit generated fixtures. Run the generator.
 
 ## Changing a fixture
 
@@ -40,6 +59,16 @@ signature is not a cosmetic diff.
 A denial code is part of the public contract. Add it to
 `packages/signet-core/src/signet/deny.py`, document it in
 `spec/05-verification.md`, and add a fixture case that produces it.
+
+## Adding a product
+
+1. Create `packages/signet-<name>/` with its own `pyproject.toml`, README,
+   license, `py.typed`, and tests.
+2. Depend on `signet-core` only, unless the product is a composition surface
+   such as the CLI.
+3. Add it to the root workspace dependencies and `tool.uv.sources`.
+4. Add a contract test for the dependency graph and version.
+5. Add a conformance or integration case that proves the product's contract.
 
 ## License
 
