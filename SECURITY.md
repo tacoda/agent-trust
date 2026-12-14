@@ -6,9 +6,25 @@ as a production security boundary without the controls in
 
 ## Reporting
 
-Report a vulnerability privately to the maintainer rather than in a public
-issue. Include the affected version, the fixture or payload, and the expected
-and actual verdict.
+Report a vulnerability privately. Do not open a public issue.
+
+- GitHub private vulnerability reporting:
+  <https://github.com/tacoda/agent-trust/security/advisories/new>
+- Email: tacoda@hey.com
+
+Include the affected version or commit, the profile version, the payload or
+fixture, the expected verdict, and the actual verdict. A reproducer or a
+conformance case is helpful.
+
+The maintainer aims to acknowledge a report within 5 business days, confirm or
+reject the issue, and coordinate a fix and disclosure window with the reporter.
+Please allow time for a fix before public disclosure. Security fixes follow
+[`RELEASING.md`](RELEASING.md).
+
+## Supported versions
+
+Agent Trust is a pre-release public draft. The current `0.1.x` line is the only
+line that receives fixes. There is no LTS or production support commitment yet.
 
 ## Scope
 

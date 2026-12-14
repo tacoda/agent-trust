@@ -1,0 +1,6 @@
+# Default owners for all repository content.
+* @tacoda
+
+/spec/ @tacoda
+/src/agent_trust/core/ @tacoda
+/docs/aaif/ @tacoda

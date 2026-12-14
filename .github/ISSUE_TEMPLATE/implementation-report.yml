@@ -1,0 +1,63 @@
+name: Implementation or conformance report
+description: Record an independent implementation, pilot, or production use of Agent Trust.
+title: "[Adoption] "
+labels: ["adoption"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Evidence rules are in docs/adoption.md. Report only results you ran against a named fixture commit. Listing requires consent.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Independent implementation
+        - Pilot
+        - Production use
+        - Communication channel or community resource
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Implementation or organization name
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository or public description URL
+  - type: input
+    id: profile
+    attributes:
+      label: Profile version
+      placeholder: "agent-trust/v0.1"
+    validations:
+      required: true
+  - type: input
+    id: fixtures
+    attributes:
+      label: Fixture commit or package version
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result or deployment scope
+      description: For conformance, include the command and pass/fail counts. For a pilot or production use, describe the workflow and limits.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact for verification
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I confirm this report is accurate and may be listed in ADOPTERS.md after verification.
+          required: true

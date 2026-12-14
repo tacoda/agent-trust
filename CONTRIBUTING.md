@@ -3,6 +3,34 @@
 Agent Trust is a standard first. The profile, schemas, and conformance fixtures are
 the contract. The Python implementation is a reference and a test aid.
 
+Read [`GOVERNANCE.md`](GOVERNANCE.md) for roles and decision making, and
+[`OWNERS.md`](OWNERS.md) for the current maintainers and committers. All
+participants follow [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security issues
+follow [`SECURITY.md`](SECURITY.md), not the public issue tracker.
+
+## Ways to contribute
+
+- Run the conformance suite and report an independent implementation in
+  [`ADOPTERS.md`](ADOPTERS.md) using the implementation report template.
+- Propose a specification change with the specification change template and
+  [`spec/CONTRIBUTING.md`](spec/CONTRIBUTING.md).
+- Report a defect with the bug report template.
+- Improve documentation, fixtures, tests, or the reference implementation.
+- Review pull requests and specification changes.
+
+## Developer Certificate of Origin
+
+Sign off every commit under the
+[Developer Certificate of Origin 1.1](https://developercertificate.org/):
+
+```bash
+git commit -s
+```
+
+The sign-off certifies that you have the right to contribute the change under
+the project license. Do not add a sign-off for someone else. Pull requests
+without sign-off will be asked to amend the commits.
+
 ## Setup
 
 ```bash
@@ -123,6 +151,17 @@ Security-critical changes need a note in the pull request:
 
 Do not weaken a default to make a test pass. The CLI tests must supply
 attestation evidence and a signed grant; they do.
+
+## Pull requests and issues
+
+Use the public issue templates for bugs, specification changes, and
+implementation reports. The pull request template includes the security review
+note needed for signed-object, key, trust-boundary, denial-code, and persistent
+state changes.
+
+A specification change that alters behavior needs the spec, schema, fixture,
+reference implementation, and tests in the same pull request. Update the
+changelog and the release notes when the change is user-visible.
 
 ## License
 

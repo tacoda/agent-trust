@@ -14,6 +14,9 @@ JSON schemas, conformance fixtures, and a Python reference implementation. It is
 not production software. It is intended for review by the
 [AAIF Identity & Trust working group](https://aaif.io).
 
+Agent Trust is not yet an AAIF project and does not claim AAIF affiliation. The
+proposal, Sandbox thesis, and submission draft are in [`docs/aaif/`](docs/aaif/README.md).
+
 ## The problem
 
 An autonomous agent crosses organization, runtime, model, and tool boundaries.
@@ -270,6 +273,26 @@ file or an external anchor must be outside the gate's writable database.
 - **Audit.** The full threat model, signed-object inventory, findings, and
   residual risks are in [`docs/security-audit.md`](docs/security-audit.md).
 
+## Implementations and adoption
+
+An implementation conforms when it passes the published fixtures and produces the
+expected verdicts. See [`docs/adoption.md`](docs/adoption.md) for the conformance,
+pilot, and production adoption path, and [`ADOPTERS.md`](ADOPTERS.md) for the
+current list. As of 2026-12-14, no independent implementation or production
+adopter is recorded yet. The project is seeking reviewers and implementers.
+
+## Project governance and roadmap
+
+- [Governance](GOVERNANCE.md) and [maintainers](OWNERS.md)
+- [Roadmap](ROADMAP.md)
+- [Contributing](CONTRIBUTING.md), [specification change process](spec/CONTRIBUTING.md),
+  and [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Release process](RELEASING.md) and [changelog](CHANGELOG.md)
+- [Adoption guide](docs/adoption.md) and [implementations/adopters](ADOPTERS.md)
+- [External dependencies and licenses](docs/dependencies.md)
+- [AAIF proposal](docs/aaif/proposal.md), [Sandbox thesis](docs/aaif/sandbox-thesis.md),
+  and [submission draft](docs/aaif/submission.md)
+
 ## Quickstart
 
 ```bash
@@ -353,8 +376,11 @@ src/agent_trust/
   cli/                        Operator CLI and end-to-end demo
   conformance/                Fixture runner and CLI
 tests/                        Unit, property, contract, conformance, integration
-docs/                         Architecture, AAIF proposal, security audit
+docs/                         Architecture, AAIF proposal, security audit, adoption
 scripts/                      Fixture generators
+GOVERNANCE.md                 Decision process, roles, and maintainer path
+OWNERS.md                     Current and emeritus maintainers and committers
+ROADMAP.md                    Next 6 to 12 months and AAIF milestones
 ```
 
 This is one Python distribution (`agent-trust`) with internal modules. The
@@ -373,15 +399,19 @@ distributions or products.
 - [Architecture](docs/architecture.md)
 - [Workflows](docs/workflows.md)
 - [AAIF proposal](docs/aaif/proposal.md)
+- [AAIF Sandbox thesis](docs/aaif/sandbox-thesis.md)
 - [Security audit](docs/security-audit.md)
+- [Governance](GOVERNANCE.md), [roadmap](ROADMAP.md), and [contributing](CONTRIBUTING.md)
+- [Adoption guide](docs/adoption.md) and [implementations/adopters](ADOPTERS.md)
 
 ## Naming
 
 - Standard and project: **Agent Trust**
 - Profile version: `agent-trust/v0.1`
-- Python import package: `agent-trust`
-- PyPI distribution: `agent-trust` (`agent-trust` is taken)
+- Python import package: `agent_trust`
+- PyPI distribution: `agent-trust`
 - CLI: `agent-trust`, `agent-trust-conformance`
+- Website: <https://tacoda.github.io/agent-trust/>
 
 ## License
 

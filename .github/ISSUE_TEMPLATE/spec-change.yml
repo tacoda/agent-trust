@@ -1,0 +1,49 @@
+name: Specification change
+description: Propose a change to the Agent Trust profile, schemas, denial codes, or conformance suite.
+title: "[Spec] "
+labels: ["specification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read spec/CONTRIBUTING.md before opening this issue. Breaking changes need a new profile or payload version and a decision record.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which rule is unclear, missing, wrong, or blocked in practice?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: State the rule with normative words (MUST, MUST NOT, SHOULD, MAY).
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: Is this editorial, additive compatible, or breaking? Which profile or payload versions are affected?
+    validations:
+      required: true
+  - type: textarea
+    id: conformance
+    attributes:
+      label: Conformance case
+      description: What fixture case should another implementation pass or fail?
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security impact
+      description: Which signed object, key, trust boundary, denial code, or persistent state changes?
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Reference implementation impact
+      description: Which modules, schemas, or tests change?

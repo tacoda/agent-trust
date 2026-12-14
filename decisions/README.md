@@ -19,6 +19,7 @@ record states the context, the decision, and the consequences.
 | [0012](0012-aaif-identity-and-trust.md) | Proposed to the AAIF Identity & Trust working group | Accepted |
 | [0013](0013-security-defaults.md) | Security defaults are strict and fail closed | Accepted |
 | [0014](0014-security-hardening.md) | Evidence checkpoints, encrypted keys, TLS, PEP, and hardware quotes | Accepted |
+| [0015](0015-aaif-submission-readiness.md) | AAIF submission readiness and open governance | Accepted |
 
 ## Adding a decision
 

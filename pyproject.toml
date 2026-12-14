@@ -38,6 +38,13 @@ include = [
   "README.md",
   "CONTRIBUTING.md",
   "SECURITY.md",
+  "GOVERNANCE.md",
+  "OWNERS.md",
+  "CODE_OF_CONDUCT.md",
+  "ROADMAP.md",
+  "ADOPTERS.md",
+  "RELEASING.md",
+  "CHANGELOG.md",
   "LICENSE",
 ]
 

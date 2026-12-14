@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Trust — verifiable authority and dynamic trust for agents</title>
+  <meta name="description" content="Agent Trust is a proposed open standard for verifiable authority, delegation, and dynamic trust at an autonomous agent's action boundary.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161d;
+      --surface2: #1a1e28;
+      --surface3: #21263214;
+      --border: #252a38;
+      --border-bright: #2f3548;
+      --accent: #4ade9a;
+      --accent2: #60a5fa;
+      --accent3: #f59e0b;
+      --accent4: #e879a0;
+      --accent5: #a78bfa;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --muted: #64748b;
+      --sidebar-w: 280px;
+      --ease: cubic-bezier(.22,.61,.36,1);
+      --sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, .mono { font-family: var(--mono); }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      flex: 0 0 var(--sidebar-w);
+      width: var(--sidebar-w);
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 22px 24px;
+      background: linear-gradient(180deg, #0b0d12, #0d0f14);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 20;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: .78rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 0 22px #4ade9a22;
+    }
+    .brand-row h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 8px; }
+    .nav-label {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-link {
+      display: block;
+      padding: 3px 0;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: .78rem;
+      text-decoration: none;
+      transition: color .18s var(--ease), transform .18s var(--ease);
+    }
+    .nav-link:hover { color: var(--accent); transform: translateX(2px); text-decoration: none; }
+    .sidebar-foot {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .68rem;
+      line-height: 1.7;
+    }
+    .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent3); }
+    .content { flex: 1; min-width: 0; }
+    .topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #0b0d12ee;
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .menu-toggle {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    main { padding: 56px 56px 80px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    section { padding: 34px 0; border-top: 1px solid var(--border); }
+    .hero { border-top: 0; padding-top: 12px; padding-bottom: 42px; }
+    .eyebrow, .section-label {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero h2 {
+      margin: 0 0 18px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 2.5rem;
+      line-height: 1.12;
+      letter-spacing: -.02em;
+    }
+    .grad { color: var(--accent); }
+    .lede { max-width: 720px; margin: 0 0 20px; color: var(--text-dim); font-size: .95rem; line-height: 1.75; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 26px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--border-bright);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .04em;
+    }
+    .badge.accent { border-color: #4ade9a55; color: var(--accent); }
+    .cta-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .cta-primary, .cta-secondary {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      letter-spacing: .02em;
+      text-decoration: none;
+      transition: transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
+    }
+    .cta-primary { background: var(--accent); color: #052e1a; font-weight: 600; }
+    .cta-primary:hover { text-decoration: none; transform: translateY(-1px); }
+    .cta-secondary { border: 1px solid var(--border-bright); color: var(--text); background: var(--surface); }
+    .cta-secondary:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+    h2.section-title { margin: 0 0 14px; font-family: var(--sans); font-weight: 600; font-size: 1.7rem; letter-spacing: -.01em; }
+    h3 { margin: 26px 0 10px; font-family: var(--sans); font-weight: 600; font-size: 1.05rem; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--text-dim); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+    .card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: linear-gradient(180deg, var(--surface), #10131a);
+    }
+    .card .k {
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .card p { margin: 0; color: var(--text-dim); font-size: .86rem; line-height: 1.65; }
+    .layers { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 22px; }
+    .layer {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 14px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--phase-color, var(--accent));
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .layer-name { font-family: var(--mono); font-size: .72rem; color: var(--phase-color, var(--accent)); text-transform: uppercase; letter-spacing: .08em; }
+    .layer-desc { color: var(--text-dim); font-size: .85rem; line-height: 1.55; }
+    .pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0 22px; }
+    .phase { padding: 14px; border: 1px solid var(--border); border-top: 2px solid var(--phase-color, var(--accent)); border-radius: 8px; background: var(--surface); }
+    .phase-num { font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; color: var(--phase-color, var(--accent)); }
+    .phase-name { margin: 5px 0 7px; font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; }
+    .phase-desc { color: var(--text-dim); font-size: .79rem; line-height: 1.55; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: .84rem; }
+    th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-bright); color: var(--muted); font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+    td { padding: 10px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: top; line-height: 1.55; }
+    td:first-child { color: var(--text); }
+    .term { margin: 18px 0 22px; border: 1px solid var(--border-bright); border-radius: 9px; overflow: hidden; background: #090b0f; }
+    .term-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); font-family: var(--mono); font-size: .66rem; color: var(--muted); }
+    .term-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-bright); }
+    .term-body { margin: 0; padding: 18px 20px; overflow-x: auto; color: #cbd5e1; font-size: .8rem; line-height: 1.9; }
+    .term-body .prompt { color: var(--accent); }
+    .term-body .ok { color: var(--accent); }
+    .term-body .dim { color: var(--muted); }
+    .cursor { display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -.15em; background: var(--accent); animation: blink 1.15s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    ul.clean { margin: 10px 0 20px; padding-left: 18px; color: var(--text-dim); }
+    ul.clean li { margin: 7px 0; line-height: 1.65; }
+    .callout { padding: 14px 16px; border: 1px solid var(--border); border-left: 2px solid var(--accent3); border-radius: 6px; background: var(--surface); color: var(--text-dim); font-size: .84rem; line-height: 1.65; margin: 18px 0; }
+    footer { padding-top: 28px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: .68rem; line-height: 1.8; }
+    footer a { color: var(--text-dim); }
+    @media (max-width: 980px) {
+      :root { --sidebar-w: 240px; }
+      .sidebar { position: fixed; inset: 0 auto 0 0; transform: translateX(-100%); transition: transform .24s var(--ease); }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { display: flex; }
+      main { padding: 36px 24px 64px; }
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .hero h2 { font-size: 1.85rem; }
+      h2.section-title { font-size: 1.4rem; }
+      .grid, .pipeline { grid-template-columns: 1fr; }
+      .layer { grid-template-columns: 1fr; gap: 4px; }
+      table { display: block; overflow-x: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <a class="brand-logo" href="#top" aria-label="Agent Trust home">AT</a>
+      <h1>Agent Trust</h1>
+    </div>
+    <nav aria-label="Sections">
+      <div class="nav-group">
+        <p class="nav-label">Overview</p>
+        <a class="nav-link" href="#top">Introduction</a>
+        <a class="nav-link" href="#problem">The problem</a>
+        <a class="nav-link" href="#objects">Signed objects</a>
+        <a class="nav-link" href="#gate">The gate</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Use</p>
+        <a class="nav-link" href="#conformance">Conformance</a>
+        <a class="nav-link" href="#adopt">Adoption</a>
+        <a class="nav-link" href="#aaif">AAIF fit</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Repository</p>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust/blob/main/spec/README.md">Specification</a>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust/blob/main/docs/aaif/proposal.md">Proposal</a>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust/blob/main/docs/security-audit.md">Security audit</a>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust/blob/main/GOVERNANCE.md">Governance</a>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust/blob/main/ROADMAP.md">Roadmap</a>
+        <a class="nav-link" href="https://github.com/tacoda/agent-trust">GitHub repository</a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="status-dot"></span>Public draft<br>
+      <span class="mono">agent-trust/v0.1</span><br>
+      Not yet an AAIF project.
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="topbar">
+      <span>Agent Trust · v0.1 draft</span>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">Menu</button>
+    </div>
+
+    <main>
+      <div class="wrap">
+        <header class="hero" id="top">
+          <p class="eyebrow">Proposed open standard · Public draft</p>
+          <h2>Verifiable <span class="grad">authority</span> and dynamic trust for autonomous agents.</h2>
+          <p class="lede">
+            Agent Trust defines the trust decision an autonomous agent faces at an action boundary.
+            It consumes identity from an identity provider, then makes authority, current state,
+            delegation, and evidence decidable. A signature proves origin, not current truth.
+          </p>
+          <div class="badges">
+            <span class="badge accent">agent-trust/v0.1</span>
+            <span class="badge">ML-DSA-65 / ML-DSA-87 only</span>
+            <span class="badge">141 conformance cases</span>
+            <span class="badge">Python reference implementation</span>
+          </div>
+          <div class="cta-buttons">
+            <a class="cta-primary" href="https://github.com/tacoda/agent-trust">View repository</a>
+            <a class="cta-secondary" href="https://github.com/tacoda/agent-trust/blob/main/docs/aaif/proposal.md">Read the AAIF proposal</a>
+            <a class="cta-secondary" href="https://github.com/tacoda/agent-trust/blob/main/spec/README.md">Read the specification</a>
+          </div>
+          <div class="callout">
+            Agent Trust is an independent public draft proposed for review by the
+            <a href="https://aaif.io/working-groups/identity-trust">AAIF Identity &amp; Trust working group</a>.
+            It is not yet an AAIF project and claims no AAIF affiliation.
+          </div>
+        </header>
+
+        <section id="problem">
+          <p class="section-label">The problem</p>
+          <h2 class="section-title">Four questions at every action boundary</h2>
+          <p class="muted">An agent crosses organization, runtime, model, and tool boundaries. At each boundary the receiving side must answer:</p>
+          <div class="grid">
+            <div class="card">
+              <div class="k">01 · Who is this?</div>
+              <p>Which principal is accountable, which account owns the agent, and which definition and instance are running? An identity provider answers this part.</p>
+            </div>
+            <div class="card">
+              <div class="k">02 · What may it do now?</div>
+              <p>Which actions, resources, budgets, and targets are allowed at this moment? Static allowlists cannot express delegation or revocation.</p>
+            </div>
+            <div class="card">
+              <div class="k">03 · Who authorized that?</div>
+              <p>Which signed grant, delegation chain, account ceiling, and parent scope produced this authority?</p>
+            </div>
+            <div class="card">
+              <div class="k">04 · Why believe it?</div>
+              <p>Which signature, snapshot version, attestation, object state, and receipt support the claim?</p>
+            </div>
+          </div>
+          <p class="muted">
+            Identity providers answer the first question. Agent Trust makes the other three decidable at the action boundary with signed objects, an ordered fail-closed gate, and verifiable evidence.
+          </p>
+        </section>
+
+        <section id="objects">
+          <p class="section-label">Object model</p>
+          <h2 class="section-title">Separate what is signed from what is current</h2>
+          <p class="muted">Two source contracts must not be collapsed: an authority signs immutable credentials and grants; a registry signs mutable, versioned snapshots. A gate joins them for one action.</p>
+          <div class="layers" aria-label="Five identity layers">
+            <div class="layer" style="--phase-color: var(--accent2)">
+              <div class="layer-name">Principal</div>
+              <div class="layer-desc">Who is accountable? <code>principal:ian@acme</code></div>
+            </div>
+            <div class="layer" style="--phase-color: var(--accent2)">
+              <div class="layer-name">Account</div>
+              <div class="layer-desc">Which durable agent account is acting? <code>account:deploy-bot@acme</code></div>
+            </div>
+            <div class="layer" style="--phase-color: var(--accent5)">
+              <div class="layer-name">Definition</div>
+              <div class="layer-desc">Which model, prompt, tools, and harness? <code>definition:deploy-bot@1</code></div>
+            </div>
+            <div class="layer" style="--phase-color: var(--accent5)">
+              <div class="layer-name">Instance</div>
+              <div class="layer-desc">Which running process holds this key? <code>instance:run-01</code></div>
+            </div>
+            <div class="layer" style="--phase-color: var(--accent)">
+              <div class="layer-name">Grant</div>
+              <div class="layer-desc">What authority was delegated, by whom, and until when? Scope grammar with decidable subset and attenuation.</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Object</th><th>Question</th><th>Signed by</th><th>Mutable?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Credential</td><td>Who holds this key?</td><td>Authority</td><td>No</td></tr>
+              <tr><td>Grant</td><td>What was delegated?</td><td>Authority</td><td>No</td></tr>
+              <tr><td>Registry snapshot</td><td>What is true now?</td><td>Registry</td><td>Yes, versioned</td></tr>
+              <tr><td>Proof</td><td>Is the agent present for this action?</td><td>Instance key</td><td>No</td></tr>
+              <tr><td>Attestation</td><td>What is actually running?</td><td>Launcher, platform, or hardware</td><td>No</td></tr>
+              <tr><td>Object state</td><td>Is the target still active?</td><td>Connector</td><td>Yes, short-lived</td></tr>
+              <tr><td>Definition publisher</td><td>Which publisher approved this digest?</td><td>Publisher</td><td>No</td></tr>
+              <tr><td>Receipt</td><td>What did the gate decide, and why?</td><td>Gate</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="gate">
+          <p class="section-label">Enforcement</p>
+          <h2 class="section-title">A gate that fails closed and leaves evidence</h2>
+          <p class="muted">The gate verifies the credential, proof, snapshot, attestation, delegation chain, object state, and policy decision in a fixed order. Any failed check or missing dependency is a denial. Both allow and deny produce a signed receipt.</p>
+          <div class="pipeline">
+            <div class="phase" style="--phase-color: var(--accent2)">
+              <div class="phase-num">PHASE 01</div>
+              <div class="phase-name">Identity and proof</div>
+              <div class="phase-desc">Credential signature and window; trust anchor; proof of possession bound to action, resource, input hash, and credential; persistent nonce replay check.</div>
+            </div>
+            <div class="phase" style="--phase-color: var(--accent5)">
+              <div class="phase-num">PHASE 02</div>
+              <div class="phase-name">Current state</div>
+              <div class="phase-desc">Snapshot signature, freshness, version, rollback and equivocation; Merkle inclusion; bindings for all five layers; attestation strength and evidence.</div>
+            </div>
+            <div class="phase" style="--phase-color: var(--accent3)">
+              <div class="phase-num">PHASE 03</div>
+              <div class="phase-name">Authority</div>
+              <div class="phase-desc">Delegation chain and attenuation; effective scope is signed grant ∩ registry grant ∩ account ceiling; object state when policy requires it.</div>
+            </div>
+            <div class="phase" style="--phase-color: var(--accent)">
+              <div class="phase-num">PHASE 04</div>
+              <div class="phase-name">Decision and evidence</div>
+              <div class="phase-desc">Policy decision; signed receipt appended to an append-only hash chain; signed checkpoints detect truncation; external anchor for production.</div>
+            </div>
+          </div>
+          <ul class="clean">
+            <li><strong>ML-DSA-65 / ML-DSA-87 only.</strong> No RSA, hybrid, or keyset envelopes. No algorithm swap under a pinned key id.</li>
+            <li><strong>Dynamic trust.</strong> Snapshots carry freshness, version, and Merkle root. Gate state persists across restarts.</li>
+            <li><strong>Delegation.</strong> Child scope is a decidable subset of parent scope; cascade revocation invalidates descendants without fan-out.</li>
+            <li><strong>Cross-domain.</strong> No global registry. Verifiers pin anchors for foreign issuers, registries, gates, and connectors.</li>
+          </ul>
+        </section>
+
+        <section id="conformance">
+          <p class="section-label">Conformance</p>
+          <h2 class="section-title">Agree on bytes and verdicts</h2>
+          <p class="muted">An implementation conforms when it runs the published fixtures and produces the expected verdicts and values. A second implementation does not need this Python package.</p>
+          <div class="term">
+            <div class="term-bar"><span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span><span>agent-trust-conformance</span></div>
+            <pre class="term-body"><span class="prompt">$</span> uv run agent-trust-conformance run
+<span class="dim">agent-trust-conformance  suite agent-trust/v0.1</span>
+<span class="ok">  PASS  envelope/ml-dsa-65-valid</span>
+<span class="ok">  PASS  snapshot/rollback</span>
+<span class="ok">  PASS  gate/delegation-attenuation</span>
+<span class="dim">  ...</span>
+<span class="ok">141 passed, 0 failed, 141 total</span>
+<span class="prompt">$</span> uv run agent-trust demo --crypto-mode ml-dsa-87
+<span class="ok">  "ok": true</span><span class="cursor" aria-hidden="true"></span></pre>
+          </div>
+          <p class="muted">The repository also contains the normative profile, JSON schemas, a Python reference implementation, a security audit, and fixture generators. Fixes to the specification and reference implementation land together with a conformance case.</p>
+        </section>
+
+        <section id="adopt">
+          <p class="section-label">Adoption</p>
+          <h2 class="section-title">A path from conformance to production</h2>
+          <div class="grid">
+            <div class="card">
+              <div class="k">01 · Conform</div>
+              <p>Run the fixtures against your implementation and publish the profile version, fixture commit, and result.</p>
+            </div>
+            <div class="card">
+              <div class="k">02 · Pilot</div>
+              <p>Gate one real action type with pinned anchors, persistent state, publisher signatures, and evidence checkpoints.</p>
+            </div>
+            <div class="card">
+              <div class="k">03 · Production</div>
+              <p>Move keys into an HSM, KMS, or keychain; use TLS peer authentication; anchor evidence outside the gate database.</p>
+            </div>
+            <div class="card">
+              <div class="k">04 · Contribute</div>
+              <p>Add conformance cases, review specification changes, and help grow multi-organization governance.</p>
+            </div>
+          </div>
+          <p class="muted">
+            No independent implementation or production adopter is recorded yet. Results are tracked in
+            <a href="https://github.com/tacoda/agent-trust/blob/main/ADOPTERS.md">ADOPTERS.md</a> under the evidence rules in
+            <a href="https://github.com/tacoda/agent-trust/blob/main/docs/adoption.md">docs/adoption.md</a>.
+          </p>
+        </section>
+
+        <section id="aaif">
+          <p class="section-label">AAIF fit</p>
+          <h2 class="section-title">A layer, not another protocol</h2>
+          <p class="muted">Agent Trust maps directly to the Identity &amp; Trust working group priorities: portable identity as input, dynamic trust, delegation protocols, cross-domain identity, and permission flow across agent-to-agent interactions.</p>
+          <table>
+            <thead><tr><th>AAIF project</th><th>How Agent Trust fits</th></tr></thead>
+            <tbody>
+              <tr><td>MCP</td><td>Bind a tool call to a credential, proof, grant, and receipt.</td></tr>
+              <tr><td>A2A</td><td>Carry a signed grant and credential chain; the receiver verifies at its own gate.</td></tr>
+              <tr><td>Agent Skills / AGENTS.md</td><td>Bind the running definition or instruction bundle to a signed digest; enforce declared actions through the grant.</td></tr>
+              <tr><td>Gateways and routers</td><td>Route and enforce on verified claims, not self-asserted labels; emit signed receipts at the edge.</td></tr>
+              <tr><td>Sandboxes and runtimes</td><td>Sandbox supplies isolation; runtime uses key custody and proofs; Agent Trust supplies authority and evidence.</td></tr>
+            </tbody>
+          </table>
+          <p class="muted">
+            Agent Trust is not a certificate authority, identity provider, agent gateway, transport protocol, model API, sandbox, policy engine, or discovery service.
+            Read the <a href="https://github.com/tacoda/agent-trust/blob/main/docs/aaif/proposal.md">full proposal</a> and
+            <a href="https://github.com/tacoda/agent-trust/blob/main/docs/aaif/sandbox-thesis.md">Sandbox thesis</a>.
+          </p>
+        </section>
+
+        <footer>
+          <p>Agent Trust · <code>agent-trust/v0.1</code> public draft · Apache-2.0 code · Documentation and schemas intended for CC-BY-4.0 on donation.</p>
+          <p>Not yet an AAIF project. <a href="https://github.com/tacoda/agent-trust">Source</a> · <a href="https://github.com/tacoda/agent-trust/blob/main/GOVERNANCE.md">Governance</a> · <a href="https://github.com/tacoda/agent-trust/blob/main/SECURITY.md">Security</a></p>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const sidebar = document.getElementById('sidebar');
+  toggle.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  sidebar.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>

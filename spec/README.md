@@ -80,6 +80,13 @@ are the vectors.
 - No other signature algorithm is supported. RSA, hybrid signatures, and
   multi-key keyset envelopes are not part of `agent-trust/v0.1`.
 
+## Changing the profile
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a specification change.
+Editorial fixes use a pull request. Additive changes need a public issue,
+specification and schema updates, and a conformance case. Breaking changes need
+a new profile version or payload type and a decision record.
+
 ## Conformance
 
 An implementation conforms to `agent-trust/v0.1` when it can run the cases in

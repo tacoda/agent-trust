@@ -414,21 +414,28 @@ byte-level contract.
 
 | Deliverable | Status |
 |---|---|
-| Profile `agent-trust/v0.1` | Draft |
-| JSON schemas | Draft |
-| Conformance fixtures, 141 cases | Draft |
-| Python reference implementation | Draft |
+| Profile `agent-trust/v0.1` | Public draft |
+| JSON schemas | Public draft |
+| Conformance fixtures, 141 cases | Public draft |
+| Python reference implementation | Public draft |
 | AAIF proposal | This document |
-| Security audit | Draft |
+| Security audit | Public draft |
 | Publisher-signed definitions | Implemented in the reference; CLI requires; v0.2 makes it the library default |
 | Signed evidence checkpoints | Implemented; external anchor is deployment-specific |
 | TLS/mTLS registry transport | Implemented in the reference adapter |
 | Encrypted key files and custody interface | Implemented; HSM/KMS adapters fit the interface |
 | Vendor-signed hardware quotes | Implemented; vendor parser is deployment-specific |
 | Signed trust-anchor rotation sets | Implemented; operator runbook remains |
-| Signed evidence checkpoints | Proposed for v0.2 |
-| Key rotation and revocation profile | Proposed for v0.2 |
-| FIPS/CNSA profile (ML-DSA-87, SHA-384) | Proposed |
+| Key rotation and revocation operator runbook | Proposed for v0.2 |
+| Resource-name normalization rules | Open for working-group feedback |
+| Receipt policy-context binding | Open for working-group feedback |
+| FIPS/CNSA profile (ML-DSA-87, SHA-384) | Proposed for v0.2 |
+
+The next 6 to 12 months are in [`ROADMAP.md`](../../ROADMAP.md): publish the
+reference release workflow and website, recruit independent implementations and
+committers, run pilot integrations, and gather the evidence needed for AAIF
+Growth. During Sandbox the project expects periodic public updates and a Growth
+checkpoint within twelve months.
 
 ### Open questions for the working group
 
@@ -448,16 +455,24 @@ byte-level contract.
 
 ## 11. Governance and licensing
 
-Agent Trust is proposed as a neutral open standard. Code is Apache-2.0. Documentation
-and JSON schemas are intended for CC-BY-4.0. The repository contains no
-telemetry. The reference implementation is a test and interoperability aid, not
-a required runtime.
+Agent Trust is proposed as a neutral open standard. Project decisions, roles,
+maintainer acceptance, and the specification change process are documented in
+[`GOVERNANCE.md`](../../GOVERNANCE.md), [`OWNERS.md`](../../OWNERS.md),
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md), and
+[`spec/CONTRIBUTING.md`](../../spec/CONTRIBUTING.md). Code is Apache-2.0.
+Documentation and JSON schemas are intended for CC-BY-4.0 when the profile moves
+to a neutral home. On admission the project will adopt the Linux Foundation
+technical charter and transfer required project assets. The repository contains
+no telemetry. The reference implementation is a test and interoperability aid,
+not a required runtime.
 
 ## 12. How to review
 
-1. Read the [profile overview](../spec/README.md) and the
-   [envelope](../spec/02-envelope.md).
+1. Read the [profile overview](../../spec/README.md) and the
+   [envelope](../../spec/02-envelope.md).
 2. Run `uv run agent-trust-conformance run` and inspect the fixtures.
 3. Run `uv run agent-trust demo` for the full local loop.
 4. Review the [security audit](../security-audit.md).
 5. File issues for object-model gaps, cross-domain cases, or conformance gaps.
+6. Review the [Sandbox thesis](sandbox-thesis.md), [roadmap](../../ROADMAP.md),
+   and [governance](../../GOVERNANCE.md).
