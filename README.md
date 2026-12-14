@@ -411,7 +411,7 @@ distributions or products.
 - Python import package: `agent_trust`
 - PyPI distribution: `agent-trust`
 - CLI: `agent-trust`, `agent-trust-conformance`
-- Website: <https://tacoda.github.io/agent-trust/>
+- Website: <https://www.tacoda.dev/agent-trust/>
 
 ## License
 

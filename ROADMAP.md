@@ -34,7 +34,7 @@ Open gaps:
   Committee questions in public.
 - Recruit reviewers and at least one independent implementation. Record every
   conformance result in [ADOPTERS.md](ADOPTERS.md).
-- Publish and keep current the project website under `site/`, and make contribution paths easy to find.
+- Keep the project website under `site/` current and make contribution paths easy to find.
 - Release `0.1.x` reference fixes through the tag release workflow.
 - Start a v0.2 draft for:
   - publisher signature required by default in library APIs;

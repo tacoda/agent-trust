@@ -12,9 +12,10 @@ form after completing the pre-submission checklist.
 ## Pre-submission checklist
 
 - [ ] Confirm the project contact and legal signatory details, including country.
-- [ ] Confirm whether the website is the GitHub Pages URL
-      (`https://tacoda.github.io/agent-trust/`) or a custom domain.
-- [ ] Enable GitHub Pages for the `site/` directory and verify the URL loads.
+- [x] Confirm the project website URL: <https://www.tacoda.dev/agent-trust/> is
+      live on GitHub Pages from `site/` via GitHub Actions.
+- [ ] Confirm whether a dedicated custom domain is wanted later. The current
+      URL follows the account's existing `tacoda.dev` Pages configuration.
 - [ ] Confirm the final license statement for code and for the specification/docs.
 - [ ] Review the current AAIF Project Lifecycle Policy and Project Proposal
       Process before posting; update references if they changed.
@@ -230,9 +231,8 @@ committers join.
 
 ### Website URL
 
-`https://tacoda.github.io/agent-trust/` — GitHub Pages from `site/`. Confirm the
-URL is enabled and live before submission. Replace with a custom domain if one
-is created.
+<https://www.tacoda.dev/agent-trust/> — GitHub Pages from `site/` via GitHub
+Actions. Replace with a dedicated custom domain if one is created later.
 
 ### Documented Governance Practices (if any)
 
